@@ -7,15 +7,29 @@ Book.add({
     const row = (n, v, max, t, c) => `<div><span>${n}</span><p><i style="width:${v / max * 100}%;background:var(${c})"></i></p><bdi>${t}</bdi></div>`;
     const card = (id, bad, name, good, what, r) => `<a class="opt" href="#${id}"><span class="bad">${bad}</span><h3>${name}</h3><p>${good}</p><small>${what}</small><div class="ba">${r}</div></a>`;
     api.html(el, `<div class="opts">
-      ${card('interleaving', 'GPUs are waiting', '<bdi>Interleaving</bdi>', 'Cut the model into smaller chunks, and the bubble gets shorter.', 'Bubble fraction, with p=4, m=8, v=2', row('Before', a.bubble, a.bubble, (a.bubble * 100).toFixed(1) + '%', '--idle') + row('After', b.bubble, a.bubble, (b.bubble * 100).toFixed(1) + '%', '--pp'))}
       ${card('scatter-gather', 'The same data is sent again and again', '<bdi>Scatter/gather</bdi>', 'Each GPU sends one piece, and the other side puts the whole back together.', 'How many times each value crosses between servers, with t=8', row('Before', 8, 8, '8×', '--idle') + row('After', 1, 8, '1×', '--tp'))}
+      ${card('interleaving', 'GPUs are waiting', '<bdi>Interleaving</bdi>', 'Cut the model into smaller chunks, and the bubble gets shorter.', 'Bubble fraction, with p=4, m=8, v=2', row('Before', a.bubble, a.bubble, (a.bubble * 100).toFixed(1) + '%', '--idle') + row('After', b.bubble, a.bubble, (b.bubble * 100).toFixed(1) + '%', '--pp'))}
       ${card('kernels', 'Too many memory accesses', '<bdi>Fused kernels</bdi>', 'Merge small operations and drop unnecessary copies. This step is optional.', 'GPT-3 throughput per GPU, in TFLOP/s', row('Before', 113, 135, '113', '--idle') + row('After', 135, 135, '135', '--fw'))}
-      </div><p>They are also connected: interleaving shrinks the bubble but adds communication, and scatter/gather makes that communication cheaper.</p>`);
-    Talk.notes(el, api, ['This is only a map. Name the three kinds of waste and move on.', 'The third card is an optional step at the end.']);
+      </div><p>The order matters. Scatter/gather makes the communication between servers cheap. Only then can we afford interleaving, which shrinks the bubble but sends more data.</p>`);
+    Talk.notes(el, api, ['This is only a map. Name the three kinds of waste and move on. Scatter/gather comes first because it is the most important one, and it makes the next one possible.', 'The third card is an optional step at the end.']);
   },
 });
 Book.add({
-  id: 'interleaving', part: 'Part 3: Optimizations', title: 'Interleaving: cut finer, wait less', minutes: 8, axis: 'pp',
+  id: 'scatter-gather', part: 'Part 3: Optimizations', title: 'Scatter/gather: send everything once', minutes: 7, axis: 'pp',
+  render(el, api) {
+    Talk.read(el, api, QUOTES.u4b);
+    api.html(el, '<p>This is where the two methods meet. Because of TP, all the GPUs in a server finish the stage with exactly the same output. If each of them sends all of it to the next server, the same data crosses the slow link again and again.</p>');
+    const stop = scatterSim(el, api);
+    api.html(el, `<div class="formula">per GPU:  b·s·h  →  b·s·h / t</div>
+      <details class="notes"><summary>For presenters: what to say</summary><ul><li>Go one picture at a time with “Next”. Pictures 1 to 3 are one all-reduce. The pieces are the same all the way: first partly full, then one full piece in each GPU, then all of them full everywhere. This is how a ring all-reduce works. The communication library may choose another order, but the result is the same. Then ask: what is the same in all the GPUs?</li><li>Stop at picture 5 of 9, before the trick. Ask the class to find the pieces that did not have to be sent, and to suggest a better way.</li><li>Then show the trick. The next layer needs the full tensor, so the pieces must be put back together.</li><li>At the end click one GPU and follow its piece.</li><li>The quote also mentions the interleaved schedule. It is the next step: it sends more data, so this trick has to come first.</li></ul></details>
+      <details><summary>The original drawing: Figure 9 in the paper</summary><figure class="narrow"><img src="../assets/figures/fig9.png" alt="Figure 9: without and with scatter/gather"><figcaption>Figure 9, p. 7 · Narayanan et al., SC ’21</figcaption></figure></details>`);
+    Talk.discuss(el, api, { q: 'Why does this trick work only when TP and PP are combined?', a: ['What TP gives', 'All the GPUs in a stage hold the same output, so they can share the sending.'], b: ['What PP needs', 'The output must move to another server, over the slow link. Without that transfer there is nothing to save.'] });
+    Talk.then(el, api, 'Communication between servers is now cheap. We can use that to shrink the bubble, even if we have to send more often.');
+    return stop;
+  },
+});
+Book.add({
+  id: 'interleaving', part: 'Part 3: Optimizations', title: 'Interleaving: cut finer, wait less', minutes: 7, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u4a);
     api.html(el, '<p>The bubble is made of p − 1 short visits of waiting. If every visit is shorter, the bubble is smaller too. So each GPU gets several small chunks of the model instead of one long run of layers.</p>');
@@ -26,25 +40,11 @@ Book.add({
       say: ([a, b]) => `The flush comes earlier: <bdi>${+b.total.toFixed(2)}</bdi> instead of <bdi>${a.total}</bdi>, a speedup of <bdi>${(a.total / b.total).toFixed(2)}×</bdi>. The bubble shrinks by a factor of exactly ${b.v}, but the work itself does not shrink. The price: ${b.sends.length} transfers instead of ${a.sends.length}.`,
     });
     api.html(el, `<p class="note">The paper says communication grows by a factor of v. The simulator counts slightly more, because it also includes the transfers from the last GPU to the first: p·v − 1 transfers instead of p − 1. Memory is measured in units of a full stage, and it grows slightly too.</p>`);
-    Talk.discuss(el, api, { q: 'The bubble is half the size. Why is training not twice as fast? And would you always use interleaving?', a: ['What we gain', 'The bubble shrinks by a factor of v. The gain is large when p is large and m is small, because then the bubble is a large part of the time.'], b: ['What we pay', 'The work itself does not shrink, and there is v times more communication between servers. If the network is slow, the gain can disappear.'] });
+    Talk.discuss(el, api, { q: 'The bubble is half the size. Why is training not twice as fast? And would you always use interleaving?', a: ['What we gain', 'The bubble shrinks by a factor of v. The gain is large when p is large and m is small, because then the bubble is a large part of the time.'], b: ['What we pay', 'The work itself does not shrink, and there is v times more communication between servers. If the network is slow, the gain can disappear. Scatter/gather, from the previous step, makes each transfer smaller.'] });
     api.html(el, `<div class="formula">p = 4, m = 8:   3/8  →  (1/2)·3/8 = 3/16<br>iteration time ∝ m + (p−1)/v:   11 → 9.5   (×1.16)</div>
-      <details class="notes"><summary>For presenters: what to say</summary><ul><li>In the first simulator, go one picture at a time. At picture 4, count with the class how many times the microbatch comes back to GPU 1. Then set v to 4.</li><li>The bubble is made of p − 1 visits. When each visit is v times shorter, the bubble is v times smaller.</li><li>The constraint: m must be a multiple of p.</li><li>More communication between servers is the reason for the next step.</li></ul></details>
+      <details class="notes"><summary>For presenters: what to say</summary><ul><li>In the first simulator, go one picture at a time. At picture 4, count with the class how many times the microbatch comes back to GPU 1. Then set v to 4.</li><li>The bubble is made of p − 1 visits. When each visit is v times shorter, the bubble is v times smaller.</li><li>The constraint: m must be a multiple of p.</li><li>Connect to the previous step: interleaving sends v times more, and scatter/gather makes each transfer t times smaller. This is why the paper uses both.</li></ul></details>
       <details><summary>The original drawing: Figure 4 in the paper</summary><figure><img src="../assets/figures/fig4.png" alt="Figure 4: default and interleaved 1F1B"><figcaption>Figure 4, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
-    Talk.then(el, api, 'We paid in communication. Now we ask whether we really need to send everything we send.');
-    return () => { stopChunks(); stop?.(); };
-  },
-});
-Book.add({
-  id: 'scatter-gather', part: 'Part 3: Optimizations', title: 'Scatter/gather: send everything once', minutes: 6, axis: 'pp',
-  render(el, api) {
-    Talk.read(el, api, QUOTES.u4b);
-    api.html(el, '<p>Because of TP, all the GPUs in a server finish the stage with exactly the same output. If each of them sends all of it to the next server, the same data crosses the slow link again and again.</p>');
-    const stop = scatterSim(el, api);
-    api.html(el, `<div class="formula">per GPU:  b·s·h  →  b·s·h / t</div>
-      <details class="notes"><summary>For presenters: what to say</summary><ul><li>Go one picture at a time with “Next”. After the all-reduce ask: what is the same in all the GPUs?</li><li>Stop at picture 4 of 8, before the trick. Ask the class to find the pieces that did not have to be sent, and to suggest a better way.</li><li>Then show the trick. The next layer needs the full tensor, so the pieces must be put back together.</li><li>At the end click one GPU and follow its piece.</li><li>This is what makes the extra communication of interleaving worthwhile.</li></ul></details>
-      <details><summary>The original drawing: Figure 9 in the paper</summary><figure class="narrow"><img src="../assets/figures/fig9.png" alt="Figure 9: without and with scatter/gather"><figcaption>Figure 9, p. 7 · Narayanan et al., SC ’21</figcaption></figure></details>`);
-    Talk.discuss(el, api, { q: 'Why does this trick work only when TP and PP are combined?', a: ['What TP gives', 'All the GPUs in a stage hold the same output, so they can share the sending.'], b: ['What PP needs', 'The output must move to another server, over the slow link. Without that transfer there is nothing to save.'] });
     Talk.then(el, api, 'We know the tools. The last question is how to choose the numbers.');
-    return stop;
+    return () => { stopChunks(); stop?.(); };
   },
 });

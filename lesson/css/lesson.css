@@ -39,6 +39,7 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 .ln{fill:none;stroke-width:4.5;stroke-dasharray:9 6;animation:flow .7s linear infinite}.ln.tp{stroke:var(--tp)}.ln.pp{stroke:var(--pp)}.ln.dp{stroke:var(--dp)}.dt.tp{fill:var(--tp)}.dt.pp{fill:var(--pp)}.dt.dp{fill:var(--dp)}.ln.dim{stroke-width:2;opacity:.35}.dt.dim{opacity:.35}
 .who{display:grid;gap:8px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}.who p{margin:0}.who div{display:grid;grid-template-columns:90px minmax(120px,190px) minmax(0,1fr);gap:4px 14px;background:var(--axis-s);border-radius:10px;padding:9px 14px;font-size:15.5px}.who div>b{color:var(--axis);font-family:Rubik,Arial}
 /* סימולטור scatter/gather */
+.scat .slot{fill:none;stroke:var(--line);stroke-width:1.5}.scat .net .slot-n{fill:var(--mut);font-size:14px}.scat .fx .ln.tp{stroke-width:8;stroke-dasharray:14 7}.scat .fx .dt.tp{stroke:var(--bg);stroke-width:2;r:8px}
 .scat .lk,.chunks .lk{stroke:var(--line);stroke-width:3;fill:none}
 /* סימולטור ה-chunks וסימולטור הפעולות המשותפות. אותם צבעים כמו בסימולטור החלוקה */
 .chunks .net svg,.coll .net svg{max-width:1000px;min-width:760px}.chunks .til{stroke:var(--pp)}.chunks .plain rect{fill:var(--mut)}.chunks .net .num{font-weight:600;font-size:16px}
