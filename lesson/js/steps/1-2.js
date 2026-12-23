@@ -23,18 +23,16 @@ Book.add({
   },
 });
 Book.add({
-  id: 'intro', part: 'Part 1: Megatron', title: 'The research question', minutes: 7,
+  id: 'intro', part: 'Part 1: Megatron', title: 'The research question', minutes: 4,
   render(el, api) {
     Talk.read(el, api, QUOTES.u1);
-    api.html(el, '<p>The goal is clear: more training per second. The condition is less clear. <b>Strict optimizer semantics</b> means that each input uses the same version of the weights in its forward pass and in its backward pass. The weights change only after the whole batch is done, on all the GPUs together. So the result is the same as in ordinary training.</p><p>What happens if we do not keep this condition? Follow input 5 on every GPU.</p>');
-    versionsSim(el, api);
-    Talk.discuss(el, api, { q: 'Training without the flush is faster. Why does the paper still ask for exact training?', a: ['For exact training', 'We can split the work in any way and still get the same training. If the model learns badly, we know that the split is not the reason.'], b: ['For giving it up', 'The GPUs wait less. Some systems, such as PipeDream, accept different versions of the weights to get this speed.'] });
+    api.html(el, '<p>The goal is clear: more training per second. The condition is less clear. <b>Strict optimizer semantics</b> means that each input uses the same version of the weights in its forward pass and in its backward pass. The weights change only after the whole batch is done, on all the GPUs together. So the result is the same as in ordinary training.</p>');
     api.html(el, `<h3>The map of the lesson</h3><p>The rest of the lesson answers four questions:</p><ul class="map">
       <li><a href="#bubble"><b>How much time do we lose by waiting?</b><span>Part 2: the bubble, and what it costs</span></a></li>
       <li><a href="#1f1b"><b>Can we save memory without waiting more?</b><span>Part 2: 1F1B</span></a></li>
       <li><a href="#optimizations"><b>Can we waste less time and communication?</b><span>Part 3: interleaving and scatter/gather</span></a></li>
       <li><a href="#microbatch"><b>How do we choose the numbers?</b><span>Part 4: microbatch size and results</span></a></li></ul>
-      <details class="notes"><summary>For presenters: what to say</summary><ul><li>Read the question and ask the class to say it in their own words (1 min).</li><li>In the simulator, start with input 1 and then input 5. Ask on which GPU the gap is largest, and why. The first GPU waits the longest for its backward pass, so more updates happen in between (3 min).</li><li>Switch to the flush and compare the number of slots. This extra time is the start of Part 2 (1 min).</li><li>Go over the map (2 min).</li></ul></details>`);
-    Talk.then(el, api, 'We chose exact training, so the pipeline must empty itself. Now we look at what this waiting looks like.');
+      <details class="notes"><summary>For presenters: what to say</summary><ul><li>Read the question and ask the class to say it in their own words (1 min).</li><li>Explain the condition with one example: a microbatch that goes forward with one version of the weights must come back to the same version (1 min).</li><li>Go over the map (2 min).</li></ul></details>`);
+    Talk.then(el, api, 'The first price is waiting. We start with the condition: why do the GPUs have to stop at all?');
   },
 });
