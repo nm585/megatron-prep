@@ -41,11 +41,7 @@ test('presenter notes with timed cues match their step budgets', async t => {
     explicitlyTimed.push(step.id);
     const total = cues.reduce((sum, value) => sum + value, 0);
     const budget = step.optional || step.minutes;
-    // The bubble step currently labels its new three-minute cue but leaves the original eight minutes unallocated.
-    const partialBubble = step.id === 'bubble' && budget === 11 && cues.length === 1 && total === 3;
-    await t.test(step.id, {
-      todo: partialBubble && 'Allocate the remaining eight minutes in the GPipe presenter notes',
-    }, () => assert.equal(total, budget, `${step.id}: ${cues.join(' + ')} minutes should add up to ${budget}`));
+    await t.test(step.id, () => assert.equal(total, budget, `${step.id}: ${cues.join(' + ')} minutes should add up to ${budget}`));
   }
   for (const id of ['paper-intro', 'traffic', 'intro', 'bubble', 'microbatch', 'results']) {
     assert.ok(explicitlyTimed.includes(id), `No timed presenter cues found for ${id}`);
