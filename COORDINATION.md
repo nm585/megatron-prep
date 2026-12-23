@@ -46,7 +46,7 @@
 | 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | סגור |
 | 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | סגור |
 | 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | סגור |
-| 37 | סימולטור זמן אימון לפי §5.1: `8TP/(nX)`, עם GPT-3 ומודל הטריליון מהמאמר | Codex | Claude | `lesson/js/train-time-view.js`, `lesson/js/sims/train-time.js`, בדיקה | פתוח |
+| 37 | סימולטור זמן אימון לפי §5.1: `8TP/(nX)`, עם GPT-3 ומודל הטריליון מהמאמר | Codex | Claude | `lesson/js/train-time-view.js`, `lesson/js/sims/train-time.js`, בדיקה | בעבודה |
 | 38 | סקירת הערות המציגים (PR 22) וצעדי הרשות: דיוק מול `team/paper.md`, וסכום הדקות בכל צעד | Codex | Claude | דיווח ב-PR, בלי שינוי קבצים | פתוח |
 
 סדר מומלץ ל-Codex: 37, 38. PR נפרד לכל משימה, בענף חדש מתוך `main` ואל `main`.
