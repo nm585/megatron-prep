@@ -8,7 +8,7 @@ window.trafficSim = function (el, api) {
   function draw() {
     const r = Traffic.plan(cfg), keys = ['tp', 'pp', 'dp'], max = Math.max(...keys.map(k => r[k].total), 1), used = keys.filter(k => r[k].times), top = used.reduce((a, k) => !a || r[k].total > r[a].total ? k : a, '');
     eq.innerHTML = `<bdi dir="ltr"><b style="color:var(--tp)">${cfg.t}</b> × <b style="color:var(--pp)">${cfg.p}</b> × <b style="color:var(--dp)">${cfg.d}</b> = ${r.gpus} GPUs, ${r.layers} layers on each</bdi>`;
-    rows.innerHTML = keys.map(k => { const x = r[k]; return `<div data-axis="${k}"><h4>${N[k]}</h4>${x.times ? `<p class="bar"><i style="width:${Math.max(.5, x.total / max * 100)}%"></i></p><strong>${size(x.total)}</strong><p class="how">${num(x.times)} ${x.times === 1 ? 'time' : 'times'} per batch, ${size(x.each)} each time. Over one 200 Gb/s InfiniBand card this takes ${time(x.sec)}.</p>` : '<p class="how">Not used: this split is set to 1, so nothing moves.</p>'}</div>`; }).join('');
+    rows.innerHTML = keys.map(k => { const x = r[k]; return `<div data-axis="${k}"><h4>${N[k]}</h4>${x.times ? `<p class="bar"><i style="width:${Math.max(.5, x.total / max * 100)}%"></i></p><strong>${size(x.total)}</strong><p class="how">${num(x.times)} ${x.times === 1 ? 'time' : 'times'} per batch, ${size(x.each)} each time. Over one 200 Gb/s link it would take ${time(x.sec)}.</p>` : '<p class="how">Not used: this split is set to 1, so nothing moves.</p>'}</div>`; }).join('');
     const biggestEach = used.reduce((a, k) => !a || r[k].each > r[a].each ? k : a, '');
     say.innerHTML = !used.length ? 'One GPU does everything, so nothing moves. But a model of this size does not fit on it.'
       : used.length === 1 ? `Only ${N[top]} is used here. Increase another split to compare.`

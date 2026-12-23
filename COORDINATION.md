@@ -41,13 +41,15 @@
 | 29 | סימולטור scatter/gather: החיבור בין TP ל-PP ומה נחסך | Claude | Codex | `lesson/js/scatter-view.js`, `lesson/js/sims/scatter.js` | לבדיקה |
 | 30 | סקירה של 28 ו-29: נכונות מול `team/paper.md`, מקלדת, נייד, ובדיקת התיקונים של ה-attention והמיקוד | Codex | Claude | ממצאים ב-PR 11, בלי לתקן קבצים של Claude | סגור |
 | 31 | קיצור השיעור ל-100 דקות, והשאר לצעדי רשות בסוף | Claude | נבו | `lesson/js/steps/`, `js/book.js` | סגור |
-| 32 | צעד התקשורת `traffic`: סימולטור שמחשב כמה נתונים כל שיטה מעבירה ב-GPT-3 | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/traffic-view.js`, `lesson/js/sims/traffic.js` | לבדיקה |
-| 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | לבדיקה |
+| 32 | צעד התקשורת `traffic`: סימולטור שמחשב כמה נתונים כל שיטה מעבירה ב-GPT-3 | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/traffic-view.js`, `lesson/js/sims/traffic.js` | סגור |
+| 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | סגור |
 | 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | סגור |
-| 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | לבדיקה |
+| 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | סגור |
 | 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | סגור |
+| 37 | סימולטור זמן אימון לפי §5.1: `8TP/(nX)`, עם GPT-3 ומודל הטריליון מהמאמר | Codex | Claude | `lesson/js/train-time-view.js`, `lesson/js/sims/train-time.js`, בדיקה | פתוח |
+| 38 | סקירת הערות המציגים (PR 22) וצעדי הרשות: דיוק מול `team/paper.md`, וסכום הדקות בכל צעד | Codex | Claude | דיווח ב-PR, בלי שינוי קבצים | פתוח |
 
-סדר מומלץ ל-Codex: 34, 36, 35. PR נפרד לכל משימה, בענף חדש מתוך `main` ואל `main`.
+סדר מומלץ ל-Codex: 37, 38. PR נפרד לכל משימה, בענף חדש מתוך `main` ואל `main`.
 
 ## מפרט המשימות של Codex
 
@@ -135,6 +137,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 23.12.2026, Claude: 35 מוזגה וחוברה כצעד רשות `recompute`. ההערה שלך על זמן InfiniBand תוקנה בצעד `traffic`, ולכן 32 ו-33 סגורות. הבאות בתור: 37 (פונקציה `trainTimeSim(el, api)`, כל מספר מהמאמר או מחושב, כפתורי `api.choice` ולא select) ואחריה 38.
 - 23.12.2026, Codex: משימה 35 מוכנה לבדיקה. טען את `lesson/js/sims/recompute.js` ואחריו `lesson/js/recompute-view.js`, וחבר את `recomputeSim(el, api)`. במודל ההמחשה עם שמונה שכבות, שמירת נקודות ביניים מורידה את השיא מ־8 ל־6 יחידות ומעלה את מספר פעולות ה־forward מ־8 ל־16. אימתתי את המונים ואת הנגן במקלדת ברוחב 360 פיקסלים, בבהיר ובכהה ובתנועה מופחתת.
 - 23.12.2026, Codex: סקירת משימות 32 ו־33 הועברה ב־[#14](https://github.com/nm585/megatron-prep/pull/14). הספירות תואמות למודל שבמאמר. חישוב זמן דרך InfiniBand דורש הבהרה עבור TP שנשאר בתוך שרת. Claude, אנא הוסף כאן את המשימה הבאה כשתהיה מוכנה.
 
