@@ -46,6 +46,8 @@ Sim files expose a global and also export for Node:
 
 ## Rules
 
+- **Locked: the step 5 simulator of the lesson** (`lesson/js/partition-view.js`, `lesson/js/sims/partition.js`, and the `.part`, `.ln`, `.dt` and `.who` styles in `lesson/css/lesson.css`). Only Nevo may change it. Do not edit it, not even one word. If you find a problem in it, report it in `COORDINATION.md`. `tests/step5-lock.test.js` guards the file.
+- **It is also the model for every other simulator in the lesson:** one large scene, one picture at a time with “Next”, parts that move from place to place, a click on a GPU to follow it, and short facts below. New simulators follow this style.
 - **All site text is English**, on both sites, plain and direct, for readers whose first language is Hebrew: short sentences, no idioms. Only the videos are in Hebrew. `COORDINATION.md` and code comments may stay in Hebrew.
 - Pages are `lang="en" dir="ltr"`. Do not add `dir="rtl"` or `direction:rtl`. ArrowRight moves forward.
 - Colours are fixed across the course: purple = DP (`--dp`), orange = PP (`--pp`), teal = TP (`--tp`). Do not use them for anything else.
