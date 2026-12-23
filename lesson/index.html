@@ -13,11 +13,11 @@
 <main id="cover">
   <div>
     <h1>What does it cost to split training, and how do we pay less?</h1>
-    <p class="lead">The class on the Megatron-LM paper: communication, the bubble, trade-offs and results. Two hours, after the home preparation.</p>
+    <p class="lead">The class on the Megatron-LM paper: communication, the bubble, the optimizations and the results. It comes after the home preparation.</p>
   </div>
   <div id="cover-art"></div>
   <div class="go"><button id="start" class="main" type="button">Start</button><button id="resume" type="button" hidden>Continue where I stopped</button><span id="mins"></span><a href="../index.html">Home preparation</a></div>
-  <p class="note">Based on <bdi>Narayanan et al., SC ’21</bdi>. The simulations are models for illustration. They ignore communication time, as the formulas in the paper do.</p>
+  <p class="note">Based on <bdi>Narayanan et al., SC ’21</bdi>. The simulations are models for illustration. The pipeline schedules ignore communication time, as the formulas in the paper do.</p>
 </main>
 <div id="book" hidden>
   <header id="top"><div id="where"></div><div id="bar"></div></header>
@@ -61,6 +61,7 @@
 <script src="js/sims/microbatch.js"></script>
 <script src="js/steps/5.js"></script>
 <script src="js/steps/6.js"></script>
+<script src="js/steps/7-optional.js"></script>
 <script src="js/steps/7-extras.js"></script>
 <script src="js/cover.js"></script>
 <script>Book.start(); presentMode(document.getElementById('top'), Book.api);</script>

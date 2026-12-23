@@ -31,7 +31,7 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 @media(max-width:600px){.traffic div{grid-template-columns:30px minmax(0,1fr) 70px}.traffic p{grid-column:1/-1;grid-row:2}}
 /* סדר השיעור: קוראים, מדגימים, דנים, ממשיכים */
 .read{font:600 16px/1.3 Rubik,Arial;color:var(--axis);margin:22px 0 -8px}.discuss{background:var(--axis-s);border-radius:16px;padding:22px 24px;margin:26px 0}.discuss>b{font-size:15px;color:var(--axis)}.discuss>p{font:500 clamp(19px,2.2vw,24px)/1.45 Rubik,Arial;margin:6px 0 12px;max-width:none}.discuss details{background:var(--bg);margin:0!important}.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px 28px;margin-top:10px}.sides h4{margin:0;font:600 17px/1.3 Rubik,Arial}
-.then{border-top:1px solid var(--line);padding-top:14px;margin-top:28px;font-size:18px}.second{display:inline-block;border:1.5px solid var(--mut);color:var(--mut);border-radius:20px;padding:2px 14px;font-size:14.5px;margin-bottom:12px}
+.then{border-top:1px solid var(--line);padding-top:14px;margin-top:28px;font-size:18px}
 /* סימולטור החלוקה */
 .part .net svg,.scat .net svg{max-width:1000px;min-width:760px}.part .cpy{fill:var(--dp-s)}.part .stg{fill:var(--pp-s)}.part .til{fill:var(--bg);stroke:var(--tp);stroke-width:1.5}.part .lay{fill:var(--mut);transition:fill .5s}.part .ex{fill:var(--ink)}
 .part .cutT .lay{fill:var(--tp)}.part .cutT .r1{fill:light-dark(#4fb3b5,#1f8286)}.part .cutT .r2{fill:light-dark(#00494d,#a5ecee)}.part .cutT .r3{fill:light-dark(#8fd0d0,#0f5a5d)}

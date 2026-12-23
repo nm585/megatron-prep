@@ -1,6 +1,6 @@
 // אחראי: Claude. יחידה 3: הבועה, GPipe ו-1F1B.
 Book.add({
-  id: 'bubble', part: 'Part 2: The bubble', title: 'Where the bubble comes from', minutes: 10, axis: 'pp',
+  id: 'bubble', part: 'Part 2: The bubble', title: 'Where the bubble comes from', minutes: 8, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u3a);
     api.html(el, '<p>At home you saw a pipeline with only the forward pass. Now we add the backward pass. All the microbatches must finish both before the weights are updated. This stop is called a flush, and it is the red line in the drawing.</p>');
@@ -17,7 +17,7 @@ Book.add({
   },
 });
 Book.add({
-  id: 'bubble-cost', part: 'Part 2: The bubble', title: 'What the bubble costs', minutes: 8, axis: 'pp',
+  id: 'bubble-cost', part: 'Part 2: The bubble', title: 'What the bubble costs', minutes: 6, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u3b);
     api.html(el, '<p>Each GPU works on m microbatches, and also waits for p − 1 slots. So the bubble fraction depends only on these two numbers.</p>');
@@ -39,7 +39,7 @@ Book.add({
   },
 });
 Book.add({
-  id: '1f1b', part: 'Part 2: The bubble', title: '1F1B: the same bubble, much less memory', minutes: 12, axis: 'pp',
+  id: '1f1b', part: 'Part 2: The bubble', title: '1F1B: the same bubble, much less memory', minutes: 10, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u3c);
     api.html(el, '<p>Instead of waiting for all forward passes to finish, start a backward pass as soon as possible, and then alternate: one forward, one backward. Every backward pass that finishes frees memory.</p>');
@@ -50,8 +50,8 @@ Book.add({
       say: ([a, b]) => `The total time is the same, <bdi>${a.total}</bdi>, and so is the number of transfers. The difference is memory: in GPipe every GPU reaches ${Math.max(...a.peak)} stored microbatches, and in 1F1B at most ${Math.max(...b.peak)}. ${a.m === b.p ? 'Here m = p, so the peak on GPU 1 is the same. Increase m to see the gap.' : 'Increase m: in GPipe the peak grows with it, and in 1F1B it stops at p.'}`,
     });
     api.html(el, `<div class="tw"><table><tr><th>Compare</th><th>GPipe</th><th>1F1B</th></tr><tr><td>Order of work</td><td>All forward passes, then all backward passes</td><td>Warm-up, then alternating</td></tr><tr><td>Stored activations</td><td>Up to m</td><td>Up to p</td></tr><tr><td>Bubble fraction</td><td>(p−1)/m</td><td>The same</td></tr></table></div>
-      <details class="notes"><summary>For presenters: what to say</summary><ul><li>Pause around the middle and compare the squares stored on GPU 1.</li><li>The three phases of 1F1B: warm-up, steady state, and finishing the remaining backward passes.</li><li>Leading into the break: “We found how to save memory without changing the bubble. After the break we will shrink the bubble too.”</li></ul></details>
-      <details><summary>The original drawing: the top half of Figure 4</summary><figure><img src="../assets/figures/fig4.png" alt="Figure 4: default and interleaved 1F1B"><figcaption>Figure 4, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`.replace('After the break', 'After the break'));
+      <details class="notes"><summary>For presenters: what to say</summary><ul><li>Pause around the middle and compare the squares stored on GPU 1.</li><li>The three phases of 1F1B: warm-up, steady state, and finishing the remaining backward passes.</li><li>If you take a break, take it here. Say: “We found how to save memory without changing the bubble. Next we will shrink the bubble too.”</li></ul></details>
+      <details><summary>The original drawing: the top half of Figure 4</summary><figure><img src="../assets/figures/fig4.png" alt="Figure 4: default and interleaved 1F1B"><figcaption>Figure 4, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
     Talk.then(el, api, 'We saved memory without touching the bubble. In the next part we shrink the bubble too.');
     return stop;
   },

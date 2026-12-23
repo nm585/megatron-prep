@@ -27,6 +27,7 @@ node --test                     # logic tests, Node 20+, no packages
 Book.add({
   id: 'together',               // ASCII, also the URL hash
   title: '…', minutes: 4,
+  optional: 6,                  // optional step: its own minutes, together with minutes: 0. Not counted in the total
   axis: 'dp',                   // optional: 'dp' | 'pp' | 'tp', sets --axis and --axis-s
   answers: [{ id: 'dp', label: '…' }],   // free-text answers that step 9 collects
   render(el, api) { /* append into el */ return () => { /* stop timers */ }; },

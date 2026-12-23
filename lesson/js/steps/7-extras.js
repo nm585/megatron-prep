@@ -1,11 +1,11 @@
 // אחראי: Codex
 Book.add({
   id: 'extras',
-  part: 'Extras',
-  title: 'Extras: three experiments from the paper',
+  part: 'Optional',
+  title: 'Three more experiments from the paper',
   minutes: 0,
+  optional: 10,
   render(el, api) {
-    Talk.second(el, api);
     const topics = [
       {
         title: 'Activation recomputation',
