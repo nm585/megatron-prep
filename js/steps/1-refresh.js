@@ -13,8 +13,11 @@ Book.add({
 
     api.html(el, '<h3>attention במשפט אחד</h3><p>כל טוקן בודק עד כמה הטוקנים שלפניו רלוונטיים אליו, ואוסף מהם מידע לפי האחוזים. לחצו על מילה כדי לראות על מה היא מסתכלת.</p>');
     const W = ['החתול', 'ישב', 'על', 'השטיח', 'כי', 'הוא', 'היה', 'עייף'];
-    const T = [[100], [62, 38], [18, 57, 25], [12, 33, 35, 20], [15, 38, 7, 22, 18], [70, 8, 2, 12, 3, 5], [28, 9, 2, 6, 10, 32, 13], [46, 5, 1, 6, 8, 18, 9, 7]];
-    const box = api.make('div', 'words'), note = api.make('p', 'note', 'האחוזים כאן הומצאו להמחשה. במודל אמיתי הם מחושבים מ־<bdi>Query</bdi> ו־<bdi>Key</bdi>, ואז לוקחים לפיהם ממוצע של ה־<bdi>Value</bdi>.');
+    // Query ו-Key בארבעה ממדים: [שם עצם, פעולה, מקום, תיאור]. הווקטורים נבחרו ידנית, האחוזים מחושבים מהם.
+    const K = [[3, 0, 0, 1], [0, 3, 1, 0], [0, 0, 1, 0], [2, 0, 2, 0], [0, 0, 0, 0.5], [1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 0, 3]];
+    const Q = [[1, 0, 0, 0], [2, 1, 0, 0], [0, 2, 1, 0], [0, 1, 2, 0], [0, 2, 0, 1], [3, 0, 0, 1], [2, 1, 0, 0], [2, 0, 0, 1]];
+    const T = Q.map((q, i) => { const e = K.slice(0, i + 1).map(k => Math.exp(q.reduce((s, x, d) => s + x * k[d], 0) / Math.sqrt(4))), z = e.reduce((a, b) => a + b); return e.map(x => Math.round(x / z * 100)); });
+    const box = api.make('div', 'words'), note = api.make('p', 'note', 'האחוזים מחושבים כאן באמת: מכפלה של <bdi>Query</bdi> ב־<bdi>Key</bdi>, חלוקה בשורש האורך, ו־<bdi>softmax</bdi>. את הווקטורים עצמם בחרנו ידנית כדי להמחיש. במודל אמיתי הם נלמדים באימון, ולפי האחוזים לוקחים ממוצע של ה־<bdi>Value</bdi>.');
     const paint = i => [...box.children].forEach((b, j) => {
       const v = T[i][j]; b.setAttribute('aria-pressed', i === j);
       b.style.background = v ? `color-mix(in srgb, var(--ink) ${v * 0.3}%, var(--bg))` : 'var(--bg)'; b.style.opacity = v === undefined ? 0.45 : 1;

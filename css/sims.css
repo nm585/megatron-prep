@@ -24,3 +24,5 @@
 .dl{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:10px 20px;margin:0}.dl dt{font-weight:600}.dl dd{margin:0}@media(max-width:600px){.dl{grid-template-columns:1fr;gap:0}.dl dd{margin-bottom:10px}}
 .fig{max-width:760px;margin:16px auto}.fig img{background:#fff;border-radius:12px;padding:12px;border:1px solid var(--line);width:100%}
 .nw{white-space:nowrap}
+.eq>div{max-width:100%;overflow-x:auto}
+@media(max-width:600px){.layers{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:4px}.layers button,.layers button.first,.layers button.last,.layers button.first.last{border-radius:8px}.layers button.cut{margin-right:0;box-shadow:inset -6px 0 0 var(--ink)}}
