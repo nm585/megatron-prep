@@ -1,1 +1,28 @@
 /* אחראי: Codex. עיצוב לצעדים 7–9 בלבד. */
+
+.cluster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+}
+
+.cluster-copy, .cluster-stage {
+  border: 1px solid;
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.cluster-copy { background: var(--dp-s); border-color: var(--dp); }
+.cluster-copy h4, .cluster-stage p { direction: rtl; text-align: start; margin: 0 0 6px; }
+.cluster-copy h4 { color: var(--dp); }
+.cluster-stage { background: var(--pp-s); border-color: var(--pp); }
+.cluster-stage + .cluster-stage { margin-block-start: 8px; }
+.cluster-stage p { color: var(--pp); }
+.cluster-gpus { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 6px; }
+.cluster-gpu { --axis: var(--tp); padding-inline: 6px; background: var(--tp-s); color: var(--tp); border-color: var(--tp); }
+.cluster-details { background: var(--soft); border-radius: 10px; padding: 12px; }
+.cluster-figure { margin-inline: 0; }
+.cluster-figure img { display: block; max-inline-size: 100%; background: white; }
+.cluster-table { inline-size: 100%; border-collapse: collapse; }
+.cluster-table caption { font-weight: 700; text-align: start; margin-block-end: 8px; }
+.cluster-table th, .cluster-table td { text-align: start; padding: 6px; border: 1px solid var(--line); }
