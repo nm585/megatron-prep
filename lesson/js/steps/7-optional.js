@@ -44,7 +44,7 @@ Book.add({
   render(el, api) {
     Talk.read(el, api, {
       src: 'From the paper · §5.1',
-      html: '<p>Let us consider the GPT-3 model with P = 175 billion parameters as an example. This model was trained on T = 300 billion tokens. On n = 1024 A100 GPUs using batch size 1536, we achieve X = 140 teraFLOP/s per GPU. As a result, the time required to train this model is <mark>34 days</mark>.</p>',
+      html: '<p>Let us consider the GPT-3 model with P = 175 billion parameters as an example. This model was trained on T = 300 billion tokens. On n = 1024 A100 GPUs using batch size 1536, we achieve X = 140 teraFLOP/s per GPU. As a result, the time required to train this model is <mark class="y">34 days</mark>.</p>',
       legend: 'Yellow = the result of the formula in the simulator.',
     });
     return trainTimeSim(el, api);
