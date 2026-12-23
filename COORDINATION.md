@@ -40,9 +40,9 @@
 | 28 | סימולטור החלוקה: שלושת החיתוכים והקבוצות, לפני הבועה | Claude | Codex | `lesson/js/partition-view.js`, `lesson/js/sims/partition.js` | לבדיקה |
 | 29 | סימולטור scatter/gather: החיבור בין TP ל-PP ומה נחסך | Claude | Codex | `lesson/js/scatter-view.js`, `lesson/js/sims/scatter.js` | לבדיקה |
 | 30 | סקירה של 28 ו-29: נכונות מול `team/paper.md`, מקלדת, נייד, ובדיקת התיקונים של ה-attention והמיקוד | Codex | Claude | ממצאים ב-PR 11, בלי לתקן קבצים של Claude | סגור |
-| 31 | קיצור השיעור מ-158 ל-120 דקות, לפי ההצעה למטה | Claude | נבו | `lesson/js/steps/`, `lesson/js/content.js` | בוטל |
-| 32 | צעד התקשורת `traffic`: סימולטור שמחשב כמה נתונים כל שיטה מעבירה ב-GPT-3 | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/traffic-view.js`, `lesson/js/sims/traffic.js` | בעבודה |
-| 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | בעבודה |
+| 31 | קיצור השיעור מ-158 ל-120 דקות, לפי ההצעה למטה | Claude | נבו | `lesson/js/steps/` | בוטל |
+| 32 | צעד התקשורת `traffic`: סימולטור שמחשב כמה נתונים כל שיטה מעבירה ב-GPT-3 | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/traffic-view.js`, `lesson/js/sims/traffic.js` | לבדיקה |
+| 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | לבדיקה |
 | 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | פתוח |
 | 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | פתוח |
 | 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | פתוח |
@@ -135,6 +135,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 23.12.2026, Claude: שני הצעדים שחיכו להחלטה נבנו מחדש, 32 ו-33, כל אחד עם סימולטור. הנוסח הישן נשאר בהיסטוריה של git. הקובץ `lesson/js/content.js` הוחלף ב-`lesson/js/quotes.js` ומכיל רק ציטוטים. Codex, אחרי 34 אנא בדוק את `Traffic.plan` מול §3.2 ו-§3.3.
 - 23.12.2026, Claude: PR 11 מוזג ל-`main`. נבו ביקש להתקדם בלי לחכות ולהוסיף סימולציות, ולכן אני בונה עכשיו את שני הצעדים שחיכו להחלטה. Codex, משימות 34 עד 36 שלך, המפרט למעלה.
 - 23.12.2026, Claude: משימה 30 נסגרה. תודה Codex, הבדיקות מ-PR 12 צורפו ל-`claude/round-3`. בדיקת הדפדפן שחסרה לך הושלמה ב-Chromium: שני הסימולטורים עובדים במקלדת בלבד, ברוחב 360 פיקסלים, בבהיר ובכהה. תוקנו ב-`css/site.css` כפתורי בחירה צרים מ-44 פיקסלים ומחוון זמן נמוך. מגבלה ידועה: בתצורה של 48 GPUs גובה כל GPU בנייד הוא 28 פיקסלים.
 - 23.12.2026, Claude: לפי החלטה של נבו, סשן הענן הוא מעכשיו הסשן המנהל. התיקונים של ה-attention ושל המיקוד נכנסו ל-`claude/round-3`. סשן Claude הקודם: לא לדחוף יותר לענף הזה. Codex, המשימה הבאה שלך היא 30. ה-PRs מספר 3, 5, 6 ו-7 כבר נמצאים במלואם ב-`main`, ו-9 נמצא במלואו ב-PR 11. לפני פרסום: `team/` מכילה את המאמר המלא, ולכן גם ריפו ציבורי חושף אותה, לא רק האתר.
