@@ -54,13 +54,13 @@ window.scatterSim = function (el, api) {
       <div data-axis="tp"><b>All-gather</b><span>GPUs ${all(1)}</span><span>GPU ${b} shares piece ${r + 1} and gets piece${many} ${rest.map(i => i + 1).join(', ')} from GPU${many} ${rest.map(i => gpu(1, i)).join(', ')}.</span></div>`;
   }
   function draw(ph) {
-    const moved = ph !== at; at = ph; const to = layout(ph), full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 2 || ph === 3 ? full : ph > 4 ? opt : null;
+    const moved = ph !== at, keepFocusedGpuInView = refocus; at = ph; const to = layout(ph), full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 2 || ph === 3 ? full : ph > 4 ? opt : null;
     svg.setAttribute('class', `ph${ph}`); cancelAnimationFrame(raf); wires(ph);
     if (!cur || still()) { put(cur = to); overlay(ph); }
     else { const from = to.map((q, i) => q.from ? { ...q.from, o: q.o } : cur[i]), t0 = performance.now(), len = Math.max(...to.map(q => (q.wait || 0) + (q.ms || 450))); overlay(ph);
       const tick = now => { cur = to.map((q, i) => { const u = Math.max(0, Math.min(1, (now - t0 - (q.wait || 0)) / (q.ms || 450))), e = q.wait === undefined && q.ms !== SEND / t ? (u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2) : u, f = from[i]; return { x: f.x + (q.x - f.x) * e, y: f.y + (q.y - f.y) * e, o: f.o + (q.o - f.o) * e }; }); put(cur); if (now - t0 < len) raf = requestAnimationFrame(tick); else put(cur = to); };
       raf = requestAnimationFrame(tick); }
-    if (moved) net.scrollTo({ left: [0, 1, 4].includes(ph) ? 0 : net.scrollWidth, behavior: still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
+    if (moved && !keepFocusedGpuInView) net.scrollTo({ left: [0, 1, 4].includes(ph) ? 0 : net.scrollWidth, behavior: still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `One output = ${MB.toFixed(1)} MB`}</bdi>`;
     say.innerHTML = [
       '<b style="color:var(--tp)">TP, before the exchange.</b> Each GPU used its own part of the layer. The pale pieces are only partial sums.',
