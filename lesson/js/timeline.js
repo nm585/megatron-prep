@@ -51,6 +51,7 @@ window.timelineSim = function (el, api, { title, intro, compare, controls = ['p'
   }
   const stop = () => { cancelAnimationFrame(raf); raf = 0; btn.textContent = 'הפעלה'; };
   btn.onclick = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return one.onclick();
     if (raf) return stop(); if (now >= span) now = 0; let last = performance.now(); btn.textContent = 'עצירה';
     const tick = t => { now = Math.min(span, now + (t - last) / 1000 * span / 24); last = t; draw(); if (now < span) raf = requestAnimationFrame(tick); else stop(); }; raf = requestAnimationFrame(tick);
   };

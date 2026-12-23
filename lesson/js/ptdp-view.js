@@ -6,7 +6,7 @@ window.ptdpSim = function (el, api) {
   btn.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'ptdp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'זמן בסימולטור'); play.append(btn, range); info.setAttribute('aria-live', 'polite');
   sim.append(ctl, eq, play, net, say, cnt, info); el.append(sim);
   let c, now = 0, raf = 0, sel = [0, 0, 0], shown = '';
-  const SW = 190, GAP = 46, NH = 40, NG = 10, HEAD = 34, PADY = 44;
+  const SW = 190, GAP = 46, NH = 46, NG = 8, HEAD = 34, PADY = 44;
   const gx = s => 24 + s * (SW + GAP), copyH = () => HEAD + 34 + c.t * (NH + NG) + 14, cy = k => k * (copyH() + PADY), gy = (k, r) => cy(k) + HEAD + 34 + r * (NH + NG);
   const W = () => 48 + c.p * SW + (c.p - 1) * GAP, H = () => c.d * copyH() + (c.d - 1) * PADY;
   const job = s => c.s.jobs.find(j => j.gpu === s && j.start <= now && now < j.end);
@@ -19,13 +19,13 @@ window.ptdpSim = function (el, api) {
         o += `<rect x="${gx(s)}" y="${cy(k) + HEAD}" width="${SW}" height="${copyH() - HEAD - 10}" rx="12" fill="var(--pp-s)"/><text x="${gx(s) + SW / 2}" y="${cy(k) + HEAD + 23}" class="sg">שכבות ${s * c.per + 1} עד ${(s + 1) * c.per}</text>`;
         for (let r = 0; r < c.t; r++) {
           const h = PTDP.holds(c, s, r, k), x = gx(s) + 30, y = gy(k, r), bw = 60 / c.t;
-          o += `<g class="gp" data-k="${k}" data-s="${s}" data-r="${r}" tabindex="0" role="button" aria-label="GPU ${h.gpu}"><rect class="bx" x="${x}" y="${y}" width="${SW - 42}" height="${NH}" rx="8"/><text x="${x + 42}" y="${y + 26}" class="gt">GPU ${h.gpu}</text>`;
-          for (let q = 0; q < c.t; q++) o += `<rect x="${x + SW - 42 - 70 + q * bw}" y="${y + 12}" width="${bw - 2}" height="16" rx="2" class="${q === r ? 'mine' : 'not'}"/>`;
+          o += `<g class="gp" data-k="${k}" data-s="${s}" data-r="${r}" tabindex="0" role="button" aria-label="GPU ${h.gpu}"><rect class="bx" x="${x}" y="${y}" width="${SW - 42}" height="${NH}" rx="8"/><text x="${x + 42}" y="${y + 29}" class="gt">GPU ${h.gpu}</text>`;
+          for (let q = 0; q < c.t; q++) o += `<rect x="${x + SW - 42 - 70 + q * bw}" y="${y + 15}" width="${bw - 2}" height="16" rx="2" class="${q === r ? 'mine' : 'not'}"/>`;
           o += '</g>';
         }
       }
     }
-    net.innerHTML = `<svg viewBox="0 0 ${W()} ${H()}" style="min-width:${c.p * 170}px;max-width:${W()}px" aria-label="אשכול של ${c.n} GPUs">${o}<g class="fx"></g></svg>`;
+    net.innerHTML = `<svg viewBox="0 0 ${W()} ${H()}" style="min-width:${Math.min(W(), c.p * 236)}px;max-width:${W()}px" aria-label="אשכול של ${c.n} GPUs">${o}<g class="fx"></g></svg>`;
     net.querySelectorAll('.gp').forEach(g => { const pick = () => { sel = [+g.dataset.k, +g.dataset.s, +g.dataset.r]; paint(); }; g.onclick = pick; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }; });
   }
   function paint() {
@@ -54,7 +54,7 @@ window.ptdpSim = function (el, api) {
     info.innerHTML = `<p><b><bdi>GPU ${h.gpu}</bdi></b> מחזיק ${c.t > 1 ? `חלק ${h.rank} מתוך ${c.t} של המשקולות ב` : 'את כל המשקולות של '}שכבות ${h.from} עד ${h.to}, כלומר <bdi>1/${c.p * c.t}</bdi> מהמודל. הוא עובד על דוגמאות ${h.s0} עד ${h.s1}, ב־${PTDP.MICRO} <bdi>microbatches</bdi> של ${c.microSize}.</p>`;
   }
   const stop = () => { cancelAnimationFrame(raf); raf = 0; btn.textContent = 'הפעלה'; };
-  btn.onclick = () => { if (raf) return stop(); if (now >= c.end) now = 0; let last = performance.now(); btn.textContent = 'עצירה'; const tick = t => { now = Math.min(c.end, now + (t - last) / 1000 * 1.1); last = t; paint(); if (now < c.end) raf = requestAnimationFrame(tick); else stop(); }; raf = requestAnimationFrame(tick); };
+  btn.onclick = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { now = now >= c.end ? 0 : Math.min(c.end, now + 2); return paint(); } if (raf) return stop(); if (now >= c.end) now = 0; let last = performance.now(); btn.textContent = 'עצירה'; const tick = t => { now = Math.min(c.end, now + (t - last) / 1000 * 1.1); last = t; paint(); if (now < c.end) raf = requestAnimationFrame(tick); else stop(); }; raf = requestAnimationFrame(tick); };
   range.oninput = () => { stop(); now = range.value / 1000 * c.end; paint(); };
   function build() {
     stop(); c = PTDP.cluster(cfg); sel = [0, 0, 0]; now = c.s.sends.length ? c.s.sends[Math.min(3, c.s.sends.length - 1)].time + 0.45 : 1.2;
