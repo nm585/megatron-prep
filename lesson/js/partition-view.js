@@ -4,7 +4,7 @@ window.partitionSim = function (el, api) {
   const sim = M('section', 'sim part', '<h3>Simulator: cut one model across a whole cluster</h3><p class="note">Follow the cuts one at a time, then see which GPUs talk to each other. A thin bar is one layer. Click any GPU to follow it.</p>');
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), facts = M('div', 'facts'), info = M('div', 'who');
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, eq, net, say, ph, facts, info); el.append(sim);
-  let H = 500, pl, items, svg, fx, cur, at = 0, raf = 0, sel = [0, 1, 0]; const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let H = 500, pl, items, svg, fx, cur, at = 0, raf = 0, refocus = false, sel = [0, 1, 0]; const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 0 מודל אחד | 1 TP | 2 PP | 3 DP | 4-6 כל סוג קבוצה | 7 הכל יחד
   function geo(ph) {
     const { p, t, d } = cfg, T = ph >= 1 && t > 1, P = ph >= 2 && p > 1, D = ph >= 3 && d > 1, G = ph >= 2, n = D ? d : 1, gapP = P ? 40 : 0, gapD = 30;
@@ -51,7 +51,10 @@ window.partitionSim = function (el, api) {
       }
     }
     fx.innerHTML = ln + o;
-    fx.querySelectorAll('.hit').forEach(n => { const pick = key => { sel = n.dataset.g.split(',').map(Number); if (at !== 7) pl.go(7); else { overlay(7); who(); } if (key) fx.querySelector(`[data-g="${sel}"]`)?.focus(); }; n.onclick = () => pick(); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(true); } }; });
+    fx.querySelectorAll('.hit').forEach(n => { const pick = key => { sel = n.dataset.g.split(',').map(Number); refocus = !!key; if (at !== 7) pl.go(7); else { overlay(7); who(); } }; n.onclick = () => pick(); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(true); } }; });
+    // המיקוד חוזר רק אחרי שהכפתורים צוירו מחדש, ורק אם לא עברו בינתיים למקום אחר
+    if (refocus && ph === 7 && document.activeElement === document.body) fx.querySelector(`[data-g="${sel}"]`)?.focus();
+    refocus = false;
   }
   function who() {
     const { p, t, d } = cfg, g = Partition.groups(cfg, ...sel), cl = PTDP.cluster(cfg), h = PTDP.holds(cl, sel[1], sel[2], sel[0]), list = a => a.map(x => x === g.gpu ? `<b>${x}</b>` : x).join(', ');
