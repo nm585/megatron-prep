@@ -8,10 +8,10 @@ Book.add({
       <div class="key"><p>Even a model that does fit would take years to train on one GPU. So we train on thousands, and the question is <b>how to split the work between them</b>. The paper presents three ways and shows how to combine them.</p></div>
       <h3>A short glossary before you read</h3><dl class="dl">
       <dt>weights</dt><dd>The numbers the model learns.</dd>
-      <dt>forward / backward</dt><dd>The forward pass computes the output. The backward pass computes how much to change each weight.</dd>
+      <dt>forward / backward</dt><dd>The forward pass computes the output. The backward pass computes the gradients, and the optimizer uses them to update the weights.</dd>
       <dt>activations</dt><dd>Intermediate results of the forward pass, kept until the backward pass.</dd>
       <dt>batch / microbatch</dt><dd>The examples of one training step, or a small part of them.</dd>
       <dt>worker / device</dt><dd>One GPU that runs part of the training.</dd>
-      <dt>stage</dt><dd>A step in the pipeline: a run of layers that sits on one GPU, or on a group of them.</dd></dl>`);
+      <dt>pipeline stage</dt><dd>A part of the model: a run of layers that sits on one GPU, or on a group of them.</dd></dl>`);
   },
 });
