@@ -12,7 +12,7 @@ Book.add({
     api.html(el, '<h3>How much</h3>');
     trafficSim(el, api);
     api.html(el, `<div class="formula">TP, per layer and microbatch:  8·b·s·h·(t − 1)/t<br>PP, per direction and microbatch:  b·s·h</div>
-      <p class="note">The TP and PP formulas are from §3.2. They count numbers, not bytes. For DP we assume a ring all-reduce, 2·(d − 1)/d times the weights on the GPU. The times assume the full speed of the card and leave out delays.</p>`);
+      <p class="note">The TP and PP formulas are from §3.2. They count numbers, not bytes. For DP we assume a ring all-reduce, 2·(d − 1)/d times the weights on the GPU. The times are not measurements. They show how long the same bytes would take on one InfiniBand card at full speed. In the paper, TP stays inside a server and uses the faster NVLink.</p>`);
     Talk.more(el, api, 'what if we moved TP between servers?', '<p>The communication that happens in every layer would cross the slow link. Look at the TP time in the simulator. The pipeline would use the fast link, but it moves little data, so we would gain very little.</p>');
     Talk.more(el, api, 'find the four operations in Figure 5', `<figure class="narrow"><img src="../assets/figures/fig5.png" alt="Figure 5: the MLP block and the self-attention block, split between two GPUs, with the operators f and g"><figcaption>Figure 5, p. 5 · Narayanan et al., SC ’21</figcaption></figure>
       <p>Look only at f and g. These are the places where the GPUs talk.</p>

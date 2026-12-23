@@ -29,6 +29,17 @@ Book.add({
   },
 });
 Book.add({
+  id: 'recompute', part: 'Optional', title: 'Compute again to save memory', minutes: 0, optional: 6,
+  render(el, api) {
+    Talk.read(el, api, {
+      src: 'From the paper · §3.5',
+      html: '<p>Activation recomputation [12, 18, 20, 21] is an optional technique that <mark class="r">trades off an increase in the number of compute operations</mark> performed for additional memory footprint, by <mark class="g">running the forward pass a second time just before the backward pass</mark> […]. Activation recomputation is required to train reasonably large models with pipeline parallelism to keep memory footprint acceptably low.</p>',
+      legend: 'Green = what we do. Red = what it costs.',
+    });
+    return recomputeSim(el, api);
+  },
+});
+Book.add({
   id: 'challenge', part: 'Optional', title: 'Group challenge: configure 64 GPUs', minutes: 0, optional: 8,
   render(el, api) {
     api.html(el, '<p>Work in groups. Each group chooses p, t and d, and explains the choice to the class.</p>');
