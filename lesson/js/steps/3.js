@@ -1,15 +1,18 @@
 // אחראי: Claude. יחידה 3: הבועה, GPipe ו-1F1B.
 Book.add({
-  id: 'bubble', part: 'Part 2: The bubble', title: 'Where the bubble comes from', minutes: 8, axis: 'pp',
+  id: 'bubble', part: 'Part 2: The bubble', title: 'Where the bubble comes from', minutes: 11, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u3a);
+    api.html(el, '<h3>Why the GPUs have to stop</h3><p>First we try without stopping: the weights change after every input. Follow input 5 on every GPU, and then turn on the flush: a full stop at the end of every batch.</p>');
+    versionsSim(el, api);
+    api.html(el, '<h3>What the waiting looks like</h3>');
     api.html(el, '<p>At home you saw a pipeline with only the forward pass. Now we add the backward pass. All the microbatches must finish both before the weights are updated. This stop is called a flush, and it is the red line in the drawing.</p>');
     const stop = timelineSim(el, api, {
       title: 'Simulator: GPipe', compare: ['gpipe'], controls: ['p', 'm', 'tb'],
       intro: 'The timeline is on top. Below it is what happens right now: what each GPU does, what it stores, and which packets move between the GPUs.',
       say: ([s]) => `GPipe first runs all ${s.m} forward passes, and only then the backward passes. Follow microbatch 1: it goes down in steps from GPU 1 to <bdi>GPU ${s.p}</bdi>, and comes back up in reverse.`,
     });
-    api.html(el, `<details class="notes"><summary>For presenters: what to say</summary><ul><li>Time runs to the right, and each row is a GPU. Blue is forward, green is backward, and grey is waiting.</li><li>Press “Step” and follow microbatch 1 all the way.</li><li>The grey at the start, in the middle and at the end is the bubble. The class already saw its beginning at home.</li><li>Show that the length of the backward pass changes the total time, but not the bubble fraction.</li></ul></details>
+    api.html(el, `<details class="notes"><summary>For presenters: what to say</summary><ul><li>Start with the weights (3 min): input 1, then input 5. Ask on which GPU the gap is largest, and why. The first GPU waits the longest for its backward pass, so more updates happen in between. Then switch to the flush and compare the number of slots.</li><li>Move to GPipe. Time runs to the right, and each row is a GPU. Blue is forward, green is backward, and grey is waiting.</li><li>Press “Step” and follow microbatch 1 all the way.</li><li>The grey at the start, in the middle and at the end is the bubble. The class already saw its beginning at home.</li><li>Show that the length of the backward pass changes the total time, but not the bubble fraction.</li></ul></details>
       <details><summary>The original drawing: Figure 3 in the paper</summary><figure class="narrow"><img src="../assets/figures/fig3.png" alt="Figure 3: the GPipe schedule"><figcaption>Figure 3, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
     Talk.discuss(el, api, { q: 'We could give up the flush, and then there would be no bubble. Would you?', a: ['For', 'All GPUs work all the time and training is faster. Some methods do this, such as PipeDream.'], b: ['Against', 'The forward and backward passes of the same input may see different weights. The paper chooses to keep training exact and pay with the bubble.'] });
     Talk.then(el, api, 'We accept the bubble as the price of exact training. Now we ask how much it costs.');

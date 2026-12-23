@@ -40,6 +40,17 @@ Book.add({
   },
 });
 Book.add({
+  id: 'train-time', part: 'Optional', title: 'How long does the training take?', minutes: 0, optional: 5,
+  render(el, api) {
+    Talk.read(el, api, {
+      src: 'From the paper · §5.1',
+      html: '<p>Let us consider the GPT-3 model with P = 175 billion parameters as an example. This model was trained on T = 300 billion tokens. On n = 1024 A100 GPUs using batch size 1536, we achieve X = 140 teraFLOP/s per GPU. As a result, the time required to train this model is <mark>34 days</mark>.</p>',
+      legend: 'Yellow = the result of the formula in the simulator.',
+    });
+    return trainTimeSim(el, api);
+  },
+});
+Book.add({
   id: 'challenge', part: 'Optional', title: 'Group challenge: configure 64 GPUs', minutes: 0, optional: 8,
   render(el, api) {
     api.html(el, '<p>Work in groups. Each group chooses p, t and d, and explains the choice to the class.</p>');
@@ -51,7 +62,7 @@ Book.add({
   render(el, api) {
     Talk.read(el, api, QUOTES.u4c);
     api.html(el, '<p>Three changes that have nothing to do with parallelism. They do not change the computation. They save memory reads and writes inside one GPU.</p>');
-    api.html(el, `<h3>What it gave in GPT-3</h3><p class="note">Throughput per GPU.</p><div class="share">${[['Before', 113], ['After', 135]].map(([a, v]) => `<div><span>${a}</span><p style="background:var(--soft)"><i class="w" style="width:${v / 135 * 100}%"><bdi>${v} TFLOP/s</bdi></i></p><bdi>${v === 135 ? '+19%' : ''}</bdi></div>`).join('')}</div>
+    api.html(el, `<h3>What operator fusion gave in GPT-3</h3><p class="note">Throughput per GPU, from §5.8. This is the measured effect of fusion alone, not of all three changes.</p><div class="share">${[['Before', 113], ['After', 135]].map(([a, v]) => `<div><span>${a}</span><p style="background:var(--soft)"><i class="w" style="width:${v / 135 * 100}%"><bdi>${v} TFLOP/s</bdi></i></p><bdi>${v === 135 ? '+19%' : ''}</bdi></div>`).join('')}</div>
       <details class="notes"><summary>For presenters: what to say</summary><p>Three examples of the same idea: fewer copies, and fewer small operations that each read and write the whole tensor.</p></details>`);
   },
 });
