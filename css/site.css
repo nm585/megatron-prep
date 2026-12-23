@@ -11,6 +11,7 @@
 --ok:light-dark(#17703c,#6fd598);--bad:light-dark(#b3261e,#ff8a80);--on:light-dark(#ffffff,#14141c);
 --axis:var(--ink);--axis-s:var(--soft)}
 [data-axis=dp]{--axis:var(--dp);--axis-s:var(--dp-s)}[data-axis=pp]{--axis:var(--pp);--axis-s:var(--pp-s)}[data-axis=tp]{--axis:var(--tp);--axis-s:var(--tp-s)}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Heebo,Arial,sans-serif;text-align:right;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.15;text-wrap:balance;margin:0}
