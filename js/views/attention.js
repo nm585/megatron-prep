@@ -26,14 +26,14 @@ Views.attention = function (el, api) {
     if (i >= 7) o += `<circle cx="872" cy="${qy + 15}" r="31" class="out"/><text x="872" y="${qy + 22}" class="big inv">${n(r.out, 1)}</text>`;
     pic.innerHTML = `<svg viewBox="0 0 912 330" class="att" role="img" aria-label="Attention computation, stage ${i + 1} of 8"><defs><marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--hi)"/></marker></defs>${o}</svg>`;
     pic.scrollLeft = (pic.scrollWidth - pic.clientWidth) * [0, 0.15, 0.15, 0.15, 0.6, 0.8, 1, 1][i]; // בנייד: עוקבים אחרי השלב
-    const top = r.weights.indexOf(Math.max(...r.weights)), dot = k => `<bdi dir="ltr" class="nw">${q.map((x, j) => `${x}×${K[k][j]}`).join(' + ')} = ${n(r.scores[k])}</bdi>`;
+    const best = Math.max(...r.scores), top = WORDS.filter((_, k) => r.scores[k] === best).map(w => `“${w}”`), dot = k => `<bdi dir="ltr" class="nw">${q.map((x, j) => `${x}×${K[k][j]}`).join(' + ')} = ${n(r.scores[k])}</bdi>`;
     say.innerHTML = [
       'Every word produces three vectors. “it” sends a <b>query</b>: what am I looking for? Every other word answers with a <b>key</b>, what I have to offer, and a <b>value</b>, the information I will pass on.',
       ...WORDS.map((w, k) => `Compare the query with the key of “${w}”. Multiply number by number and add up:<br>${dot(k)}`),
       'Divide by the square root of the key length, √4 = 2, so the numbers do not get too large.',
-      `Softmax turns the numbers into percentages that add up to 100%. ${new Set(r.scores).size === 1 ? 'Here they are all equal, because nothing is preferred.' : `The word “${WORDS[top]}” gets the most.`}`,
-      'Each percentage multiplies the value of its word. The width of the arrow is how much information flows.',
-      `Add the parts: <span class="nw">${r.parts.map(p => p.toFixed(2)).join(' + ')} = ${r.parts.reduce((a, p) => a + +p.toFixed(2), 0).toFixed(2)}</span>. This is the new representation of “it”, and it is mostly the value of “${WORDS[top]}”.`][i];
+      `Softmax turns the numbers into percentages that add up to 100%. The numbers here are rounded. ${top.length === WORDS.length ? 'All three words get the same percentage.' : top.length > 1 ? `The words ${top.join(' and ')} share the highest percentage.` : `The word ${top[0]} gets the highest percentage.`}`,
+      'Each percentage multiplies the value of its word. A wider arrow means a higher percentage.',
+      `Add the parts: <span class="nw">${r.parts.map(p => p.toFixed(2)).join(' + ')} = ${r.parts.reduce((a, p) => a + +p.toFixed(2), 0).toFixed(2)}</span>. This weighted sum is the new representation of “it”.`][i];
   }
   // ההערה: אותו חישוב כמטריצות, עם המספרים שבהדמיה
   const grid = (rows, hot) => `<div class="mx" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(v => `<i class="${hot ? 'hot' : ''}">${v}</i>`).join('')}</div>`;
