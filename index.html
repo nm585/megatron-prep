@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הכנה לשיעור Megatron-LM</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/activity.css">
+</head>
+<body>
+<main id="cover">
+  <div>
+    <h1>איך מאמנים מודל שפה על אלפי GPUs</h1>
+    <p class="lead">הכנה לשיעור על המאמר Megatron-LM. בסוף תדעו להסביר מה מחלקים בכל אחת משלוש הדרכים, ומה כל GPU מחזיק.</p>
+  </div>
+  <div id="cover-art"></div>
+  <div class="go"><button id="start" class="main" type="button">מתחילים</button><button id="resume" type="button" hidden>להמשיך מאיפה שעצרתי</button><span id="mins"></span></div>
+  <p class="note">מבוסס על Narayanan et al., <bdi>“Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM”</bdi>, <bdi>SC ’21</bdi>. ההדמיות הן מודלים פשוטים להמחשה, ולא מדידות מהמאמר.</p>
+</main>
+<div id="book" hidden>
+  <header id="top"><div id="where"></div><div id="bar"></div></header>
+  <main id="step"></main>
+  <nav id="nav" aria-label="ניווט בין צעדים"><div><button id="back" type="button">הקודם</button><button id="next" class="main" type="button">הבא</button></div></nav>
+</div>
+<noscript>האתר צריך JavaScript.</noscript>
+<script src="js/book.js"></script>
+<script src="js/quotes.js"></script>
+<!-- הדמיות של Claude -->
+<script src="js/sims/dp.js"></script>
+<script src="js/sims/pp.js"></script>
+<script src="js/sims/tp.js"></script>
+<!-- לוגיקה של Codex -->
+<script src="js/sims/cluster.js"></script>
+<script src="js/sims/activity.js"></script>
+<!-- סדר הטעינה הוא סדר הצעדים -->
+<script src="js/steps/1-refresh.js"></script>
+<script src="js/steps/2-megatron.js"></script>
+<script src="js/steps/3-problem.js"></script>
+<script src="js/steps/4-dp.js"></script>
+<script src="js/steps/5-pp.js"></script>
+<script src="js/steps/6-tp.js"></script>
+<script src="js/steps/7-together.js"></script>
+<script src="js/steps/8-activity.js"></script>
+<script src="js/steps/9-submit.js"></script>
+<script>Book.start();</script>
+</body>
+</html>
