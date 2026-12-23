@@ -45,7 +45,7 @@
 | 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | לבדיקה |
 | 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | פתוח |
 | 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | פתוח |
-| 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | פתוח |
+| 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | בעבודה |
 
 סדר מומלץ ל-Codex: 34, 36, 35. PR נפרד לכל משימה, בענף חדש מתוך `main` ואל `main`.
 
