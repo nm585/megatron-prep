@@ -30,7 +30,7 @@ Book.add({
     api.html(el, `<h3>The map of the lesson</h3><p>The rest of the lesson answers four questions:</p><ul class="map">
       <li><a href="#bubble"><b>How much time do we lose by waiting?</b><span>Part 2: the bubble, and what it costs</span></a></li>
       <li><a href="#1f1b"><b>Can we save memory without waiting more?</b><span>Part 2: 1F1B</span></a></li>
-      <li><a href="#optimizations"><b>Can we waste less time and communication?</b><span>Part 3: interleaving and scatter/gather</span></a></li>
+      <li><a href="#optimizations"><b>Can we waste less time and communication?</b><span>Part 3: scatter/gather and interleaving</span></a></li>
       <li><a href="#microbatch"><b>How do we choose the numbers?</b><span>Part 4: microbatch size and results</span></a></li></ul>
       <details class="notes"><summary>For presenters: what to say</summary><ul><li>Read the question and ask the class to say it in their own words (1 min).</li><li>Explain the condition with one example: a microbatch that goes forward with one version of the weights must come back to the same version (1 min).</li><li>Go over the map (2 min).</li></ul></details>`);
     Talk.then(el, api, 'The first price is waiting. We start with the condition: why do the GPUs have to stop at all?');

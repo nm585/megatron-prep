@@ -55,7 +55,7 @@ Book.add({
     api.html(el, `<div class="tw"><table><tr><th>Compare</th><th>GPipe</th><th>1F1B</th></tr><tr><td>Order of work</td><td>All forward passes, then all backward passes</td><td>Warm-up, then alternating</td></tr><tr><td>Stored activations</td><td>Up to m</td><td>Up to p</td></tr><tr><td>Bubble fraction</td><td>(p−1)/m</td><td>The same</td></tr></table></div>
       <details class="notes"><summary>For presenters: what to say</summary><ul><li>Pause around the middle and compare the squares stored on GPU 1.</li><li>The three phases of 1F1B: warm-up, steady state, and finishing the remaining backward passes.</li><li>If you take a break, take it here. Say: “We found how to save memory without changing the bubble. Next we will shrink the bubble too.”</li></ul></details>
       <details><summary>The original drawing: the top half of Figure 4</summary><figure><img src="../assets/figures/fig4.png" alt="Figure 4: default and interleaved 1F1B"><figcaption>Figure 4, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
-    Talk.then(el, api, 'We saved memory without touching the bubble. In the next part we shrink the bubble too.');
+    Talk.then(el, api, 'We saved memory without touching the bubble. In the next part we waste less communication, and then we shrink the bubble too.');
     return stop;
   },
 });
