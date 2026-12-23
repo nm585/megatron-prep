@@ -7,13 +7,12 @@ window.scatterSim = function (el, api) {
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, eq, net, say, ph, facts, info, sum); el.append(sim);
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 40 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
-  // כל ריבוע מתמלא מ-t סכומים חלקיים: part(r, c, k) הוא המקום של סכום אחד בריבוע c אצל GPU r, בגובה k מלמטה
-  const sh = () => (rh - 14) / t, part = (r, c, k) => ({ x: pos(0, r, c).x, y: top(r) + rh - 7 - (k + 1) * sh() });
-  // 0 כל ריבוע מלא רק ב-1/t | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 הכפילות | 5 scatter | 6 שולחים חתיכה | 7 all-gather | 8 השוואה ומעקב
+  const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
+  // 0 כל הריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 הכפילות | 5 scatter | 6 שולחים חתיכה | 7 all-gather | 8 השוואה ומעקב
   function layout(ph) { // t×t הסכומים החלקיים, t×t הריבועים בשרת 1, ואחריהם t×t הריבועים שעוברים לשרת 2
     const o = [], slot = SEND / t, turn = SHARE / t;
-    each((r, c) => { const k = r === c ? 0 : r < c ? r + 1 : r; // הסכום של GPU r לריבוע c. ב-1 הוא עובר ל-GPU c ונערם על הסכום שכבר שם
-      o.push(ph === 0 ? { ...part(r, c, 0), o: 1 } : { ...part(c, c, k), o: ph === 1 ? 1 : 0, ...(ph === 1 ? { wait: c * turn, ms: turn * .8 } : { ms: 250 }) }); });
+    // הריבועים החיוורים. ב-1 כל העותקים של ריבוע c עוברים ל-GPU c, ושם הוא נעשה מלא
+    each((r, c) => o.push(ph === 0 ? { ...pos(0, r, c), o: PALE } : { ...pos(0, c, c), o: ph === 1 ? PALE : 0, ...(ph === 1 ? { wait: c * turn, ms: turn * .8 } : { ms: 250 }) }));
     each((r, c) => o.push({ ...pos(0, r, c), o: ph === 0 ? 0 : ph === 1 ? +(c === r) : ph < 5 || c === r ? 1 : .15, ...(ph === 1 && c === r ? { wait: c * turn + turn * .8, ms: 200 } : ph === 2 && c !== r ? { from: pos(0, c, c), wait: c * turn, ms: turn * .85 } : {}) }));
     each((r, c) => { const q = { ...pos(1, r, c), o: 0 }, own = r === c;
       if (ph === 3) Object.assign(q, { o: 1, from: pos(0, r, c), wait: c * slot, ms: slot, flat: true });
@@ -28,7 +27,7 @@ window.scatterSim = function (el, api) {
     rh = t === 8 ? 60 : t === 4 ? 86 : 130; H = 40 + t * (rh + 8) + 4; sel[1] = Math.min(sel[1], t - 1);
     const w = pw() - 4, h = rh - 14, piece = c => `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 12}" y="${h / 2 - 12}" width="24" height="24" rx="6"/><text class="gt" x="${w / 2}" y="${h / 2 + 5}">${c + 1}</text></g>`;
     let o = ''; XS.forEach((x, s) => { o += `<rect class="stg" x="${x}" y="2" width="${SW}" height="${H - 4}" rx="12"/><text class="stn" x="${x + SW / 2}" y="26">Server ${s + 1}: ${s ? 'first layer of stage 2' : 'last layer of stage 1'}</text>`; for (let r = 0; r < t; r++) o += `<rect class="til" x="${x + 8}" y="${top(r)}" width="${SW - 16}" height="${rh}" rx="7"/>`; each((r, c) => { const q = pos(s, r, c); o += `<rect class="slot" x="${q.x}" y="${q.y}" width="${w}" height="${h}" rx="3"/><text class="slot-n" x="${q.x + w / 2}" y="${q.y + h / 2 + 5}">${c + 1}</text>`; }); });
-    let ps = ''; each((r, c) => { ps += `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${sh() - 1}"/></g>`; }); for (let k = 0; k < 2; k++) each((r, c) => { ps += piece(c); });
+    let ps = ''; each((r, c) => { ps += `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/></g>`; }); for (let k = 0; k < 2; k++) each((r, c) => { ps += piece(c); });
 
     net.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="group" aria-label="Two servers with ${t} GPUs each">${o}<g class="under"></g><g class="cutT">${ps}</g><g class="fx"></g></svg>`;
     svg = net.firstChild; move?.stop(); move = Scene.mover([...svg.querySelectorAll('.i')]); under = svg.querySelector('.under'); fx = svg.querySelector('.fx');
@@ -71,9 +70,9 @@ window.scatterSim = function (el, api) {
     keepSelectedGpuInView = false;
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `One output = ${MB.toFixed(1)} MB`}</bdi>`;
     say.innerHTML = [
-      `<b style="color:var(--tp)">TP, before the exchange.</b> The output has ${t} pieces, and every GPU already has all of them. But each GPU used only its part of the weights, so every piece is <b>only 1/${t} full</b>: it is a partial sum.`,
-      `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Now each GPU has <b>one full piece</b>.`,
-      `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its full piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
+      `<b style="color:var(--tp)">TP, before the exchange.</b> The output has ${t} pieces, and every GPU already has all of them. But each GPU used only its part of the weights, so its pieces are <b>pale: only partial sums</b>.`,
+      `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
+      `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
       `<b style="color:var(--pp)">PP, the simple way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow.`,
       `<b>Look at what arrived.</b> Server 2 got every piece ${t} times. One copy of each piece is enough. All the pale pieces crossed the slow link for nothing.`,
       `<b style="color:var(--tp)">Scatter.</b> Start again from the same output. Now each GPU takes only one piece to send. Together they still cover the whole output.`,
