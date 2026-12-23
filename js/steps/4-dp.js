@@ -1,12 +1,12 @@
 // אחראי: Claude
 Book.add({
-  id: 'dp', title: 'מחלקים את הדוגמאות: Data parallelism', minutes: 6, axis: 'dp',
-  answers: [{ id: 'dp', label: 'מודל לא נכנס לזיכרון של GPU אחד. האם DP לבדו יפתור את זה? למה?' }],
+  id: 'dp', title: 'Split the examples: data parallelism', minutes: 6, axis: 'dp',
+  answers: [{ id: 'dp', label: 'A model does not fit in the memory of one GPU. Does DP alone solve this? Why?' }],
   render(el, api) {
     api.quote(el, QUOTES.dp);
-    api.html(el, '<div class="key"><p>כל <bdi>GPU</bdi> מחזיק <b>עותק מלא</b> של המודל ומקבל <b>דוגמאות אחרות</b>. בסוף הצעד מאחדים את הגרדיאנטים, כדי שכל העותקים יעדכנו את המשקולות באותה צורה.</p></div>');
+    api.html(el, '<div class="key"><p>Every GPU holds a <b>full copy</b> of the model and gets <b>different examples</b>. At the end of the step the gradients are combined, so that all copies update their weights in the same way.</p></div>');
     const stop = Views.dp(el, api);
-    api.html(el, '<p>שימו לב למספר האמצעי: הוא נשאר <bdi>100%</bdi> בכל בחירה. לכן במאמר מפעילים <bdi>DP</bdi> גם על חלקים של מודל, אחרי שכבר חילקו אותו בדרך אחרת.</p>');
+    api.html(el, '<p>Look at the middle number: it stays at 100% whatever you choose. This is why the paper also applies DP to parts of a model, after splitting it in another way.</p>');
     api.ask(el, this.answers[0]);
     return stop;
   },

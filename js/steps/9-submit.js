@@ -1,14 +1,14 @@
 // אחראי: Codex
 Book.add({
-  id: 'submit', title: 'הגשה', minutes: 2,
+  id: 'submit', title: 'Submit', minutes: 2,
   render(el, api) {
     const { make, store } = api;
     const fields = Book.steps.flatMap(step =>
       (step.answers || []).map(answer => ({ ...answer, step })));
     const readAnswer = field => store.get('ans:' + field.id, '').trim();
 
-    const names = make('fieldset', 'ask', '<legend>שמות בני הזוג</legend>');
-    const nameInputs = ['שם ראשון', 'שם שני'].map((label, index) => {
+    const names = make('fieldset', 'ask', '<legend>Your names</legend>');
+    const nameInputs = ['First student', 'Second student'].map((label, index) => {
       const id = 'submit-name-' + index;
       const input = make('input');
       input.id = id;
@@ -21,7 +21,7 @@ Book.add({
       names.append(caption, input);
       return input;
     });
-    el.append(names, make('p', 'note', 'השמות והתשובות נשמרים בדפדפן הזה. אפשר להעתיק אותם ולהדביק במקום ההגשה.'));
+    el.append(names, make('p', 'note', 'Your names and answers are saved in this browser. You can copy them and paste them where you submit.'));
 
     const missing = make('section', 'ask');
     const actions = make('div', 'play');
@@ -34,7 +34,7 @@ Book.add({
     manual.rows = 8;
     manual.dir = 'auto';
     manual.readOnly = true;
-    const manualLabel = make('label', '', 'טקסט לסימון ולהעתקה ידנית');
+    const manualLabel = make('label', '', 'Text to select and copy by hand');
     manualLabel.htmlFor = manual.id;
     fallback.append(manualLabel, manual);
     fallback.hidden = true;
@@ -50,8 +50,8 @@ Book.add({
     function submissionText() {
       const studentNames = nameInputs.map(input => input.value.trim()).filter(Boolean);
       return [
-        'שמות: ' + studentNames.join(', '),
-        ...fields.map(field => field.label + '\n' + (readAnswer(field) || 'טרם נענתה')),
+        'Names: ' + studentNames.join(', '),
+        ...fields.map(field => field.label + '\n' + (readAnswer(field) || 'Not answered yet')),
       ].join('\n\n');
     }
 
@@ -59,7 +59,7 @@ Book.add({
       const unanswered = fields.filter(field => !readAnswer(field));
       missing.replaceChildren();
       if (unanswered.length === 0) {
-        missing.append(make('p', '', fields.length ? 'כל התשובות מולאו.' : 'אין כרגע שאלות עם תשובה חופשית.'));
+        missing.append(make('p', '', fields.length ? 'All questions are answered.' : 'There are no free-text questions right now.'));
         return;
       }
       const list = make('ul');
@@ -71,29 +71,29 @@ Book.add({
         item.append(link, ' — ' + label);
         list.append(item);
       }
-      missing.append(make('h3', '', 'תשובות שחסרות'), list);
+      missing.append(make('h3', '', 'Missing answers'), list);
     }
 
-    button(actions, 'העתקת ההגשה', async () => {
+    button(actions, 'Copy my submission', async () => {
       const text = submissionText();
       try {
         await navigator.clipboard.writeText(text);
         fallback.hidden = true;
-        status.textContent = 'ההגשה הועתקה.';
+        status.textContent = 'Copied.';
       } catch {
         manual.value = text;
         fallback.hidden = false;
-        status.textContent = 'העתקה אוטומטית לא זמינה. הטקסט מסומן להעתקה ידנית.';
+        status.textContent = 'Automatic copy is not available. The text is selected so you can copy it by hand.';
         manual.focus();
         manual.select();
       }
     }, 'main');
 
-    const confirm = make('section', 'ask', '<p>למחוק את שמות בני הזוג ואת כל התשובות החופשיות מהדפדפן הזה?</p>');
+    const confirm = make('section', 'ask', '<p>Delete both names and all free-text answers from this browser?</p>');
     confirm.hidden = true;
     const confirmActions = make('div', 'play');
     confirm.append(confirmActions);
-    const erase = button(actions, 'מחיקת שמות ותשובות', () => {
+    const erase = button(actions, 'Delete names and answers', () => {
       confirm.hidden = false;
       erase.setAttribute('aria-expanded', 'true');
       cancel.focus();
@@ -108,8 +108,8 @@ Book.add({
       erase.focus();
     }
 
-    const cancel = button(confirmActions, 'ביטול', closeConfirm);
-    button(confirmActions, 'כן, למחוק', () => {
+    const cancel = button(confirmActions, 'Cancel', closeConfirm);
+    button(confirmActions, 'Yes, delete', () => {
       for (const input of nameInputs) {
         input.value = '';
         store.set(input.id, '');
@@ -118,7 +118,7 @@ Book.add({
       manual.value = '';
       fallback.hidden = true;
       showMissing();
-      status.textContent = 'השמות והתשובות נמחקו.';
+      status.textContent = 'Names and answers deleted.';
       closeConfirm();
     });
     showMissing();

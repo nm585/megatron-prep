@@ -7,39 +7,39 @@
   ];
   const comparisons = [
     {
-      figure: 13, pair: 'TP ו־PP',
-      question: 'במגבלת <bdi dir="ltr">64</bdi> כרטיסים, באיזה שילוב של <bdi dir="ltr">TP</bdi> ו־<bdi dir="ltr">PP</bdi> תמדדו את התפוקה הגבוהה ביותר?',
-      alt: 'התפוקה לכרטיס מגיעה לשיא בשילוב של שמונה שלבי צינור ושמונה כרטיסים לכל שכבה.',
-      rule: 'בתצורות שנבדקו, השיא התקבל כש־<bdi dir="ltr">TP</bdi> נשאר בתוך שרת אחד, ו־<bdi dir="ltr">PP</bdi> חילק את המודל בין שרתים.',
+      figure: 13, pair: 'TP and PP',
+      question: 'With 64 GPUs, which combination of TP and PP would give the highest throughput?',
+      alt: 'Throughput per GPU peaks with eight pipeline stages and eight GPUs per layer.',
+      rule: 'In the configurations tested, the peak came when TP stayed inside one server and PP split the model between servers.',
     },
     {
-      figure: 14, pair: 'PP ו־DP',
-      question: 'כשהמודל כבר נכנס לזיכרון, מה יקרה לתפוקה אם נחליף עותקים של המודל בשלבים נוספים בצינור?',
-      alt: 'התפוקה יורדת עם הגדלת מספר השלבים בצינור בשני גדלי האצווה שנבדקו.',
-      rule: 'בוחרים מספיק שלבי <bdi dir="ltr">PP</bdi> כדי שהמודל ייכנס לזיכרון. משתמשים בכרטיסים הנותרים לעותקי <bdi dir="ltr">DP</bdi> כל עוד גודל ה־<bdi dir="ltr">batch</bdi> מאפשר זאת.',
+      figure: 14, pair: 'PP and DP',
+      question: 'If the model already fits in memory, what happens to throughput when we replace copies of the model with more pipeline stages?',
+      alt: 'Throughput drops as the number of pipeline stages grows, for both batch sizes tested.',
+      rule: 'Use just enough PP stages for the model to fit in memory. Use the remaining GPUs for DP copies, as long as the batch size allows it.',
     },
     {
-      figure: 15, pair: 'TP ו־DP',
-      question: 'מה קורה לתפוקה כשחלוקת השכבה מתרחבת מעבר למספר הכרטיסים בשרת אחד?',
-      alt: 'התפוקה יורדת עם הגדלת מידת החלוקה בתוך שכבה, והקווים מתקרבים כשהחלוקה חוצה שרתים.',
-      rule: 'שומרים את <bdi dir="ltr">TP</bdi> בתוך שרת כדי לצמצם תקשורת בין שרתים בכל שכבה. כשאפשר, מפנים כרטיסים לעותקי <bdi dir="ltr">DP</bdi>.',
+      figure: 15, pair: 'TP and DP',
+      question: 'What happens to throughput when a layer is split across more GPUs than one server has?',
+      alt: 'Throughput drops as each layer is split further, and the lines come together once the split crosses servers.',
+      rule: 'Keep TP inside a server, to reduce the communication between servers in every layer. When possible, leave GPUs for DP copies.',
     },
   ];
   const ltr = value => `<bdi dir="ltr">${value}</bdi>`;
 
   Book.add({
-    id: 'results', part: 'חלק 4: בחירות ותוצאות', title: 'התוצאות וסיכום', minutes: 15,
+    id: 'results', part: 'Part 4: Choices and results', title: 'Results and summary', minutes: 15,
     render(el, api) {
       const { make, html } = api;
       Talk.read(el, api, {
-        src: 'סעיף <bdi dir="ltr">5.1</bdi> במאמר',
+        src: 'Section 5.1 of the paper',
         html: '<p>Table 1 shows the model configurations along with the achieved FLOP/s (both per GPU and aggregate over all GPUs).</p>',
-        legend: 'בטבלה אפשר לעקוב אחר האופן שבו התצורה משתנה עם גודל המודל.',
+        legend: 'The table lets us follow how the configuration changes with the size of the model.',
       });
-      const explorer = make('section', 'sim', '<h3>עברו בין התצורות בטבלה</h3>');
+      const explorer = make('section', 'sim', '<h3>Move through the configurations in the table</h3>');
       const controls = make('div', 'play');
-      const previous = make('button', '', 'מודל קטן יותר');
-      const next = make('button', '', 'מודל גדול יותר');
+      const previous = make('button', '', 'Smaller model');
+      const next = make('button', '', 'Larger model');
       previous.type = next.type = 'button';
       controls.append(previous, next);
       const facts = make('div', 'facts');
@@ -55,45 +55,45 @@
         previous.setAttribute('aria-disabled', String(index === 0));
         next.setAttribute('aria-disabled', String(index === rows.length - 1));
         facts.innerHTML = `
-          <div><b>${ltr(size.toFixed(1))}</b><span>מיליארד פרמטרים</span></div>
-          <div><b>${ltr(tensor)}</b><span>כרטיסים בכל קבוצת <bdi dir="ltr">TP</bdi></span></div>
-          <div><b>${ltr(pipeline)}</b><span>שלבי <bdi dir="ltr">PP</bdi></span></div>
-          <div><b>${ltr(gpus.toLocaleString('en-US'))}</b><span>כרטיסים בסך הכול</span></div>
-          ${index === tensorLimit ? '<p>כאן חלוקת השכבה מגיעה לשמונה כרטיסים, גודל שרת אחד במערכת שבמאמר.</p>' : ''}
-          ${index === pipelineGrowth ? '<p>כאן מוסיפים שלבים לצינור. מידת החלוקה בתוך שכבה נשארת קבועה גם בשורות הבאות.</p>' : ''}`;
+          <div><b>${ltr(size.toFixed(1))}</b><span>billion parameters</span></div>
+      <div><b>${ltr(tensor)}</b><span>GPUs in each TP group</span></div>
+      <div><b>${ltr(pipeline)}</b><span>PP stages</span></div>
+      <div><b>${ltr(gpus.toLocaleString('en-US'))}</b><span>GPUs in total</span></div>
+      ${index === tensorLimit ? '<p>Here the layer split reaches eight GPUs, the size of one server in the paper’s system.</p>' : ''}
+          ${index === pipelineGrowth ? '<p>Here pipeline stages are added. The layer split stays the same in the following rows too.</p>' : ''}`;
       }
       previous.onclick = () => { if (index > 0) { index--; draw(); } };
       next.onclick = () => { if (index < rows.length - 1) { index++; draw(); } };
       draw();
-      html(el, `<figure><img src="../assets/figures/table1.png" alt="טבלה 1 במאמר: תצורת מקביליות ותפוקה לכל אחד מעשרת המודלים">
-        <figcaption>טבלה <bdi dir="ltr">1</bdi> במאמר · תצורות המודלים והתפוקה שנמדדה</figcaption></figure>
-        <h3>נחשו מה יקרה בכל ניסוי</h3>`);
+      html(el, `<figure><img src="../assets/figures/table1.png" alt="Table 1 in the paper: parallelism configuration and throughput for each of the ten models">
+      <figcaption>Table 1 in the paper · model configurations and measured throughput</figcaption></figure>
+      <h3>Guess what happens in each experiment</h3>`);
       for (const { figure, pair, question, alt, rule } of comparisons) {
-        const block = make('section', 'sim', `<h4>איור ${ltr(figure)} · משווים בין ${ltr(pair.replace(' ו־', ' / '))}</h4><p>${question}</p>`);
-        const reveal = make('button', '', 'הצגת האיור והכלל');
+        const block = make('section', 'sim', `<h4>Figure ${ltr(figure)} · comparing ${ltr(pair.replace(' and ', ' / '))}</h4><p>${question}</p>`);
+        const reveal = make('button', '', 'Show the figure and the rule');
         reveal.type = 'button';
         reveal.setAttribute('aria-expanded', 'false');
         const answer = make('div', '', `
           <figure class="narrow"><img src="../assets/figures/fig${figure}.png" alt="${alt}">
-            <figcaption>איור ${ltr(figure)} במאמר · תפוקה שנמדדה לכרטיס</figcaption></figure>
-          <p>${rule}</p>`);
+      <figcaption>Figure ${ltr(figure)} in the paper · measured throughput per GPU</figcaption></figure>
+      <p>${rule}</p>`);
         answer.id = 'result-figure-' + figure;
         answer.hidden = true;
         reveal.setAttribute('aria-controls', answer.id);
         reveal.onclick = () => {
           answer.hidden = !answer.hidden;
           reveal.setAttribute('aria-expanded', String(!answer.hidden));
-          reveal.textContent = answer.hidden ? 'הצגת האיור והכלל' : 'הסתרת האיור והכלל';
+          reveal.textContent = answer.hidden ? 'Show the figure and the rule' : 'Hide the figure and the rule';
         };
         block.append(reveal, answer);
         el.append(block);
       }
       Talk.discuss(el, api, {
-        q: 'אם הגדלתם את המודל מעבר לקיבולת של שרת אחד, כיצד הייתם מתחילים לחלק אותו?',
-        a: ['בתוך שרת', 'חלקו שכבות בין הכרטיסים באותו שרת כדי לנצל את הקישור המהיר.'],
-        b: ['בין שרתים', 'הוסיפו שלבים עד שהמודל נכנס לזיכרון. אחר כך בחנו כמה עותקים גודל ה־<bdi dir="ltr">batch</bdi> מאפשר.'],
+        q: 'If your model grew beyond the capacity of one server, how would you start splitting it?',
+        a: ['Inside a server', 'Split layers across the GPUs of the same server, to use the fast link.'],
+        b: ['Between servers', 'Add stages until the model fits in memory. Then check how many copies the batch size allows.'],
       });
-      Talk.then(el, api, 'בכל תצורה מאזנים בין זיכרון, המתנה ותקשורת. עכשיו אפשר להסביר את הבחירות שרואים בטבלה.');
+      Talk.then(el, api, 'Every configuration balances memory, waiting and communication. Now you can explain the choices in the table.');
     },
   });
 })();

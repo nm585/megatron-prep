@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-store="megatron-lesson">
+<html lang="en" dir="ltr" data-store="megatron-lesson">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>השיעור על Megatron-LM</title>
+<title>Class: Megatron-LM</title>
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/sims.css">
 <link rel="stylesheet" href="css/lesson.css">
@@ -11,19 +11,19 @@
 <body>
 <main id="cover">
   <div>
-    <h1>מה עולה לחלק את האימון, ואיך מקטינים את המחיר</h1>
-    <p class="lead">השיעור בכיתה על המאמר <bdi>Megatron-LM</bdi>: תקשורת, בועה, פשרות ותוצאות. שעתיים, אחרי ההכנה בבית.</p>
+    <h1>What does it cost to split training, and how do we pay less?</h1>
+    <p class="lead">The class on the Megatron-LM paper: communication, the bubble, trade-offs and results. Two hours, after the home preparation.</p>
   </div>
   <div id="cover-art"></div>
-  <div class="go"><button id="start" class="main" type="button">מתחילים</button><button id="resume" type="button" hidden>להמשיך מאיפה שעצרתי</button><span id="mins"></span><a href="../index.html">להכנה בבית</a></div>
-  <p class="note">מבוסס על <bdi>Narayanan et al., SC ’21</bdi>. ההדמיות הן מודלים להמחשה: הן מתעלמות מזמן התקשורת, כמו הנוסחאות של המאמר.</p>
+  <div class="go"><button id="start" class="main" type="button">Start</button><button id="resume" type="button" hidden>Continue where I stopped</button><span id="mins"></span><a href="../index.html">Home preparation</a></div>
+  <p class="note">Based on <bdi>Narayanan et al., SC ’21</bdi>. The simulations are models for illustration. They ignore communication time, as the formulas in the paper do.</p>
 </main>
 <div id="book" hidden>
   <header id="top"><div id="where"></div><div id="bar"></div></header>
   <main id="step"></main>
-  <nav id="nav" aria-label="ניווט בין צעדים"><div><button id="back" type="button">הקודם</button><button id="next" class="main" type="button">הבא</button></div></nav>
+  <nav id="nav" aria-label="Step navigation"><div><button id="back" type="button">Back</button><button id="next" class="main" type="button">Next</button></div></nav>
 </div>
-<noscript>האתר צריך JavaScript.</noscript>
+<noscript>This site needs JavaScript.</noscript>
 <script src="../js/book.js"></script>
 <script src="../js/sims/dp.js"></script>
 <script src="../js/sims/pp.js"></script>
@@ -44,6 +44,7 @@
 <script src="js/steps/1-2.js"></script>
 <script src="js/steps/3.js"></script>
 <script src="js/steps/4.js"></script>
+<script src="js/sims/microbatch.js"></script>
 <script src="js/steps/5.js"></script>
 <script src="js/steps/6.js"></script>
 <script src="js/cover.js"></script>

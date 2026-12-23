@@ -13,7 +13,7 @@
 [data-axis=dp]{--axis:var(--dp);--axis-s:var(--dp-s)}[data-axis=pp]{--axis:var(--pp);--axis-s:var(--pp-s)}[data-axis=tp]{--axis:var(--tp);--axis-s:var(--tp-s)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Heebo,Arial,sans-serif;text-align:right;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Heebo,Arial,sans-serif;text-align:start;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.15;text-wrap:balance;margin:0}
 p{margin:0 0 14px;max-width:68ch}ul,ol{margin:0 0 14px;padding-inline-start:1.4em}li{margin-bottom:6px}
 [dir=ltr],bdi{unicode-bidi:isolate}
@@ -46,7 +46,7 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 .ctl{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;margin:12px 0}.ctl fieldset{border:0;padding:0;margin:0}.ctl legend{font-size:14.5px;color:var(--mut);padding:0;margin-bottom:4px}.ctl .row{display:flex;flex-wrap:wrap;gap:6px}.ctl .row button{padding:8px 14px}
 .say{min-height:3.4em;margin:12px 0;font-size:17px}.play{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play span{color:var(--mut);font-size:14.5px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.facts b{display:block;font:600 26px/1.2 Rubik,Arial,sans-serif;color:var(--axis)}.facts span{font-size:14.5px;color:var(--mut)}
-.quiz,.ask{background:var(--soft);border-radius:14px;padding:18px 20px;margin:20px 0}.quiz>p,.ask label{font-weight:600;display:block;margin-bottom:10px}.quiz button{display:block;width:100%;text-align:right;margin-bottom:8px;font-family:Heebo,Arial,sans-serif;font-weight:400}
+.quiz,.ask{background:var(--soft);border-radius:14px;padding:18px 20px;margin:20px 0}.quiz>p,.ask label{font-weight:600;display:block;margin-bottom:10px}.quiz button{display:block;width:100%;text-align:start;margin-bottom:8px;font-family:Heebo,Arial,sans-serif;font-weight:400}
 .quiz button.ok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.quiz button.no{border-color:var(--bad)}.quiz output{display:block;min-height:1.7em}
 .scroll{overflow-x:auto}.note{font-size:14.5px;color:var(--mut)}
 .blank{background:#fff;color:#1d1b2e;border:1.5px solid var(--line);border-radius:14px;width:min(100%,420px);aspect-ratio:1;margin:24px auto;display:grid;place-content:center;text-align:center;padding:24px;font:500 20px/1.4 Rubik,Arial,sans-serif}

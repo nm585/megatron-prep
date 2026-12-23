@@ -1,11 +1,11 @@
 // אחראי: Claude. רענון: אותם סימולטורים מההכנה בבית, מתוך js/views.
 {
-  const part = 'חלק 1: Megatron';
+  const part = 'Part 1: Megatron';
   const add = (axis, id, title, q, talk) => Book.add({ id, part, title, minutes: 5, axis, render(el, api) {
     Talk.read(el, api, QUOTES[axis]); api.html(el, `<p>${q}</p>`); const stop = Views[axis](el, api);
     Talk.discuss(el, api, talk); return stop;
   } });
-  add('dp', 'again-dp', 'חזרה מהבית: מחלקים את הדוגמאות', 'את הסימולטור הזה הכרתם בבית. מה מחולק כאן, ומה כל <bdi>GPU</bdi> מחזיק במלואו?', { q: '<bdi>DP</bdi> פשוט ומהיר. למה לא להסתפק בו?', a: ['יתרונות', 'כל <bdi>GPU</bdi> עובד לבד כמעט כל הצעד, והחלוקה פשוטה.'], b: ['חסרונות', 'כל <bdi>GPU</bdi> מחזיק את כל המודל. אם הוא לא נכנס ל־<bdi>GPU</bdi> אחד, הוא לא ייכנס גם לאלף.'] });
-  add('pp', 'again-pp', 'חזרה מהבית: מחלקים את השכבות', 'כאן מחלקים את השכבות. מי מחכה, ומתי?', { q: 'מה עדיף: שלבים רבים וקטנים, או מעט שלבים גדולים?', a: ['הרבה שלבים', 'כל <bdi>GPU</bdi> מחזיק פחות שכבות, ולכן מודל גדול יותר נכנס לזיכרון.'], b: ['מעט שלבים', 'פחות המתנה בתחילת ה־<bdi>batch</bdi> ובסופו, ופחות מעברים בין <bdi>GPUs</bdi>.'] });
-  add('tp', 'again-tp', 'חזרה מהבית: מחלקים כל שכבה מבפנים', 'כאן מחלקים את המשקולות של אותה שכבה. איפה ה־<bdi>GPUs</bdi> חייבים לדבר?', { q: 'אם אפשר לחלק כל שכבה, למה לא לחלק אותה בין מאה <bdi>GPUs</bdi>?', a: ['בעד', 'כל <bdi>GPU</bdi> מחזיק חלק קטן יותר מהמשקולות, ואין המתנה כמו בצינור.'], b: ['נגד', 'צריך לחבר תוצאות בכל שכבה, והחלק של כל <bdi>GPU</bdi> נהיה קטן מדי. מעבר לשרת אחד החיבור עובר ברשת איטית יותר.'] });
+  add('dp', 'again-dp', 'Back from home: split the examples', 'You know this simulator from home. What is split here, and what does every GPU hold in full?', { q: 'DP is simple and fast. Why not just use DP?', a: ['Advantages', 'Each GPU works alone for almost the whole step, and the split is simple.'], b: ['Disadvantages', 'Every GPU holds the whole model. If it does not fit on one GPU, it will not fit on a thousand either.'] });
+  add('pp', 'again-pp', 'Back from home: split the layers', 'Here we split the layers. Who waits, and when?', { q: 'Which is better: many small stages, or a few large ones?', a: ['Many stages', 'Each GPU holds fewer layers, so a larger model fits in memory.'], b: ['Few stages', 'Less waiting at the start and end of the batch, and fewer transfers between GPUs.'] });
+  add('tp', 'again-tp', 'Back from home: split each layer from the inside', 'Here we split the weights of the same layer. Where must the GPUs talk?', { q: 'If every layer can be split, why not split it across a hundred GPUs?', a: ['For', 'Each GPU holds a smaller part of the weights, and there is no waiting as in a pipeline.'], b: ['Against', 'Results must be combined in every layer, and each GPU’s part becomes too small. Beyond one server, combining goes over a slower network.'] });
 }

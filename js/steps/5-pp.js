@@ -1,13 +1,13 @@
 // אחראי: Claude
 Book.add({
-  id: 'pp', title: 'מחלקים את השכבות: Pipeline parallelism', minutes: 9, axis: 'pp',
-  answers: [{ id: 'pp', label: 'בצינור של 4 GPUs, מה עושה ה־GPU האחרון ברגע שבו הראשון מתחיל את ה־microbatch הראשון? ולמה?' }],
+  id: 'pp', title: 'Split the layers: pipeline parallelism', minutes: 9, axis: 'pp',
+  answers: [{ id: 'pp', label: 'In a pipeline of 4 GPUs, what is the last GPU doing at the moment the first one starts the first microbatch? Why?' }],
   render(el, api) {
     api.quote(el, QUOTES.pp);
-    api.html(el, `<div class="key"><p>הפעם מחלקים את <b>השכבות</b>: ה־<bdi>GPU</bdi> הראשון מחזיק את השכבות הראשונות, השני את הבאות, וכך הלאה. ה־<bdi>batch</bdi> מתחלק ל־<bdi>microbatches</bdi>, שזורמים כמו בפס ייצור.</p>
-      <p>אם מעדכנים משקולות באמצע הזרימה, <bdi>microbatch</bdi> יכול לעבור קדימה עם משקולות אחת ואחורה עם אחרת. לכן מסיימים את כל ה־<bdi>microbatches</bdi>, ורק אז מעדכנים. המחיר: בתחילת כל <bdi>batch</bdi> ובסופו חלק מה־<bdi>GPUs</bdi> מחכים. הזמן הזה הוא ה<b>בועה</b>, <bdi>bubble</bdi>.</p></div>`);
+    api.html(el, `<div class="key"><p>This time we split the <b>layers</b>: the first GPU holds the first layers, the second holds the next ones, and so on. The batch is divided into microbatches that flow through like an assembly line.</p>
+      <p>If weights are updated in the middle of the flow, a microbatch can go forward with one set of weights and backward with another. So we finish all the microbatches, and only then update. The price: at the start and end of every batch, some GPUs wait. This idle time is the <b>bubble</b>.</p></div>`);
     const stop = Views.pp(el, api);
-    api.html(el, '<p class="note">ההדמיה מראה רק את המעבר קדימה. בכיתה נוסיף את המעבר אחורה ונחשב כמה הבועה עולה.</p>');
+    api.html(el, '<p class="note">This simulation shows only the forward pass. In class we will add the backward pass and work out what the bubble costs.</p>');
     api.ask(el, this.answers[0]);
     return stop;
   },

@@ -27,7 +27,7 @@
     const facts = make('div', 'facts');
     const chart = make('div', 'share');
     facts.setAttribute('role', 'status');
-    sim.replaceChildren(controls, facts, make('h4', '', 'תפוקה יחסית'), chart);
+    sim.replaceChildren(controls, facts, make('h4', '', 'Relative throughput'), chart);
 
     let batch = model.batches[0];
     let size = model.sizes[0];
@@ -36,10 +36,10 @@
     function draw() {
       const { microbatches, slots, slotTime, throughput } = model.estimate(batch, size);
       facts.innerHTML = `
-        <div><b>${ltr(microbatches)}</b><span>מספר ה־<bdi dir="ltr">microbatches</bdi></span></div>
-        <div><b>${ltr(slots)}</b><span>מספר המשבצות בצינור</span></div>
-        <div><b>${ltr(slotTime.toFixed(2) + '×')}</b><span>משך משבצת, ביחס ל־<bdi dir="ltr">b = 1</bdi></span></div>
-        <div><b>${ltr(throughput.toFixed(2) + '×')}</b><span>תפוקה משוערת, ביחס ל־<bdi dir="ltr">b = 1</bdi></span></div>`;
+        <div><b>${ltr(microbatches)}</b><span>number of microbatches</span></div>
+      <div><b>${ltr(slots)}</b><span>number of slots in the pipeline</span></div>
+      <div><b>${ltr(slotTime.toFixed(2) + '×')}</b><span>slot length, relative to b = 1</span></div>
+      <div><b>${ltr(throughput.toFixed(2) + '×')}</b><span>estimated throughput, relative to b = 1</span></div>`;
 
       const points = model.sizes.map(b => ({ b, ...model.estimate(batch, b) }));
       const max = Math.max(...points.map(point => point.throughput));
@@ -50,49 +50,46 @@
       </div>`).join('');
     }
 
-    choice(controls, { legend: 'גודל ה־<bdi dir="ltr">batch</bdi>', value: batch,
+    choice(controls, { legend: 'Batch size', value: batch,
       options: options(model.batches, 'B'), onChange(v) { batch = v; draw(); } });
-    choice(controls, { legend: 'גודל ה־<bdi dir="ltr">microbatch</bdi>', value: size,
+    choice(controls, { legend: 'Microbatch size', value: size,
       options: options(model.sizes, 'b'), onChange(v) { size = v; draw(); } });
     draw();
   }
 
   Book.add({
-    id: 'microbatch', part: 'חלק 4: בחירות ותוצאות', title: 'גודל ה־microbatch וטבלת הפשרות', minutes: 15, axis: 'pp',
+    id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size', minutes: 15, axis: 'pp',
     render(el, api) {
       Talk.read(el, api, {
-        src: 'סעיף <bdi dir="ltr">3.4</bdi> במאמר',
+        src: 'Section 3.4 of the paper',
         html: '<p>The microbatch size thus affects both the arithmetic intensity of operations as well as the pipeline bubble size (by affecting m).</p>',
-        legend: 'שימו לב לשני הגורמים שהבחירה משנה: יעילות החישוב וגודל הבועה.',
+        legend: 'Notice the two things this choice changes: compute efficiency and the size of the bubble.',
       });
-      api.html(el, `<h3>נסו גדלים שונים</h3>
-        <p>בכל בחירה יש <bdi dir="ltr">8</bdi> שלבים ועותק אחד.
-          כשמגדילים את ה־<bdi dir="ltr">microbatch</bdi>, משבצת אחת מתארכת,
-          אבל הזמן לכל דוגמה קטן. מספר המשבצות יורד, והמשבצות של הבועה תופסות חלק גדול יותר מהצינור.</p>
-        <p class="note">ערכים מוערכים מהגרף באיור <bdi dir="ltr">7</bdi>. משך משבצת הוא ביחידות יחסיות.
-          הכפלנו את משך המשבצת במספר המשבצות לפי משוואה <bdi dir="ltr">(1)</bdi>, בלי זמן תקשורת.</p>`);
-      const sim = api.make('section', 'sim', '<p role="status">טוען את ההדמיה…</p>');
+      api.html(el, `<h3>Try different sizes</h3>
+      <p>Every choice here has 8 stages and one copy. When the microbatch grows, a single slot gets longer, but the time per example gets shorter. There are fewer slots, and the bubble takes a larger share of them.</p>
+      <p class="note">Values are estimated from the graph in Figure 7, in relative units. The slot length is multiplied by the number of slots, following equation (1), without communication time.</p>`);
+      const sim = api.make('section', 'sim', '<p role="status">Loading the simulation…</p>');
       el.append(sim);
       loadSimulator().then(model => {
         if (sim.isConnected) showSimulator(sim, api, model);
       }).catch(() => {
-        sim.textContent = 'ההדמיה לא נטענה. אפשר להמשיך עם האיורים מהמאמר.';
+        sim.textContent = 'The simulation did not load. You can continue with the figures from the paper.';
       });
       api.html(el, `<p class="formula" dir="ltr">m = B / (b · d)<br>T ≈ (m + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))</p>
-        <figure class="narrow">
-          <img src="../assets/figures/fig7.png" alt="איור 7: התפוקה לכרטיס אחד עולה כשמגדילים את המיקרו־אצווה">
-          <figcaption>איור <bdi dir="ltr">7</bdi> במאמר · התפוקה לכרטיס אחד</figcaption>
-        </figure>
-        <figure class="narrow">
-          <img src="../assets/figures/fig8.png" alt="איור 8: התפוקה היחסית בשני גדלי אצווה מגיעה לשיא במיקרו־אצווה בגודל 4">
-          <figcaption>איור <bdi dir="ltr">8</bdi> במאמר · תפוקה משוערת של הצינור</figcaption>
-        </figure>`);
+      <figure class="narrow">
+      <img src="../assets/figures/fig7.png" alt="Figure 7: throughput per GPU rises with the microbatch size">
+      <figcaption>Figure 7 in the paper · throughput per GPU</figcaption>
+      </figure>
+      <figure class="narrow">
+      <img src="../assets/figures/fig8.png" alt="Figure 8: for both batch sizes, normalized throughput peaks at a microbatch size of 4">
+      <figcaption>Figure 8 in the paper · estimated pipeline throughput</figcaption>
+      </figure>`);
       Talk.discuss(el, api, {
-        q: 'למה הגדלת ה־<bdi dir="ltr">microbatch</bdi> מעבר לשיא פוגעת יותר כשה־<bdi dir="ltr">batch</bdi> קטן?',
-        a: ['יעילות החישוב', 'הזמן לדוגמה יורד ככל שהמכפלות מנצלות טוב יותר את הכרטיס.'],
-        b: ['הבועה', 'נשארים פחות <bdi dir="ltr">microbatches</bdi>, ולכן ההמתנה תופסת חלק גדול יותר מהזמן.'],
+        q: 'Why does a microbatch larger than the best size hurt more when the batch is small?',
+        a: ['Compute efficiency', 'The time per example drops as larger multiplications use the GPU better.'],
+        b: ['The bubble', 'Fewer microbatches are left, so waiting takes a larger share of the time.'],
       });
-      Talk.then(el, api, 'נבדוק איך הבחירות האלה נראות בתוצאות האימון שנמדדו במאמר.');
+      Talk.then(el, api, 'Let’s see how these choices show up in the training results the paper measured.');
     },
   });
 })();
