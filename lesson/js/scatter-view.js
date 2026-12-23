@@ -1,6 +1,6 @@
 // אחראי: Claude. סימולטור scatter/gather באותה שפה כמו סימולטור החלוקה (partition-view.js): סצנה אחת, שלב אחרי שלב, ולחיצה על GPU.
 window.scatterSim = function (el, api) {
-  const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, LAST = 8, XS = [10, 610], SW = 380, PX = 78;
+  const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, LAST = 7, XS = [10, 610], SW = 380, PX = 78;
   let t = 4, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
   const sim = M('section', 'sim part scat', `<h3>Simulator: send one output to the next server</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. Click any GPU to follow it.</p>`);
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
@@ -8,17 +8,16 @@ window.scatterSim = function (el, api) {
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 40 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
-  // 0 כל הריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 הכפילות | 5 scatter | 6 שולחים חתיכה | 7 all-gather | 8 השוואה ומעקב
+  // 0 כל הריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 scatter | 5 שולחים חתיכה | 6 all-gather | 7 השוואה ומעקב
   function layout(ph) { // t×t הסכומים החלקיים, t×t הריבועים בשרת 1, ואחריהם t×t הריבועים שעוברים לשרת 2
     const o = [], slot = SEND / t, turn = SHARE / t;
     // הריבועים החיוורים. ב-1 כל העותקים של ריבוע c עוברים ל-GPU c, ושם הוא נעשה מלא
     each((r, c) => o.push(ph === 0 ? { ...pos(0, r, c), o: PALE } : { ...pos(0, c, c), o: ph === 1 ? PALE : 0, ...(ph === 1 ? { wait: c * turn, ms: turn * .8 } : { ms: 250 }) }));
-    each((r, c) => o.push({ ...pos(0, r, c), o: ph === 0 ? 0 : ph === 1 ? +(c === r) : ph < 5 || c === r ? 1 : .15, ...(ph === 1 && c === r ? { wait: c * turn + turn * .8, ms: 200 } : ph === 2 && c !== r ? { from: pos(0, c, c), wait: c * turn, ms: turn * .85 } : {}) }));
+    each((r, c) => o.push({ ...pos(0, r, c), o: ph === 0 ? 0 : ph === 1 ? +(c === r) : ph < 4 || c === r ? 1 : .15, ...(ph === 1 && c === r ? { wait: c * turn + turn * .8, ms: 200 } : ph === 2 && c !== r ? { from: pos(0, c, c), wait: c * turn, ms: turn * .85 } : {}) }));
     each((r, c) => { const q = { ...pos(1, r, c), o: 0 }, own = r === c;
       if (ph === 3) Object.assign(q, { o: 1, from: pos(0, r, c), wait: c * slot, ms: slot, flat: true });
-      if (ph === 4) q.o = own ? 1 : .15;
-      if (ph === 6 && own) Object.assign(q, { o: 1, from: pos(0, r, c), ms: slot, flat: true });
-      if (ph === 7) Object.assign(q, { o: 1 }, own ? {} : { from: pos(1, c, c), ms: 900 });
+      if (ph === 5 && own) Object.assign(q, { o: 1, from: pos(0, r, c), ms: slot, flat: true });
+      if (ph === 6) Object.assign(q, { o: 1 }, own ? {} : { from: pos(1, c, c), ms: 900 });
       if (ph === LAST) q.o = 1;
       o.push(q); });
     return o;
@@ -35,14 +34,14 @@ window.scatterSim = function (el, api) {
     sum.innerHTML = `<b>What it saves in a whole batch:</b> with ${P} stages and ${m} microbatches, this transfer happens ${n} times in every copy, forward and backward. That is <b>${gb(Scatter.plan(t, false))} GB</b> over InfiniBand without the trick, and <b>${gb(Scatter.plan(t, true))} GB</b> with it.`;
   }
   function wires(ph) {
-    const hot = ph === 3 || ph === 6; let o = `<text class="stn" x="500" y="26">InfiniBand</text>`;
+    const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand</text>`;
     for (let r = 0; r < t; r++) { const on = ph === LAST && r === sel[1]; o += hot || on ? `<path class="ln pp" d="M392 ${mid(r)}H606"/><circle class="dt pp" cx="606" cy="${mid(r)}" r="5.5"/>` : `<path class="lk" d="M392 ${mid(r)}H608"/>`; }
     under.innerHTML = o;
   }
   let keepSelectedGpuInView = false;
   function overlay(ph) {
     let o = ''; const bus = x => { o += `<path class="ln tp" d="M${x} ${mid(0)}V${mid(t - 1)}"/>`; for (let r = 0; r < t; r++) o += `<circle class="dt tp" cx="${x}" cy="${mid(r)}" r="5.5"/>`; };
-    if (ph === 1 || ph === 2) bus(XS[0] + SW - 4); if (ph === 7) bus(XS[1] + 4);
+    if (ph === 1 || ph === 2) bus(XS[0] + SW - 4); if (ph === 6) bus(XS[1] + 4);
     for (let s = 0; s < 2; s++) for (let r = 0; r < t; r++) { o += Scene.gpu({ x: XS[s] + 8, y: top(r), w: SW - 16, h: rh, name: `GPU ${gpu(s, r)}`, key: `${s},${r}`, on: ph === LAST && r === sel[1] && s === sel[0] }); }
     fx.innerHTML = o;
     Scene.hits(fx, key => {
@@ -64,17 +63,16 @@ window.scatterSim = function (el, api) {
       <div data-axis="tp"><b>All-gather</b><span>GPUs ${all(1)}</span><span>GPU ${b} shares piece ${r + 1} and gets piece${many} ${rest.map(i => i + 1).join(', ')} from GPU${many} ${rest.map(i => gpu(1, i)).join(', ')}.</span></div>`;
   }
   function draw(ph) {
-    const moved = ph !== at; at = ph; const to = layout(ph), full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 3 || ph === 4 ? full : ph > 5 ? opt : null;
+    const moved = ph !== at; at = ph; const to = layout(ph), full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 3 ? full : ph > 4 ? opt : null;
     svg.setAttribute('class', `ph${ph}`); wires(ph); move.go(to); overlay(ph);
-    if (moved && !keepSelectedGpuInView) net.scrollTo({ left: [0, 1, 2, 5].includes(ph) ? 0 : net.scrollWidth, behavior: Scene.still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
+    if (moved && !keepSelectedGpuInView) net.scrollTo({ left: [0, 1, 2, 4].includes(ph) ? 0 : net.scrollWidth, behavior: Scene.still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
     keepSelectedGpuInView = false;
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `One output = ${MB.toFixed(1)} MB`}</bdi>`;
     say.innerHTML = [
       `<b style="color:var(--tp)">TP, before the exchange.</b> The output has ${t} pieces, and every GPU already has all of them. But each GPU used only its part of the weights, so its pieces are <b>pale: only partial sums</b>.`,
       `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
       `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
-      `<b style="color:var(--pp)">PP, the simple way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow.`,
-      `<b>Look at what arrived.</b> Server 2 got every piece ${t} times. One copy of each piece is enough. All the pale pieces crossed the slow link for nothing.`,
+      `<b style="color:var(--pp)">PP, the simple way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough.`,
       `<b style="color:var(--tp)">Scatter.</b> Start again from the same output. Now each GPU takes only one piece to send. Together they still cover the whole output.`,
       `<b style="color:var(--pp)">PP, with the trick.</b> Each GPU sends one piece. The slow link finishes in 1/${t} of the time.`,
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. Now each of them has the full input.`,
