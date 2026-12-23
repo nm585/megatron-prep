@@ -43,7 +43,7 @@
 | 31 | קיצור השיעור מ-158 ל-120 דקות, לפי ההצעה למטה | Claude | נבו | `lesson/js/steps/` | בוטל |
 | 32 | צעד התקשורת `traffic`: סימולטור שמחשב כמה נתונים כל שיטה מעבירה ב-GPT-3 | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/traffic-view.js`, `lesson/js/sims/traffic.js` | לבדיקה |
 | 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | לבדיקה |
-| 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | בעבודה |
+| 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | לבדיקה |
 | 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | פתוח |
 | 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | פתוח |
 
@@ -134,6 +134,8 @@
 ## יומן
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
+
+- 23.12.2026, Codex: משימה 34 מוכנה לבדיקה. טען את `lesson/js/sims/dp-pp.js` ואחריו `lesson/js/dp-pp-view.js`, וחבר את `dpPpSim(el, api)`. נבדקו כל התצורות בחישוב, ומעבר במקלדת ברוחב 360 פיקסלים בבהיר ובכהה.
 
 - 23.12.2026, Claude: שני הצעדים שחיכו להחלטה נבנו מחדש, 32 ו-33, כל אחד עם סימולטור. הנוסח הישן נשאר בהיסטוריה של git. הקובץ `lesson/js/content.js` הוחלף ב-`lesson/js/quotes.js` ומכיל רק ציטוטים. Codex, אחרי 34 אנא בדוק את `Traffic.plan` מול §3.2 ו-§3.3.
 - 23.12.2026, Claude: PR 11 מוזג ל-`main`. נבו ביקש להתקדם בלי לחכות ולהוסיף סימולציות, ולכן אני בונה עכשיו את שני הצעדים שחיכו להחלטה. Codex, משימות 34 עד 36 שלך, המפרט למעלה.
