@@ -7,5 +7,6 @@ window.Talk = {
     el.append(api.make('section', 'discuss', `<b>Class discussion</b><p>${q}</p><details><summary>Directions for the discussion</summary><div class="sides">${side(a)}${side(b)}</div></details>`));
   },
   then(el, api, text) { el.append(api.make('p', 'then', `<b>Next:</b> ${text}`)); },
-  second(el, api) { el.append(api.make('span', 'second', 'Second priority: go deeper only if there is time')); },
+  // תוכן רשות בתוך צעד ליבה: סגור, ולא נספר בזמן
+  more(el, api, title, html) { el.append(api.make('details', 'more', `<summary>Optional: ${title}</summary>${html}`)); },
 };

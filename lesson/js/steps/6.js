@@ -28,7 +28,7 @@
   const ltr = value => `<bdi dir="ltr">${value}</bdi>`;
 
   Book.add({
-    id: 'results', part: 'Part 4: Choices and results', title: 'Results and summary', minutes: 15,
+    id: 'results', part: 'Part 4: Choices and results', title: 'Results and summary', minutes: 9,
     render(el, api) {
       const { make, html } = api;
       Talk.read(el, api, {
@@ -65,9 +65,9 @@
       previous.onclick = () => { if (index > 0) { index--; draw(); } };
       next.onclick = () => { if (index < rows.length - 1) { index++; draw(); } };
       draw();
-      html(el, `<figure><img src="../assets/figures/table1.png" alt="Table 1 in the paper: parallelism configuration and throughput for each of the ten models">
-      <figcaption>Table 1 in the paper · model configurations and measured throughput</figcaption></figure>
-      <h3>Guess what happens in each experiment</h3>`);
+      Talk.more(el, api, 'the full table from the paper', `<figure><img src="../assets/figures/table1.png" alt="Table 1 in the paper: parallelism configuration and throughput for each of the ten models">
+      <figcaption>Table 1 in the paper · model configurations and measured throughput</figcaption></figure>`);
+      html(el, '<h3>Guess what happens in each experiment</h3>');
       for (const { figure, pair, question, alt, rule } of comparisons) {
         const block = make('section', 'sim', `<h4>Figure ${ltr(figure)} · comparing ${ltr(pair.replace(' and ', ' / '))}</h4><p>${question}</p>`);
         const reveal = make('button', '', 'Show the figure and the rule');
@@ -93,9 +93,7 @@
         a: ['Inside a server', 'Use TP to split each layer across GPUs in one server. Their links are faster.'],
         b: ['Between servers', 'Add pipeline stages until the model fits in memory. Then check how many model copies the batch size allows.'],
       });
-      const stop = challengeSim(el, api);
       Talk.then(el, api, 'Every configuration balances memory, waiting and communication. Now you can explain the choices in the table.');
-      return stop;
     },
   });
 })();

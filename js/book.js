@@ -70,7 +70,7 @@
     if (!seen.includes(s.id)) store.set('seen', [...seen, s.id]);
     store.set('at', s.id);
     $('book').dataset.axis = s.axis || '';
-    $('where').innerHTML = `<b>${s.part ? s.part + ' · ' : ''}Step ${i + 1} of ${steps.length}</b><span>${s.minutes ? s.minutes + ' min' : 'Optional'} · about ${steps.slice(i).reduce((a, x) => a + x.minutes, 0)} min left</span>`;
+    $('where').innerHTML = `<b>${s.part ? s.part + ' · ' : ''}Step ${i + 1} of ${steps.length}</b><span>${s.optional ? `Optional · about ${s.optional} min` : `${s.minutes ? s.minutes + ' min' : 'Optional'} · about ${steps.slice(i).reduce((a, x) => a + x.minutes, 0)} min left`}</span>`;
     $('bar').replaceChildren(...steps.map((x, j) => { const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'); b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `Step ${j + 1}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => go(j); return b; }));
     el.replaceChildren(make('h2', '', s.title));
     cleanup = s.render(el, api);
@@ -82,13 +82,14 @@
 
   window.Book = {
     steps, store, api,
-    // { id, title, minutes, part?, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
+    // { id, title, minutes, optional?: דקות של צעד רשות (אז minutes: 0), part?, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
     add(s) { steps.push(s); },
     start() {
       $('start').onclick = () => go(0);
       const at = steps.findIndex(s => s.id === store.get('at', ''));
       if (at > 0) { $('resume').hidden = false; $('resume').onclick = () => go(at); }
-      $('mins').textContent = `About ${steps.reduce((a, s) => a + s.minutes, 0)} minutes · ${steps.length} steps`;
+      const extra = steps.filter(s => s.optional).length; // צעדים אופציונליים לא נספרים בזמן
+      $('mins').textContent = `About ${steps.reduce((a, s) => a + s.minutes, 0)} minutes · ${steps.length - extra} steps${extra ? `, and ${extra} optional steps` : ''}`;
       $('back').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
       addEventListener('hashchange', route);
       // חץ ימינה מתקדם. לא חוטפים מקשים משדות, סליידרים ווידאו.

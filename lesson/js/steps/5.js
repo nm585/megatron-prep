@@ -57,7 +57,7 @@
     draw();
   }
 
-  function showTradeoffs(el, api) {
+  window.tradeoffBoard = function (el, api) {
     const { make, choice } = api;
     const entries = [
       ['p', 'Pipeline stages', 'A large model can be spread over more GPUs and servers.', 'With a fixed number of microbatches, the bubble grows.'],
@@ -111,10 +111,10 @@
     update();
     board.append(controls, prompt, reveal, status, table);
     el.append(board);
-  }
+  };
 
   Book.add({
-    id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size and trade-offs', minutes: 15, axis: 'pp',
+    id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size', minutes: 8, axis: 'pp',
     render(el, api) {
       Talk.read(el, api, {
         src: 'Section 3.4 of the paper',
@@ -133,10 +133,6 @@
       });
       api.html(el, `<p class="formula" dir="ltr">m = B / (b · d)<br>T ≈ (m + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))</p>
       <figure class="narrow">
-      <img src="../assets/figures/fig7.png" alt="Figure 7: throughput per GPU rises with the microbatch size">
-      <figcaption>Figure 7 in the paper · throughput per GPU</figcaption>
-      </figure>
-      <figure class="narrow">
       <img src="../assets/figures/fig8.png" alt="Figure 8: for both batch sizes, normalized throughput peaks at a microbatch size of 4">
       <figcaption>Figure 8 in the paper · estimated pipeline throughput</figcaption>
       </figure>`);
@@ -145,7 +141,7 @@
         a: ['Compute efficiency', 'The time per example drops as larger multiplications use the GPU better.'],
         b: ['The bubble', 'Fewer microbatches are left, so waiting takes a larger share of the time.'],
       });
-      showTradeoffs(el, api);
+      Talk.more(el, api, 'the measurements behind the estimate', '<figure class="narrow"><img src="../assets/figures/fig7.png" alt="Figure 7: throughput per GPU rises with the microbatch size"><figcaption>Figure 7 in the paper · throughput per GPU</figcaption></figure>');
       Talk.then(el, api, 'Next we compare these estimates with the paper’s training results.');
     },
   });

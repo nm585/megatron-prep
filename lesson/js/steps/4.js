@@ -1,6 +1,6 @@
 // אחראי: Claude. חלק 3: אופטימיזציות.
 Book.add({
-  id: 'optimizations', part: 'Part 3: Optimizations', title: 'Optimizations: the same computation, less waste', minutes: 3,
+  id: 'optimizations', part: 'Part 3: Optimizations', title: 'Optimizations: the same computation, less waste', minutes: 2,
   render(el, api) {
     api.html(el, '<p>1F1B solved the memory problem, but three kinds of waste remain. The paper has a solution for each, and none of them changes the result of training.</p>');
     const a = Schedule.run({ kind: '1f1b', p: 4, m: 8 }), b = Schedule.run({ kind: '1f1b', p: 4, m: 8, v: 2 });
@@ -9,12 +9,12 @@ Book.add({
     api.html(el, `<div class="opts">
       ${card('interleaving', 'GPUs are waiting', '<bdi>Interleaving</bdi>', 'Cut the model into smaller chunks, and the bubble gets shorter.', 'Bubble fraction, with p=4, m=8, v=2', row('Before', a.bubble, a.bubble, (a.bubble * 100).toFixed(1) + '%', '--idle') + row('After', b.bubble, a.bubble, (b.bubble * 100).toFixed(1) + '%', '--pp'))}
       ${card('scatter-gather', 'The same data is sent again and again', '<bdi>Scatter/gather</bdi>', 'Each GPU sends one piece, and the other side puts the whole back together.', 'How many times each value crosses between servers, with t=8', row('Before', 8, 8, '8×', '--idle') + row('After', 1, 8, '1×', '--tp'))}
-      ${card('kernels', 'Too many memory accesses', '<bdi>Fused kernels</bdi>', 'Merge small operations and drop unnecessary copies.', 'GPT-3 throughput per GPU, in TFLOP/s', row('Before', 113, 135, '113', '--idle') + row('After', 135, 135, '135', '--fw'))}
+      ${card('kernels', 'Too many memory accesses', '<bdi>Fused kernels</bdi>', 'Merge small operations and drop unnecessary copies. This step is optional.', 'GPT-3 throughput per GPU, in TFLOP/s', row('Before', 113, 135, '113', '--idle') + row('After', 135, 135, '135', '--fw'))}
       </div><p>They are also connected: interleaving shrinks the bubble but adds communication, and scatter/gather makes that communication cheaper.</p>`);
   },
 });
 Book.add({
-  id: 'interleaving', part: 'Part 3: Optimizations', title: 'Interleaving: cut finer, wait less', minutes: 12, axis: 'pp',
+  id: 'interleaving', part: 'Part 3: Optimizations', title: 'Interleaving: cut finer, wait less', minutes: 8, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u4a);
     api.html(el, '<p>The bubble is made of p − 1 short visits of waiting. If every visit is shorter, the bubble is smaller too. So each GPU gets several small chunks of the model instead of one long run of layers.</p>');
@@ -39,9 +39,8 @@ Book.add({
   },
 });
 Book.add({
-  id: 'scatter-gather', part: 'Part 3: Optimizations', title: 'Scatter/gather: send everything once', minutes: 10, axis: 'pp',
+  id: 'scatter-gather', part: 'Part 3: Optimizations', title: 'Scatter/gather: send everything once', minutes: 6, axis: 'pp',
   render(el, api) {
-    Talk.second(el, api);
     Talk.read(el, api, QUOTES.u4b);
     api.html(el, '<p>Because of TP, all the GPUs in a server finish the stage with exactly the same output. If each of them sends all of it to the next server, the same data crosses the slow link again and again.</p>');
     const stop = scatterSim(el, api);
@@ -49,16 +48,7 @@ Book.add({
       <details class="notes"><summary>For presenters: what to say</summary><ul><li>Press “Step” and stop after the all-reduce: ask the class what is the same in all the GPUs.</li><li>Play with t = 8 and watch the bottom server start working while the top one still waits.</li><li>The next layer needs the full tensor, so it has to be put back together.</li><li>This is what makes the extra communication of interleaving worthwhile.</li></ul></details>
       <details><summary>The original drawing: Figure 9 in the paper</summary><figure class="narrow"><img src="../assets/figures/fig9.png" alt="Figure 9: without and with scatter/gather"><figcaption>Figure 9, p. 7 · Narayanan et al., SC ’21</figcaption></figure></details>`);
     Talk.discuss(el, api, { q: 'Why does this trick work only when TP and PP are combined?', a: ['What TP gives', 'All the GPUs in a stage hold the same output, so they can share the sending.'], b: ['What PP needs', 'The output must move to another server, over the slow link. Without that transfer there is nothing to save.'] });
+    Talk.then(el, api, 'We know the tools. The last question is how to choose the numbers.');
     return stop;
-  },
-});
-Book.add({
-  id: 'kernels', part: 'Part 3: Optimizations', title: 'Optimizations inside the GPU', minutes: 5,
-  render(el, api) {
-    Talk.second(el, api);
-    Talk.read(el, api, QUOTES.u4c);
-    api.html(el, '<p>Three changes that have nothing to do with parallelism. They do not change the computation. They save memory reads and writes inside one GPU.</p>');
-    api.html(el, `<h3>What it gave in GPT-3</h3><p class="note">Throughput per GPU.</p><div class="share">${[['Before', 113], ['After', 135]].map(([a, v]) => `<div><span>${a}</span><p style="background:var(--soft)"><i class="w" style="width:${v / 135 * 100}%"><bdi>${v} TFLOP/s</bdi></i></p><bdi>${v === 135 ? '+19%' : ''}</bdi></div>`).join('')}</div>
-      <details class="notes"><summary>For presenters: what to say</summary><p>Three examples of the same idea: fewer copies, and fewer small operations that each read and write the whole tensor.</p></details>`);
   },
 });
