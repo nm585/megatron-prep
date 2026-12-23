@@ -33,7 +33,7 @@ img,video{max-width:100%;display:block}
 /* ספר */
 #top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(5vw,16px) 10px;border-bottom:1px solid var(--line)}
 #top>*{max-width:980px;margin-inline:auto}#where{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:14.5px;color:var(--mut)}
-#bar{display:flex;gap:4px;margin-top:8px}#bar button{min-height:0;height:18px;padding:6px 0;border:0;border-radius:0;background:none;flex:1}#bar i{display:block;height:6px;border-radius:3px;background:var(--line)}#bar .done i{background:var(--mut)}#bar .now i{background:var(--axis)}
+#bar{display:flex;gap:4px;margin-top:8px}#bar button{min-height:0;height:44px;padding:19px 0;margin:-13px 0;border:0;border-radius:0;background:none;flex:1}#bar i{display:block;height:6px;border-radius:3px;background:var(--line)}#bar .done i{background:var(--mut)}#bar .now i{background:var(--axis)}
 #step{width:min(980px,100% - 2*max(5vw,16px));margin:0 auto;padding:34px 0 120px}#step>h2{font-size:clamp(28px,4vw,42px);color:var(--axis);margin-bottom:18px}
 #step h3{font-size:22px;margin:34px 0 10px}
 #nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(5vw,16px);z-index:5}#nav div{max-width:980px;margin:auto;display:flex;justify-content:space-between;gap:12px}

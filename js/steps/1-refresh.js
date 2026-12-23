@@ -1,6 +1,6 @@
 // אחראי: Claude
 Book.add({
-  id: 'refresh', title: 'Refresher: the machine learning you need', minutes: 14,
+  id: 'refresh', title: 'Refresher: the machine learning you need', minutes: 15,
   render(el, api) {
     api.html(el, '<p>Before we split training across many GPUs, it helps to recall what there is to split: weights, tensors, layers and batches. The video covers all of it, with a focus on attention and the transformer layer.</p>');
     api.video(el, { src: 'videos/refresh.mp4', title: 'Machine learning refresher', minutes: 8 });

@@ -16,7 +16,7 @@
       figure: 14, pair: 'PP and DP',
       question: 'If the model already fits in memory, what happens to throughput when we replace copies of the model with more pipeline stages?',
       alt: 'Throughput drops as the number of pipeline stages grows, for both batch sizes tested.',
-      rule: 'Use just enough PP stages for the model to fit in memory. Use the remaining GPUs for DP copies, as long as the batch size allows it.',
+      rule: 'Use just enough pipeline stages for the model to fit in memory. Use the remaining GPUs for DP copies, as long as the batch size allows it.',
     },
     {
       figure: 15, pair: 'TP and DP',
@@ -56,11 +56,11 @@
         next.setAttribute('aria-disabled', String(index === rows.length - 1));
         facts.innerHTML = `
           <div><b>${ltr(size.toFixed(1))}</b><span>billion parameters</span></div>
-      <div><b>${ltr(tensor)}</b><span>GPUs in each TP group</span></div>
-      <div><b>${ltr(pipeline)}</b><span>PP stages</span></div>
+      <div><b>${ltr(tensor)}</b><span>GPUs per stage (TP)</span></div>
+      <div><b>${ltr(pipeline)}</b><span>Pipeline stages</span></div>
       <div><b>${ltr(gpus.toLocaleString('en-US'))}</b><span>GPUs in total</span></div>
-      ${index === tensorLimit ? '<p>Here the layer split reaches eight GPUs, the size of one server in the paper’s system.</p>' : ''}
-          ${index === pipelineGrowth ? '<p>Here pipeline stages are added. The layer split stays the same in the following rows too.</p>' : ''}`;
+      ${index === tensorLimit ? '<p>Each TP group now uses eight GPUs, the size of one server in the study.</p>' : ''}
+          ${index === pipelineGrowth ? '<p>The number of pipeline stages starts to rise. Each TP group still uses eight GPUs.</p>' : ''}`;
       }
       previous.onclick = () => { if (index > 0) { index--; draw(); } };
       next.onclick = () => { if (index < rows.length - 1) { index++; draw(); } };
@@ -89,9 +89,9 @@
         el.append(block);
       }
       Talk.discuss(el, api, {
-        q: 'If your model grew beyond the capacity of one server, how would you start splitting it?',
-        a: ['Inside a server', 'Split layers across the GPUs of the same server, to use the fast link.'],
-        b: ['Between servers', 'Add stages until the model fits in memory. Then check how many copies the batch size allows.'],
+        q: 'Your model is too large for one server. How would you split it?',
+        a: ['Inside a server', 'Use TP to split each layer across GPUs in one server. Their links are faster.'],
+        b: ['Between servers', 'Add pipeline stages until the model fits in memory. Then check how many model copies the batch size allows.'],
       });
       const stop = challengeSim(el, api);
       Talk.then(el, api, 'Every configuration balances memory, waiting and communication. Now you can explain the choices in the table.');

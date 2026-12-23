@@ -53,7 +53,7 @@
       const btn = (txt, fn, cls) => { const b = make('button', cls, txt); b.type = 'button'; b.onclick = fn; box.append(b); return b; };
       const stop = () => { clearInterval(t); t = 0; play.textContent = 'Play'; };
       const go = k => { i = Math.max(0, Math.min(count - 1, k)); draw(i); n.textContent = `${i + 1} of ${count}`; prev.disabled = i === 0; next.disabled = i === count - 1; };
-      const play = btn('Play', () => { if (t) return stop(); if (i === count - 1) go(0); play.textContent = 'Pause'; t = setInterval(() => { go(i + 1); if (i === count - 1) stop(); }, ms); }, 'main');
+      const play = btn('Play', () => { if (t) return stop(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go(i === count - 1 ? 0 : i + 1); if (i === count - 1) go(0); play.textContent = 'Pause'; t = setInterval(() => { go(i + 1); if (i === count - 1) stop(); }, ms); }, 'main');
       const prev = btn('Back', () => { stop(); go(i - 1); }), next = btn('Next', () => { stop(); go(i + 1); });
       box.append(n); el.append(box); go(0);
       return { go: k => { stop(); go(k); }, stop, get at() { return i; } };
