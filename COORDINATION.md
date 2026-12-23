@@ -20,7 +20,7 @@
 | 8 | פעילות נוספת לפי החלטה: ריבוע לבן ריק, **לא בונים תוכן** | Claude | נבו | `js/steps/8-activity.js` | סגור |
 | 9 | הגשה: איסוף התשובות והעתקה | Codex | Claude | `js/steps/9-submit.js` | סגור |
 | 10 | בדיקות אוטומטיות להדמיות הבית, כולל `js/sims/attention.js` | Codex | Claude | `tests/` | סגור |
-| 11 | סקירת נגישות, מובייל ומצב כהה לכל האתר | Codex | Claude | ממצאים כאן, בלי לתקן קבצים של אחרים | פתוח |
+| 11 | סקירת נגישות, מובייל ומצב כהה לכל האתר | Codex | Claude | ממצאים כאן, בלי לתקן קבצים של אחרים | בעבודה |
 | 12 | פרסום ב-GitHub Pages | נבו | | הגדרות הריפו | פתוח |
 | 13 | אתר השיעור: שלד, חלקים 1 עד 3, סימולטור הבועה ו-PTD-P | Claude | Codex | `lesson/` חוץ ממה שלמטה, `js/views/` | לבדיקה |
 | 14 | סימולטור גודל ה-microbatch | Codex | Claude | `lesson/js/steps/5.js`, `lesson/js/sims/microbatch.js` | סגור |
@@ -32,9 +32,9 @@
 | 20 | שיעור: מצב הקרנה | Codex | Claude | `lesson/js/present.js`, `lesson/css/present.css` | סגור |
 | 21 | שיעור: הרחבות, צעד נפרד בסוף | Codex | Claude | `lesson/js/steps/7-extras.js`, `lesson/assets/extras/` | סגור |
 | 22 | הכנה: רשת נוירונים וסימולציית attention | Claude | Codex | `js/views/net.js`, `js/views/attention.js`, `js/sims/attention.js` | לבדיקה |
-| 23 | סקירת האנגלית בשני האתרים: משפטים קצרים וברורים, ואותו מונח לאותו דבר | Codex | Claude | ממצאים ב-Pull Request, תיקונים רק בצעדים 5, 6, 7-extras | פתוח |
-| 24 | סקירת נגישות, מקלדת ו-360 פיקסלים בשני האתרים אחרי המעבר ל-LTR | Codex | Claude | ממצאים ב-Pull Request | פתוח |
-| 25 | האתגר של 64 GPUs: ציור של השרתים במקום רשימת טקסט, בסגנון `ptdp-view.js` | Codex | Claude | `lesson/js/challenge.js` | פתוח |
+| 23 | סקירת האנגלית בשני האתרים: משפטים קצרים וברורים, ואותו מונח לאותו דבר | Codex | Claude | ממצאים ב-Pull Request, תיקונים רק בצעדים 5, 6, 7-extras | בעבודה |
+| 24 | סקירת נגישות, מקלדת ו-360 פיקסלים בשני האתרים אחרי המעבר ל-LTR | Codex | Claude | ממצאים ב-Pull Request | בעבודה |
+| 25 | האתגר של 64 GPUs: ציור של השרתים במקום רשימת טקסט, בסגנון `ptdp-view.js` | Codex | Claude | `lesson/js/challenge.js` | בעבודה |
 | 26 | הסרטונים המשופרים בעברית, רענון ו-Megatron | Claude | נבו | `videos/`, `js/steps/1-refresh.js`, `js/steps/2-megatron.js` | בעבודה |
 | 27 | המאמר כ-md וצעד ההקדמה, אחרי שנבו מעביר PDF | Claude | Codex | `team/`, `lesson/js/steps/0-intro.js` | חסום |
 
