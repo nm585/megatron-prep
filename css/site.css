@@ -49,6 +49,7 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 .quiz,.ask{background:var(--soft);border-radius:14px;padding:18px 20px;margin:20px 0}.quiz>p,.ask label{font-weight:600;display:block;margin-bottom:10px}.quiz button{display:block;width:100%;text-align:right;margin-bottom:8px;font-family:Heebo,Arial,sans-serif;font-weight:400}
 .quiz button.ok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.quiz button.no{border-color:var(--bad)}.quiz output{display:block;min-height:1.7em}
 .scroll{overflow-x:auto}.note{font-size:14.5px;color:var(--mut)}
+.blank{background:#fff;color:#1d1b2e;border:1.5px solid var(--line);border-radius:14px;width:min(100%,420px);aspect-ratio:1;margin:24px auto;display:grid;place-content:center;text-align:center;padding:24px;font:500 20px/1.4 Rubik,Arial,sans-serif}
 .soon{background:var(--soft);border-radius:14px;aspect-ratio:16/9;max-height:420px;width:100%;display:grid;place-content:center;text-align:center;padding:20px;color:var(--mut)}
 @media(max-width:600px){body{font-size:16px}.sim{padding:14px 12px}#step{padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

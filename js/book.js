@@ -70,7 +70,7 @@
     if (!seen.includes(s.id)) store.set('seen', [...seen, s.id]);
     store.set('at', s.id);
     $('book').dataset.axis = s.axis || '';
-    $('where').innerHTML = `<b>צעד ${i + 1} מתוך ${steps.length}</b><span>${s.minutes} דק׳ · נשארו כ־${steps.slice(i).reduce((a, x) => a + x.minutes, 0)} דק׳</span>`;
+    $('where').innerHTML = `<b>צעד ${i + 1} מתוך ${steps.length}</b><span>${s.minutes ? s.minutes + ' דק׳' : 'אופציונלי'} · נשארו כ־${steps.slice(i).reduce((a, x) => a + x.minutes, 0)} דק׳</span>`;
     $('bar').replaceChildren(...steps.map((x, j) => { const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'); b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `צעד ${j + 1}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => go(j); return b; }));
     el.replaceChildren(make('h2', '', s.title));
     cleanup = s.render(el, api);

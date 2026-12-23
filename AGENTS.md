@@ -33,7 +33,7 @@ Book.add({
 
 `api` offers: `html(el, html)`, `video(el, {src,title,minutes})`, `quote(el, QUOTES.dp)`, `quiz(el, {id,q,options:[{t,ok,why}]})`, `ask(el, {id,label})`, `choice(el, {legend,options:[{v,t}],value,onChange})`, `player(el, {count,draw,ms})`, `store.get/set/clear`, `make(tag,cls,html)`.
 
-Storage keys: `ans:<id>` for free text, `quiz:<id>` for the chosen option, `act:<id>` for the activity.
+Storage keys: `ans:<id>` for free text, `quiz:<id>` for the chosen option.
 
 Sim files expose a global and also export for Node:
 
@@ -49,5 +49,5 @@ Sim files expose a global and also export for Node:
 - Works at 360px wide with no sideways page scroll, in light and dark, by keyboard alone, and with reduced motion. Touch targets 44px.
 - **Teaching boundary.** Home preparation covers only: what each method splits, what each GPU holds, and that a pipeline waits at the start and end of a batch. Kept for class, so never mention in our own text: names of collective operations (all-reduce etc.), the bubble formula, GPipe, 1F1B, interleaving, results. They may appear only inside quotes from the paper.
 - Do not edit the wording of `js/quotes.js`.
-- Do not show the answer key of step 8 before the students answer. No secrets or personal data in the repo.
+- Step 8 is a deliberate blank placeholder. Do not add content to it. No secrets or personal data in the repo.
 - Every number shown must be computed by the sim or come from the paper.
