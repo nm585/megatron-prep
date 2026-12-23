@@ -22,7 +22,8 @@ button{font:500 16px/1.2 Rubik,Arial,sans-serif;color:var(--ink);background:var(
 button:hover{border-color:var(--axis)}button.main,button[aria-pressed=true]{background:var(--axis);border-color:var(--axis);color:var(--on)}button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--axis);outline-offset:2px}
 input,textarea{font:16px/1.5 Heebo,Arial,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-input[type=range]{padding:0;border:0;accent-color:var(--axis);height:32px}
+input[type=range]{padding:0;border:0;accent-color:var(--axis);height:44px}
+.row button{min-width:44px}
 img,video{max-width:100%;display:block}
 /* כריכה */
 #cover{min-height:100svh;display:grid;align-content:center;gap:clamp(20px,4vh,40px);padding:32px max(5vw,16px)}
