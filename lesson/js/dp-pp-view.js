@@ -4,14 +4,7 @@ window.dpPpSim = function (el, api) {
     <h3>Compare pipeline stages and model copies</h3>
     <p>Use the same GPUs in more copies or in more pipeline stages. Tensor parallelism is fixed at <bdi>t = 1</bdi>.</p>`);
   const controls = make('div', 'ctl');
-  const copies = make('fieldset');
-  const selector = make('select');
-  selector.style.cssText = 'min-height:44px;max-width:100%;font:inherit;color:var(--ink);background:var(--bg)';
-  selector.id = 'dp-pp-copies';
-  const label = make('label', '', 'Model copies (d)');
-  label.htmlFor = selector.id;
-  label.style.display = 'block';
-  copies.append(label, selector);
+  const copies = make('div', 'ctl');
   const facts = make('p', 'say');
   facts.setAttribute('role', 'status');
   const chart = make('div', 'share');
@@ -21,19 +14,17 @@ window.dpPpSim = function (el, api) {
 
   const config = { n: 16, batchRatio: 32, minPerCopy: 2 };
   let d = 4;
+  // האפשרויות תלויות ב-n, ולכן הכפתורים נבנים מחדש רק כשהוא משתנה
+  function copyButtons() {
+    copies.replaceChildren();
+    d = Math.min(d, config.n);
+    choice(copies, { legend: 'Model copies (d)', value: d, options: DpPp.divisors(config.n).map(v => ({ v, t: String(v) })), onChange(v) { d = v; draw(); } });
+  }
   const percent = ratio => (100 * ratio).toFixed(1) + '%';
 
   function draw() {
     const points = DpPp.compare(config);
-    d = Math.min(d, config.n);
     const result = points.find(point => point.d === d);
-    selector.replaceChildren(...points.map(point => {
-      const option = make('option');
-      option.value = point.d;
-      option.textContent = point.d + (point.fits ? '' : ' (model does not fit)');
-      return option;
-    }));
-    selector.value = d;
     facts.innerHTML = `<bdi>p = ${result.p}</bdi> stages per copy. <bdi>m = ${result.m}</bdi> microbatches per copy.
       Bubble: <bdi>${percent(result.bubble)}</bdi>. ${result.fits ? 'The model fits.' : 'The model does not fit.'}`;
     chart.innerHTML = points.map(point => `<div>
@@ -46,7 +37,7 @@ window.dpPpSim = function (el, api) {
   const options = values => values.map(v => ({ v, t: String(v) }));
   choice(controls, {
     legend: 'Total GPUs (n)', value: config.n, options: options(DpPp.gpuCounts),
-    onChange(v) { config.n = v; draw(); },
+    onChange(v) { config.n = v; copyButtons(); draw(); },
   });
   choice(controls, {
     legend: 'Batch to microbatch size ratio (b′)', value: config.batchRatio, options: options(DpPp.batchRatios),
@@ -56,7 +47,7 @@ window.dpPpSim = function (el, api) {
     legend: 'GPUs needed to hold one model copy', value: config.minPerCopy, options: options([1, 2, 4, 8]),
     onChange(v) { config.minPerCopy = v; draw(); },
   });
-  selector.onchange = () => { d = Number(selector.value); draw(); };
+  copyButtons();
   draw();
   Talk.discuss(sim, api, {
     q: 'Why not make as many copies as there are GPUs?',
