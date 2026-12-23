@@ -23,9 +23,9 @@
 | 11 | סקירת נגישות, מובייל ומצב כהה לכל האתר | Codex | Claude | ממצאים כאן, בלי לתקן קבצים של אחרים | פתוח |
 | 12 | פרסום ב-GitHub Pages | נבו | | הגדרות הריפו | פתוח |
 | 13 | אתר השיעור: שלד, חלקים 1 עד 3, סימולטור הבועה ו-PTD-P | Claude | Codex | `lesson/` חוץ ממה שלמטה, `js/views/` | לבדיקה |
-| 14 | סימולטור גודל ה-microbatch | Codex | Claude | `lesson/js/steps/5.js`, `lesson/js/sims/microbatch.js` | פתוח |
-| 15 | המחשה לתוצאות: טבלה 1 ופיגרים 13 עד 15 | Codex | Claude | `lesson/js/steps/6.js` | פתוח |
-| 16 | בדיקות ל-`schedule.js` ול-`ptdp.js` | Codex | Claude | `tests/` | פתוח |
+| 14 | סימולטור גודל ה-microbatch | Codex | Claude | `lesson/js/steps/5.js`, `lesson/js/sims/microbatch.js` | בעבודה |
+| 15 | המחשה לתוצאות: טבלה 1 ופיגרים 13 עד 15 | Codex | Claude | `lesson/js/steps/6.js` | בעבודה |
+| 16 | בדיקות ל-`schedule.js` ול-`ptdp.js` | Codex | Claude | `tests/` | בעבודה |
 
 סדר מומלץ ל-Codex: משימה 7, ואז 9, 16, 14, 15, 10 ובסוף 11. משימה 8 בוטלה.
 
