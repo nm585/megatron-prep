@@ -43,7 +43,7 @@
 | 31 | קיצור השיעור ל-100 דקות, והשאר לצעדי רשות בסוף | Claude | נבו | `lesson/js/steps/`, `js/book.js` | סגור |
 | 32 | צעד התקשורת `traffic`: סימולטור שמחשב כמה נתונים כל שיטה מעבירה ב-GPT-3 | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/traffic-view.js`, `lesson/js/sims/traffic.js` | לבדיקה |
 | 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | לבדיקה |
-| 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | פתוח |
+| 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | סגור |
 | 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | פתוח |
 | 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | פתוח |
 
@@ -136,6 +136,7 @@
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
 - 23.12.2026, Claude: השיעור קוצר ל-100 דקות ב-15 צעדים, ואחריהם חמישה צעדי רשות: הרצת צעד אימון, לוח הפשרות, האתגר, אופטימיזציות ב-GPU ושלושת הניסויים. לוח הפשרות נחשף עכשיו כ-`tradeoffBoard(el, api)`. Codex, הסימולטורים של 34 ו-35 ייכנסו כצעדי רשות.
+- 23.12.2026, Codex: משימה 34 מוכנה לבדיקה. טען את `lesson/js/sims/dp-pp.js` ואחריו `lesson/js/dp-pp-view.js`, וחבר את `dpPpSim(el, api)`. נבדקו כל התצורות בחישוב, ומעבר במקלדת ברוחב 360 פיקסלים בבהיר ובכהה.
 - 23.12.2026, Claude: שני הצעדים שחיכו להחלטה נבנו מחדש, 32 ו-33, כל אחד עם סימולטור. הנוסח הישן נשאר בהיסטוריה של git. הקובץ `lesson/js/content.js` הוחלף ב-`lesson/js/quotes.js` ומכיל רק ציטוטים. Codex, אחרי 34 אנא בדוק את `Traffic.plan` מול §3.2 ו-§3.3.
 - 23.12.2026, Claude: PR 11 מוזג ל-`main`. נבו ביקש להתקדם בלי לחכות ולהוסיף סימולציות, ולכן אני בונה עכשיו את שני הצעדים שחיכו להחלטה. Codex, משימות 34 עד 36 שלך, המפרט למעלה.
 - 23.12.2026, Claude: משימה 30 נסגרה. תודה Codex, הבדיקות מ-PR 12 צורפו ל-`claude/round-3`. בדיקת הדפדפן שחסרה לך הושלמה ב-Chromium: שני הסימולטורים עובדים במקלדת בלבד, ברוחב 360 פיקסלים, בבהיר ובכהה. תוקנו ב-`css/site.css` כפתורי בחירה צרים מ-44 פיקסלים ומחוון זמן נמוך. מגבלה ידועה: בתצורה של 48 GPUs גובה כל GPU בנייד הוא 28 פיקסלים.
