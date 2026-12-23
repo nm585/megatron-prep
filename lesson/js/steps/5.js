@@ -61,13 +61,13 @@
     const { make, choice } = api;
     const entries = [
       ['p', 'Pipeline stages', 'A large model can be spread over more GPUs and servers.', 'With a fixed number of microbatches, the bubble grows.'],
-      ['t', 'GPUs that share a layer', 'Each GPU stores fewer weights.', 'Needs an all-reduce inside every layer. Crossing servers makes it more expensive.'],
+      ['t', 'GPUs that share a layer', 'Each GPU stores fewer weights.', 'Every layer needs all-reduce operations. They cost more when a TP group spans servers.'],
       ['d', 'Copies', 'More examples are processed in parallel.', 'With a fixed batch size, each copy gets fewer microbatches.'],
       ['m', 'Microbatches', 'The bubble is smaller relative to the working time.', 'GPipe stores more activations. With a fixed batch, each microbatch is also smaller.'],
-      ['b', 'Microbatch size', 'Large multiplications can use the GPU better.', 'There are fewer microbatches in the pipeline, so a larger share of the time may be spent waiting.'],
+      ['b', 'Microbatch size', 'Larger matrix multiplications can process each example faster.', 'There are fewer microbatches in the pipeline. GPUs may spend more of the batch waiting.'],
       ['v', 'Chunks per GPU', 'With interleaving, the bubble shrinks by a factor of v.', 'There is more communication between GPUs, and m must be a multiple of p.'],
     ];
-    const board = make('section', 'sim', '<h3>The trade-off board</h3><p>Choose a parameter. Before you reveal the answer, say what we gain and what we pay when it grows.</p>');
+    const board = make('section', 'sim', '<h3>The trade-off board</h3><p>Choose a parameter. Predict the benefit and the cost of increasing it. Then reveal the trade-off.</p>');
     const controls = make('div', 'ctl');
     const prompt = make('p');
     prompt.id = 'tradeoff-prompt';
@@ -77,9 +77,10 @@
     const status = make('p', 'note');
     status.setAttribute('role', 'status');
     const table = make('table', '', `
-      <caption>What happens when each parameter grows</caption>
-      <thead><tr><th scope="col">Parameter</th><th scope="col">What we gain</th><th scope="col">What we pay</th></tr></thead>
+      <caption>What changes when each parameter increases</caption>
+      <thead><tr><th scope="col">Parameter</th><th scope="col">Benefit</th><th scope="col">Cost</th></tr></thead>
       <tbody>${entries.map(([symbol, label]) => `<tr><th scope="row">${label} <bdi dir="ltr">(${symbol})</bdi></th><td>Not revealed yet</td><td>Not revealed yet</td></tr>`).join('')}</tbody>`);
+    table.style.cssText = 'inline-size:100%;table-layout:fixed;overflow-wrap:anywhere';
     const revealed = new Set();
     let selected = entries[0][0];
 
@@ -121,8 +122,8 @@
         legend: 'Notice the two things this choice changes: compute efficiency and the size of the bubble.',
       });
       api.html(el, `<h3>Try different sizes</h3>
-      <p>Every choice here has 8 stages and one copy. When the microbatch grows, a single slot gets longer, but the time per example gets shorter. There are fewer slots, and the bubble takes a larger share of them.</p>
-      <p class="note">Values are estimated from the graph in Figure 7, in relative units. The slot length is multiplied by the number of slots, following equation (1), without communication time.</p>`);
+      <p>The pipeline has 8 stages and one model copy. A larger microbatch takes longer per slot and less time per example. It also leaves fewer slots for work, so the bubble takes up more of the total time.</p>
+      <p class="note">We estimate slot lengths from Figure 7 and compare them with the length at b = 1. Equation (1) multiplies slot length by the number of slots. It leaves out communication time.</p>`);
       const sim = api.make('section', 'sim', '<p role="status">Loading the simulation…</p>');
       el.append(sim);
       loadSimulator().then(model => {
@@ -145,7 +146,7 @@
         b: ['The bubble', 'Fewer microbatches are left, so waiting takes a larger share of the time.'],
       });
       showTradeoffs(el, api);
-      Talk.then(el, api, 'Let’s see how these choices show up in the training results the paper measured.');
+      Talk.then(el, api, 'Next we compare these estimates with the paper’s training results.');
     },
   });
 })();

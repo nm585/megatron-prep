@@ -13,7 +13,7 @@ Book.add({
         section: '5.6',
         excerpt: 'However, activation recomputation is needed to support larger batch sizes.',
         reading: 'In the figure, find where the measurements without recomputation stop.',
-        explanation: 'Store fewer activations and compute them again in the backward pass. With small batches the extra computation lowers throughput. The memory it frees allows larger batches, where the bubble is smaller and throughput can rise.',
+        explanation: 'Recompute activations during the backward pass to save memory. The extra work lowers throughput for small batches. The saved memory allows larger batches, which can reduce the bubble and improve throughput.',
         alt: 'Without recomputation there are measurements only for small batch sizes. With recomputation, larger batches can be tested and reach higher throughput.',
       },
       {
@@ -22,7 +22,7 @@ Book.add({
         section: '5.7',
         excerpt: 'We see an improvement of up to 11% in throughput for communication-intensive schedules (large batch size with interleaving) by reducing the amount of communication over cross-node links.',
         reading: 'Compare the gap between the lines along the batch size axis.',
-        explanation: 'Different pieces are sent over the links between servers, and the tensor is put back together in the receiving server. The measurement shows a gain when the schedule creates a lot of communication.',
+        explanation: 'Send different pieces over the links between servers. Assemble the full tensor inside the receiving server. The paper measured higher throughput with this change.',
         alt: 'Throughput per GPU is higher with scatter/gather, and the gap can be seen at different batch sizes.',
       },
       {
@@ -31,7 +31,7 @@ Book.add({
         section: '5.5',
         excerpt: 'We see that the best microbatch size is 2 for this model; the optimal microbatch size is different for other models (not shown in Figure) and model-dependent.',
         reading: 'Compare the best point here with the best point we calculated in the microbatch step.',
-        explanation: 'For the model measured here, the best size was b = 2. In the microbatch step we used an estimate for a different model. The right size depends on the model and on the training configuration.',
+        explanation: 'The measured throughput was highest at b = 2. The earlier estimate used a different model. The best microbatch size depends on the model and the training configuration.',
         alt: 'For both batch sizes measured, the highest throughput per GPU is at a microbatch size of 2.',
       },
     ];
