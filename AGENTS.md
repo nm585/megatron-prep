@@ -1,6 +1,6 @@
 # Instructions for agents (Codex and Claude)
 
-Static Hebrew (RTL) site: one hour of home preparation for a class on the Megatron-LM paper (Narayanan et al., SC '21). No build step, no dependencies, no network requests. It must work from `file://` and from GitHub Pages.
+Static English (LTR) site: one hour of home preparation for a class on the Megatron-LM paper (Narayanan et al., SC '21). No build step, no dependencies, no network requests. It must work from `file://` and from GitHub Pages.
 
 **Before anything else read [COORDINATION.md](COORDINATION.md).** It says who owns which file, what is open, and how to hand work over.
 
@@ -8,7 +8,7 @@ Static Hebrew (RTL) site: one hour of home preparation for a class on the Megatr
 
 ```
 python3 -m http.server 8000     # then open http://localhost:8000
-node --test tests/              # logic tests, Node 20+, no packages
+node --test                     # logic tests, Node 20+, no packages
 ```
 
 ## Structure
@@ -17,6 +17,8 @@ node --test tests/              # logic tests, Node 20+, no packages
 - `js/steps/N-*.js` – one file per step. Script order in `index.html` is the step order
 - `js/sims/*.js` – pure logic, no DOM, testable in Node
 - `css/site.css` – tokens and shared components. `css/activity.css` – steps 7–9 only
+- `js/views/*.js` – home simulators; dp, pp and tp are shared by both sites (`Views.dp(el, api)` and so on)
+- `lesson/` – the class lesson, same shell with its own store (`data-store`). Reading order and discussion helpers are in `lesson/js/talk.js`; read `team/chen-notes.md` before adding a step
 - `team/` – staff material: video source and prompts. Never link to it from the site
 
 ## Step contract
@@ -43,11 +45,11 @@ Sim files expose a global and also export for Node:
 
 ## Rules
 
-- All student-facing text is Hebrew, plain and direct. Technical terms stay in English (`batch`, `forward`, `stage`).
-- RTL: wrap English phrases, numbers with units and formulas in `<bdi>` or `dir="ltr"`. Time axes, matrices and grids run left to right inside `dir="ltr"`. Use logical CSS properties.
+- **All site text is English**, on both sites, plain and direct, for readers whose first language is Hebrew: short sentences, no idioms. Only the videos are in Hebrew. `COORDINATION.md` and code comments may stay in Hebrew.
+- Pages are `lang="en" dir="ltr"`. Do not add `dir="rtl"` or `direction:rtl`. ArrowRight moves forward.
 - Colours are fixed across the course: purple = DP (`--dp`), orange = PP (`--pp`), teal = TP (`--tp`). Do not use them for anything else.
 - Works at 360px wide with no sideways page scroll, in light and dark, by keyboard alone, and with reduced motion. Touch targets 44px.
-- **Teaching boundary.** Home preparation covers only: what each method splits, what each GPU holds, and that a pipeline waits at the start and end of a batch. Kept for class, so never mention in our own text: names of collective operations (all-reduce etc.), the bubble formula, GPipe, 1F1B, interleaving, results. They may appear only inside quotes from the paper.
+- **Teaching boundary (home site only, not `lesson/`).** Home preparation covers only: what each method splits, what each GPU holds, and that a pipeline waits at the start and end of a batch. Kept for class, so never mention in our own text: names of collective operations (all-reduce etc.), the bubble formula, GPipe, 1F1B, interleaving, results. They may appear only inside quotes from the paper.
 - Do not edit the wording of `js/quotes.js`.
 - Step 8 is a deliberate blank placeholder. Do not add content to it. No secrets or personal data in the repo.
 - Every number shown must be computed by the sim or come from the paper.

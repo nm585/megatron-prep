@@ -1,5 +1,17 @@
 // אחראי: Claude
 Book.add({
-  id: 'problem', title: 'הבעיה: מודל אחד לא נכנס ל־GPU אחד', minutes: 3,
-  render(el, api) { api.html(el, '<p>הצעד הזה עוד בבנייה.</p>'); },
+  id: 'problem', title: 'The problem: the model does not fit on one GPU', minutes: 3,
+  render(el, api) {
+    api.html(el, `<p>Language models have grown to tens and hundreds of billions of parameters, and up to a trillion in the paper. Take a model with 175 billion parameters, the size of GPT-3. Even if we store each weight in only two bytes:</p>
+      <div class="mem"><div class="over"><span>The weights alone: 175B × 2 bytes = 350 GB</span><i style="width:100%"></i></div><div class="cap"><span>The memory of one GPU in the paper: 80 GB</span><i style="width:${80 / 350 * 100}%"></i></div></div>
+      <p>And that is only the start. Training also stores a gradient and optimizer state for every parameter, plus the activations.</p>
+      <div class="key"><p>Even a model that does fit would take years to train on one GPU. So we train on thousands, and the question is <b>how to split the work between them</b>. The paper presents three ways and shows how to combine them.</p></div>
+      <h3>A short glossary before you read</h3><dl class="dl">
+      <dt>weights</dt><dd>The numbers the model learns.</dd>
+      <dt>forward / backward</dt><dd>The forward pass computes the output. The backward pass computes how much to change each weight.</dd>
+      <dt>activations</dt><dd>Intermediate results of the forward pass, kept until the backward pass.</dd>
+      <dt>batch / microbatch</dt><dd>The examples of one training step, or a small part of them.</dd>
+      <dt>worker / device</dt><dd>One GPU that runs part of the training.</dd>
+      <dt>stage</dt><dd>A step in the pipeline: a run of layers that sits on one GPU, or on a group of them.</dd></dl>`);
+  },
 });

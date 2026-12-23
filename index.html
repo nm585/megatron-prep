@@ -1,46 +1,52 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>הכנה לשיעור Megatron-LM</title>
+<title>Prepare for class: Megatron-LM</title>
+<meta name="claude:search" content="Interactive home preparation for a class on the Megatron-LM paper. Eight short steps: videos in Hebrew, excerpts from the paper, simulations of data, pipeline and tensor parallelism, and self-check questions.">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/sims.css">
 <link rel="stylesheet" href="css/activity.css">
 </head>
 <body>
 <main id="cover">
   <div>
-    <h1>איך מאמנים מודל שפה על אלפי GPUs</h1>
-    <p class="lead">הכנה לשיעור על המאמר Megatron-LM. בסוף תדעו להסביר מה מחלקים בכל אחת משלוש הדרכים, ומה כל GPU מחזיק.</p>
+    <h1>How do you train a language model on thousands of GPUs?</h1>
+    <p class="lead">Home preparation for the class on the Megatron-LM paper. By the end you will be able to explain what each of the three methods splits, and what each GPU holds.</p>
   </div>
   <div id="cover-art"></div>
-  <div class="go"><button id="start" class="main" type="button">מתחילים</button><button id="resume" type="button" hidden>להמשיך מאיפה שעצרתי</button><span id="mins"></span></div>
-  <p class="note">מבוסס על Narayanan et al., <bdi>“Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM”</bdi>, <bdi>SC ’21</bdi>. ההדמיות הן מודלים פשוטים להמחשה, ולא מדידות מהמאמר.</p>
+  <div class="go"><button id="start" class="main" type="button">Start</button><button id="resume" type="button" hidden>Continue where I stopped</button><span id="mins"></span></div>
+  <p class="note">Based on Narayanan et al., <bdi>“Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM”</bdi>, <bdi>SC ’21</bdi>. The simulations are simple models for illustration, not measurements from the paper.</p>
 </main>
 <div id="book" hidden>
   <header id="top"><div id="where"></div><div id="bar"></div></header>
   <main id="step"></main>
-  <nav id="nav" aria-label="ניווט בין צעדים"><div><button id="back" type="button">הקודם</button><button id="next" class="main" type="button">הבא</button></div></nav>
+  <nav id="nav" aria-label="Step navigation"><div><button id="back" type="button">Back</button><button id="next" class="main" type="button">Next</button></div></nav>
 </div>
-<noscript>האתר צריך JavaScript.</noscript>
+<noscript>This site needs JavaScript.</noscript>
 <script src="js/book.js"></script>
 <script src="js/quotes.js"></script>
-<!-- הדמיות של Claude -->
+<!-- Simulations (Claude) -->
 <script src="js/sims/dp.js"></script>
 <script src="js/sims/pp.js"></script>
 <script src="js/sims/tp.js"></script>
-<!-- לוגיקה של Codex -->
-<script src="js/sims/cluster.js"></script>
-<!-- סדר הטעינה הוא סדר הצעדים -->
+<script src="js/sims/attention.js"></script>
+<script src="js/views/net.js"></script>
+<script src="js/views/attention.js"></script>
+<script src="js/views/dp.js"></script>
+<script src="js/views/pp.js"></script>
+<script src="js/views/tp.js"></script>
+<!-- Load order is step order -->
 <script src="js/steps/1-refresh.js"></script>
 <script src="js/steps/2-megatron.js"></script>
 <script src="js/steps/3-problem.js"></script>
 <script src="js/steps/4-dp.js"></script>
 <script src="js/steps/5-pp.js"></script>
 <script src="js/steps/6-tp.js"></script>
-<script src="js/steps/7-together.js"></script>
 <script src="js/steps/8-activity.js"></script>
 <script src="js/steps/9-submit.js"></script>
+<script src="js/cover.js"></script>
 <script>Book.start();</script>
 </body>
 </html>

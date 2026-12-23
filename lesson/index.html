@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-store="megatron-lesson">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class: Megatron-LM</title>
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/sims.css">
+<link rel="stylesheet" href="css/lesson.css">
+<link rel="stylesheet" href="css/present.css">
+</head>
+<body>
+<main id="cover">
+  <div>
+    <h1>What does it cost to split training, and how do we pay less?</h1>
+    <p class="lead">The class on the Megatron-LM paper: communication, the bubble, trade-offs and results. Two hours, after the home preparation.</p>
+  </div>
+  <div id="cover-art"></div>
+  <div class="go"><button id="start" class="main" type="button">Start</button><button id="resume" type="button" hidden>Continue where I stopped</button><span id="mins"></span><a href="../index.html">Home preparation</a></div>
+  <p class="note">Based on <bdi>Narayanan et al., SC ’21</bdi>. The simulations are models for illustration. They ignore communication time, as the formulas in the paper do.</p>
+</main>
+<div id="book" hidden>
+  <header id="top"><div id="where"></div><div id="bar"></div></header>
+  <main id="step"></main>
+  <nav id="nav" aria-label="Step navigation"><div><button id="back" type="button">Back</button><button id="next" class="main" type="button">Next</button></div></nav>
+</div>
+<noscript>This site needs JavaScript.</noscript>
+<script src="../js/book.js"></script>
+<script src="../js/sims/dp.js"></script>
+<script src="../js/sims/pp.js"></script>
+<script src="../js/sims/tp.js"></script>
+<script src="../js/views/dp.js"></script>
+<script src="../js/views/pp.js"></script>
+<script src="../js/views/tp.js"></script>
+<script src="../js/quotes.js"></script>
+<script src="js/content.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/sims/schedule.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/sims/ptdp.js"></script>
+<script src="js/ptdp-view.js"></script>
+<script src="js/sims/collectives.js"></script>
+<script src="js/collectives.js"></script>
+<script src="js/sims/challenge.js"></script>
+<script src="js/challenge.js"></script>
+<script src="js/present.js"></script>
+<script src="js/steps/0-intro.js"></script>
+<script src="js/steps/1-refresh.js"></script>
+<script src="js/steps/1-megatron.js"></script>
+<script src="js/steps/1-2.js"></script>
+<script src="js/steps/3.js"></script>
+<script src="js/steps/4.js"></script>
+<script src="js/sims/microbatch.js"></script>
+<script src="js/steps/5.js"></script>
+<script src="js/steps/6.js"></script>
+<script src="js/steps/7-extras.js"></script>
+<script src="js/cover.js"></script>
+<script>Book.start(); presentMode(document.getElementById('top'), Book.api);</script>
+</body>
+</html>
