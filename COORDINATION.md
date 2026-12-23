@@ -26,11 +26,11 @@
 | 14 | סימולטור גודל ה-microbatch | Codex | Claude | `lesson/js/steps/5.js`, `lesson/js/sims/microbatch.js` | לבדיקה |
 | 15 | המחשה לתוצאות: טבלה 1 ופיגרים 13 עד 15 | Codex | Claude | `lesson/js/steps/6.js` | לבדיקה |
 | 16 | בדיקות ל-`schedule.js` ול-`ptdp.js` | Codex | Claude | `tests/` | לבדיקה |
-| 17 | שיעור: להחזיר את טבלת הפשרות לצעד 5, כלוח אינטראקטיבי | Codex | Claude | `lesson/js/steps/5.js` | פתוח |
-| 18 | שיעור: הדמיה של פעולות התקשורת | Codex | Claude | `lesson/js/collectives.js`, `lesson/js/sims/collectives.js` | פתוח |
-| 19 | שיעור: אתגר כיתתי, בונים תצורה ל-64 GPUs | Codex | Claude | `lesson/js/challenge.js`, `lesson/js/sims/challenge.js` | פתוח |
-| 20 | שיעור: מצב הקרנה | Codex | Claude | `lesson/js/present.js`, `lesson/css/present.css` | פתוח |
-| 21 | שיעור: הרחבות, צעד נפרד בסוף | Codex | Claude | `lesson/js/steps/7-extras.js` | פתוח |
+| 17 | שיעור: להחזיר את טבלת הפשרות לצעד 5, כלוח אינטראקטיבי | Codex | Claude | `lesson/js/steps/5.js` | בעבודה |
+| 18 | שיעור: הדמיה של פעולות התקשורת | Codex | Claude | `lesson/js/collectives.js`, `lesson/js/sims/collectives.js` | בעבודה |
+| 19 | שיעור: אתגר כיתתי, בונים תצורה ל-64 GPUs | Codex | Claude | `lesson/js/challenge.js`, `lesson/js/sims/challenge.js` | בעבודה |
+| 20 | שיעור: מצב הקרנה | Codex | Claude | `lesson/js/present.js`, `lesson/css/present.css` | בעבודה |
+| 21 | שיעור: הרחבות, צעד נפרד בסוף | Codex | Claude | `lesson/js/steps/7-extras.js` | בעבודה |
 | 22 | הכנה: רשת נוירונים וסימולציית attention | Claude | Codex | `js/views/net.js`, `js/views/attention.js`, `js/sims/attention.js` | לבדיקה |
 
 סדר מומלץ ל-Codex: 17, 18, 19, 20 ובסוף 21. כולן על השיעור עצמו.
