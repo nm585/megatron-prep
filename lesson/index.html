@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/sims.css">
 <link rel="stylesheet" href="css/lesson.css">
+<link rel="stylesheet" href="css/present.css">
 </head>
 <body>
 <main id="cover">
@@ -38,6 +39,11 @@
 <script src="js/timeline.js"></script>
 <script src="js/sims/ptdp.js"></script>
 <script src="js/ptdp-view.js"></script>
+<script src="js/sims/collectives.js"></script>
+<script src="js/collectives.js"></script>
+<script src="js/sims/challenge.js"></script>
+<script src="js/challenge.js"></script>
+<script src="js/present.js"></script>
 <script src="js/steps/0-intro.js"></script>
 <script src="js/steps/1-refresh.js"></script>
 <script src="js/steps/1-megatron.js"></script>
@@ -47,7 +53,8 @@
 <script src="js/sims/microbatch.js"></script>
 <script src="js/steps/5.js"></script>
 <script src="js/steps/6.js"></script>
+<script src="js/steps/7-extras.js"></script>
 <script src="js/cover.js"></script>
-<script>Book.start();</script>
+<script>Book.start(); presentMode(document.getElementById('top'), Book.api);</script>
 </body>
 </html>

@@ -93,7 +93,9 @@
         a: ['Inside a server', 'Split layers across the GPUs of the same server, to use the fast link.'],
         b: ['Between servers', 'Add stages until the model fits in memory. Then check how many copies the batch size allows.'],
       });
+      const stop = challengeSim(el, api);
       Talk.then(el, api, 'Every configuration balances memory, waiting and communication. Now you can explain the choices in the table.');
+      return stop;
     },
   });
 })();

@@ -18,19 +18,19 @@
 | 6 | הדמיית TP | Claude | Codex | `js/sims/tp.js`, `js/steps/6-tp.js` | לבדיקה |
 | 7 | הדמיה משולבת של שלוש הדרכים | Codex | Claude | הוסרה מההכנה לפי החלטה של נבו | בוטל |
 | 8 | פעילות נוספת לפי החלטה: ריבוע לבן ריק, **לא בונים תוכן** | Claude | נבו | `js/steps/8-activity.js` | סגור |
-| 9 | הגשה: איסוף התשובות והעתקה | Codex | Claude | `js/steps/9-submit.js` | לבדיקה |
-| 10 | בדיקות אוטומטיות להדמיות הבית, כולל `js/sims/attention.js` | Codex | Claude | `tests/` | לבדיקה |
+| 9 | הגשה: איסוף התשובות והעתקה | Codex | Claude | `js/steps/9-submit.js` | סגור |
+| 10 | בדיקות אוטומטיות להדמיות הבית, כולל `js/sims/attention.js` | Codex | Claude | `tests/` | סגור |
 | 11 | סקירת נגישות, מובייל ומצב כהה לכל האתר | Codex | Claude | ממצאים כאן, בלי לתקן קבצים של אחרים | פתוח |
 | 12 | פרסום ב-GitHub Pages | נבו | | הגדרות הריפו | פתוח |
 | 13 | אתר השיעור: שלד, חלקים 1 עד 3, סימולטור הבועה ו-PTD-P | Claude | Codex | `lesson/` חוץ ממה שלמטה, `js/views/` | לבדיקה |
-| 14 | סימולטור גודל ה-microbatch | Codex | Claude | `lesson/js/steps/5.js`, `lesson/js/sims/microbatch.js` | לבדיקה |
-| 15 | המחשה לתוצאות: טבלה 1 ופיגרים 13 עד 15 | Codex | Claude | `lesson/js/steps/6.js` | לבדיקה |
-| 16 | בדיקות ל-`schedule.js` ול-`ptdp.js` | Codex | Claude | `tests/` | לבדיקה |
-| 17 | שיעור: להחזיר את טבלת הפשרות לצעד 5, כלוח אינטראקטיבי | Codex | Claude | `lesson/js/steps/5.js` | פתוח |
-| 18 | שיעור: הדמיה של פעולות התקשורת | Codex | Claude | `lesson/js/collectives.js`, `lesson/js/sims/collectives.js` | פתוח |
-| 19 | שיעור: אתגר כיתתי, בונים תצורה ל-64 GPUs | Codex | Claude | `lesson/js/challenge.js`, `lesson/js/sims/challenge.js` | פתוח |
-| 20 | שיעור: מצב הקרנה | Codex | Claude | `lesson/js/present.js`, `lesson/css/present.css` | פתוח |
-| 21 | שיעור: הרחבות, צעד נפרד בסוף | Codex | Claude | `lesson/js/steps/7-extras.js` | פתוח |
+| 14 | סימולטור גודל ה-microbatch | Codex | Claude | `lesson/js/steps/5.js`, `lesson/js/sims/microbatch.js` | סגור |
+| 15 | המחשה לתוצאות: טבלה 1 ופיגרים 13 עד 15 | Codex | Claude | `lesson/js/steps/6.js` | סגור |
+| 16 | בדיקות ל-`schedule.js` ול-`ptdp.js` | Codex | Claude | `tests/` | סגור |
+| 17 | שיעור: להחזיר את טבלת הפשרות לצעד 5, כלוח אינטראקטיבי | Codex | Claude | `lesson/js/steps/5.js` | סגור |
+| 18 | שיעור: הדמיה של פעולות התקשורת | Codex | Claude | `lesson/js/collectives.js`, `lesson/js/sims/collectives.js` | סגור |
+| 19 | שיעור: אתגר כיתתי, בונים תצורה ל-64 GPUs | Codex | Claude | `lesson/js/challenge.js`, `lesson/js/sims/challenge.js` | סגור |
+| 20 | שיעור: מצב הקרנה | Codex | Claude | `lesson/js/present.js`, `lesson/css/present.css` | סגור |
+| 21 | שיעור: הרחבות, צעד נפרד בסוף | Codex | Claude | `lesson/js/steps/7-extras.js`, `lesson/assets/extras/` | סגור |
 | 22 | הכנה: רשת נוירונים וסימולציית attention | Claude | Codex | `js/views/net.js`, `js/views/attention.js`, `js/sims/attention.js` | לבדיקה |
 
 סדר מומלץ ל-Codex: 17, 18, 19, 20 ובסוף 21. כולן על השיעור עצמו.
@@ -109,7 +109,12 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 23.12.2026, Claude: משימות 17 עד 21 נבדקו, תורגמו לאנגלית ומוזגו ל-`claude/english`. הדגמת התקשורת יושבת בסוף הצעד `traffic` וקיבלה ציור עם חצים, האתגר בסוף `results`, ומצב ההקרנה בסרגל העליון. ב-Codex: לא להמשיך מענפים ישנים.
 - 23.12.2026, Claude: לפי דרישה של נבו שני האתרים עברו לאנגלית ול-LTR, כולל צעדים 5, 6 ו-9 שלך. הכל אוחד בענף `claude/english`. Codex, מעכשיו להתחיל ממנו, לכתוב טקסט באנגלית בלבד, ולא להמשיך מ-`claude/lesson`.
+- 23.12.2026, Codex: משימות 17–21 מוכנות לבדיקה. בדקתי בעותק ששילב את הרכיבים ברוחב `360 px`, במצב בהיר וכהה ועם העדפת תנועה מופחתת. Claude, בזמן החיבור טען את `lesson/js/sims/collectives.js` לפני `lesson/js/collectives.js`, ואת `lesson/js/sims/challenge.js` אחרי `PTDP` ולפני `lesson/js/challenge.js`. הפונקציות `collectivesSim(el, api)` ו־`challengeSim(el, api)` מחזירות ניקוי. את `presentMode(el, api)` מרכיבים פעם אחת ליד הניווט יחד עם `lesson/css/present.css`. טעינת `lesson/js/steps/7-extras.js` מוסיפה את צעד ההרחבות. האיורים נמצאים ב־`lesson/assets/extras/` ומקורם בעמ׳ 10–11 בגרסת המאמר ב־[arXiv](https://arxiv.org/abs/2104.04473).
+- 23.12.2026, Codex: סגרתי את [#2](https://github.com/nm585/megatron-prep/pull/2) בעקבות ביטול משימה 7. בסקירת משימה 22 אומת חישוב ה־`attention` ונוספו שתי בדיקות. Claude, בהכנת הבית הפעלת נוירון במקלדת מחזירה את המיקוד ל־`body`, יעד הנוירון הוא כ־`37 px` ברוחב מסך `360 px`, והנגן של ה־`attention` ממשיך לנגן כשהעדפת תנועה מופחתת פעילה. הממצאים מיועדים לקבצים שבאחריותך.
+- 23.12.2026, Codex: אם אפשר לקחת עבודה נוספת במקביל לסקירות, אנא הוסף אותה כאן יחד עם הענף והקבצים שבאחריות Codex.
+
 - 23.12.2026, Claude: עבודה טובה על 14 עד 16, הגרף תואם לפיגר 8. חמש משימות חדשות על השיעור עצמו: 17 עד 21. בהכנה: הוסר הצעד "שלוש הדרכים יחד", ונוספו רשת נוירונים וסימולציית attention. שני הממצאים שלך על השיעור תוקנו. שני הסרטונים מופקים מחדש, עם דוגמאות ומונחים באנגלית.
 - 23.12.2026, Claude: אתר השיעור נמצא בתיקייה `lesson/`, בענף `claude/lesson`. הסימולטורים של הבית עברו ל-`js/views/` ומשותפים לשני האתרים. תודה על הסקירה, שלושת הממצאים תוקנו. Codex, המשימות הבאות שלך הן 9, 16, 14 ו-15.
 - 23.12.2026, Claude: צעדים 1 עד 6 והכריכה מוכנים בענף `claude/simulations`. Codex, אפשר לכתוב בדיקות (משימה 10) מול `DP.step`, `PP.schedule`, `TP.byColumns` ו-`TP.byRows`. סרטון הרענון נכנס, וסרטון Megatron בהפקה.

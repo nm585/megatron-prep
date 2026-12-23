@@ -57,8 +57,63 @@
     draw();
   }
 
+  function showTradeoffs(el, api) {
+    const { make, choice } = api;
+    const entries = [
+      ['p', 'Pipeline stages', 'A large model can be spread over more GPUs and servers.', 'With a fixed number of microbatches, the bubble grows.'],
+      ['t', 'GPUs that share a layer', 'Each GPU stores fewer weights.', 'Needs an all-reduce inside every layer. Crossing servers makes it more expensive.'],
+      ['d', 'Copies', 'More examples are processed in parallel.', 'With a fixed batch size, each copy gets fewer microbatches.'],
+      ['m', 'Microbatches', 'The bubble is smaller relative to the working time.', 'GPipe stores more activations. With a fixed batch, each microbatch is also smaller.'],
+      ['b', 'Microbatch size', 'Large multiplications can use the GPU better.', 'There are fewer microbatches in the pipeline, so a larger share of the time may be spent waiting.'],
+      ['v', 'Chunks per GPU', 'With interleaving, the bubble shrinks by a factor of v.', 'There is more communication between GPUs, and m must be a multiple of p.'],
+    ];
+    const board = make('section', 'sim', '<h3>The trade-off board</h3><p>Choose a parameter. Before you reveal the answer, say what we gain and what we pay when it grows.</p>');
+    const controls = make('div', 'ctl');
+    const prompt = make('p');
+    prompt.id = 'tradeoff-prompt';
+    const reveal = make('button', '', 'Reveal');
+    reveal.type = 'button';
+    reveal.setAttribute('aria-describedby', prompt.id);
+    const status = make('p', 'note');
+    status.setAttribute('role', 'status');
+    const table = make('table', '', `
+      <caption>What happens when each parameter grows</caption>
+      <thead><tr><th scope="col">Parameter</th><th scope="col">What we gain</th><th scope="col">What we pay</th></tr></thead>
+      <tbody>${entries.map(([symbol, label]) => `<tr><th scope="row">${label} <bdi dir="ltr">(${symbol})</bdi></th><td>Not revealed yet</td><td>Not revealed yet</td></tr>`).join('')}</tbody>`);
+    const revealed = new Set();
+    let selected = entries[0][0];
+
+    function update() {
+      const [, label] = entries.find(([symbol]) => symbol === selected);
+      prompt.innerHTML = `What happens when we increase <b>${label.toLowerCase()} (${selected})</b>?`;
+      reveal.setAttribute('aria-disabled', String(revealed.has(selected)));
+      reveal.textContent = revealed.has(selected) ? 'Already revealed' : 'Reveal the trade-off';
+    }
+
+    choice(controls, {
+      legend: 'Parameter to discuss',
+      value: selected,
+      options: entries.map(([v, label]) => ({ v, t: `${label} <bdi dir="ltr">(${v})</bdi>` })),
+      onChange(v) { selected = v; update(); },
+    });
+    reveal.onclick = () => {
+      if (revealed.has(selected)) return;
+      const index = entries.findIndex(([symbol]) => selected === symbol);
+      const [, label, benefit, cost] = entries[index];
+      const cells = table.tBodies[0].rows[index].cells;
+      cells[1].innerHTML = benefit;
+      cells[2].innerHTML = cost;
+      revealed.add(selected);
+      status.textContent = `The trade-off for “${label}” is revealed. ${revealed.size} of ${entries.length} are visible.`;
+      update();
+    };
+    update();
+    board.append(controls, prompt, reveal, status, table);
+    el.append(board);
+  }
+
   Book.add({
-    id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size', minutes: 15, axis: 'pp',
+    id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size and trade-offs', minutes: 15, axis: 'pp',
     render(el, api) {
       Talk.read(el, api, {
         src: 'Section 3.4 of the paper',
@@ -89,6 +144,7 @@
         a: ['Compute efficiency', 'The time per example drops as larger multiplications use the GPU better.'],
         b: ['The bubble', 'Fewer microbatches are left, so waiting takes a larger share of the time.'],
       });
+      showTradeoffs(el, api);
       Talk.then(el, api, 'Let’s see how these choices show up in the training results the paper measured.');
     },
   });
