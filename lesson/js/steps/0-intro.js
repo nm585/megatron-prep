@@ -1,4 +1,4 @@
-// אחראי: Claude. ההקדמה של המאמר: הבעיה, פיגר 1 ושאלת המחקר. הנוסח המלא נמצא ב-team/paper.md.
+// אחראי: Claude. ההקדמה של המאמר: הבעיה, פיגר 1 ושאלת המחקר. הנוסח המלא נמצא בגיבוי הפרטי בלבד.
 Book.add({
   id: 'paper-intro', part: 'Part 1: Megatron', title: 'The introduction: the problem the paper solves', minutes: 7,
   render(el, api) {

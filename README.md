@@ -23,7 +23,6 @@
 - חלוקת עבודה: [COORDINATION.md](COORDINATION.md)
 - הוראות לסוכנים: [AGENTS.md](AGENTS.md)
 - הדגשים של חן: [team/chen-notes.md](team/chen-notes.md)
-- המאמר המלא, לצוות בלבד: [team/paper.md](team/paper.md)
 
 המאמר: Narayanan et al., "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM", SC '21.
 
