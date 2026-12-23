@@ -3,7 +3,7 @@ Book.add({
   id: 'refresh', title: 'רענון: מה צריך לזכור מלמידת מכונה', minutes: 8,
   render(el, api) {
     api.html(el, '<p>לפני שמחלקים אימון בין הרבה <bdi>GPUs</bdi>, כדאי להיזכר מה בכלל מחלקים: משקולות, טנזורים, שכבות ו־<bdi>batch</bdi>. הסרטון עובר על הכל, עם דגש על <bdi>attention</bdi> ועל שכבת הטרנספורמר.</p>');
-    api.video(el, { src: 'videos/refresh.mp4', title: 'רענון למידת מכונה', minutes: 7 });
+    api.video(el, { src: 'videos/refresh.mp4', title: 'רענון למידת מכונה', minutes: 6 });
 
     api.html(el, '<h3>טנזור אחד שכדאי לזכור</h3><p>בין השכבות של מודל שפה זורם טנזור בצורה <bdi class="nw">b × s × h</bdi>: כמה דוגמאות, כמה טוקנים בכל דוגמה, וכמה מספרים מתארים כל טוקן. כאן: <bdi class="nw">3 × 5 × 6 = 90</bdi> מספרים.</p>');
     let c = ''; const u = 30, dx = 26, dy = 24;
