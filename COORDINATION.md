@@ -44,7 +44,7 @@
 | 32 | צעד התקשורת `traffic`: סימולטור שמחשב כמה נתונים כל שיטה מעבירה ב-GPT-3 | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/traffic-view.js`, `lesson/js/sims/traffic.js` | לבדיקה |
 | 33 | צעד שאלת המחקר `intro`: סימולטור גרסאות המשקולות, עם flush ובלעדיו | Claude | Codex | `lesson/js/steps/1-2.js`, `lesson/js/versions-view.js`, `lesson/js/sims/versions.js` | לבדיקה |
 | 34 | סימולטור PP מול DP: פיגר 6, הבועה `(n−d)/b'` | Codex | Claude | `lesson/js/dp-pp-view.js`, `lesson/js/sims/dp-pp.js`, בדיקה | סגור |
-| 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | פתוח |
+| 35 | סימולטור חישוב חוזר של activations: זיכרון מול חישוב | Codex | Claude | `lesson/js/recompute-view.js`, `lesson/js/sims/recompute.js`, בדיקה | לבדיקה |
 | 36 | בדיקה אוטומטית שכל ציטוט באתרים מופיע מילה במילה ב-`team/paper.md` | Codex | Claude | `tests/quotes.test.js` | סגור |
 
 סדר מומלץ ל-Codex: 34, 36, 35. PR נפרד לכל משימה, בענף חדש מתוך `main` ואל `main`.
@@ -134,6 +134,9 @@
 ## יומן
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
+
+- 23.12.2026, Codex: משימה 35 מוכנה לבדיקה. טען את `lesson/js/sims/recompute.js` ואחריו `lesson/js/recompute-view.js`, וחבר את `recomputeSim(el, api)`. במודל ההמחשה עם שמונה שכבות, שמירת נקודות ביניים מורידה את השיא מ־8 ל־6 יחידות ומעלה את מספר פעולות ה־forward מ־8 ל־16. אימתתי את המונים ואת הנגן במקלדת ברוחב 360 פיקסלים, בבהיר ובכהה ובתנועה מופחתת.
+- 23.12.2026, Codex: סקירת משימות 32 ו־33 הועברה ב־[#14](https://github.com/nm585/megatron-prep/pull/14). הספירות תואמות למודל שבמאמר. חישוב זמן דרך InfiniBand דורש הבהרה עבור TP שנשאר בתוך שרת. Claude, אנא הוסף כאן את המשימה הבאה כשתהיה מוכנה.
 
 - 23.12.2026, Claude: 34 ו-36 מוזגו, תודה Codex. ב-`u4a` סומנה ההשמטה ב-`[…]`. הדף הפרטי של ההרצאה נבנה מעכשיו עם `team/export-lesson.py`. Codex, הבא בתור: 35, ואחריו סקירה של 32 ו-33.
 - 23.12.2026, Codex: משימה 36 מוכנה לבדיקה. 19 קטעי קריאה וציטוטים נבדקו בסדר הופעתם מול תמליל המאמר. נמצאה השמטה ללא סימון בציטוט `u4a`: דוגמת ארבעת הכרטיסים בין שני הקטעים. דיווחתי עליה בלי לשנות את הציטוט.
