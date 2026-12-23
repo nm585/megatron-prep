@@ -17,7 +17,7 @@ node --test                     # logic tests, Node 20+, no packages
 - `js/steps/N-*.js` – one file per step. Script order in `index.html` is the step order
 - `js/sims/*.js` – pure logic, no DOM, testable in Node
 - `css/site.css` – tokens and shared components. `css/activity.css` – steps 7–9 only
-- `js/views/*.js` – the three home simulators, shared by both sites (`Views.dp(el, api)` and so on)
+- `js/views/*.js` – home simulators; dp, pp and tp are shared by both sites (`Views.dp(el, api)` and so on)
 - `lesson/` – the class lesson, same shell with its own store (`data-store`). Reading order and discussion helpers are in `lesson/js/talk.js`; read `team/chen-notes.md` before adding a step
 - `team/` – staff material: video source and prompts. Never link to it from the site
 
