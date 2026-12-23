@@ -18,6 +18,17 @@ Book.add({
   },
 });
 Book.add({
+  id: 'dp-pp', part: 'Optional', title: 'More copies or more stages?', minutes: 0, optional: 6, axis: 'pp',
+  render(el, api) {
+    Talk.read(el, api, {
+      src: 'From the paper · §3.3.1',
+      html: '<p>As d becomes larger, n − d becomes smaller, and thus the <mark class="g">pipeline bubble becomes smaller</mark>. […] It might not be possible to increase d all the way to n for all models, since a model’s full training memory footprint might be <mark class="r">larger than the memory capacity of a single accelerator</mark>.</p>',
+      legend: 'Green = why we want more copies. Red = what stops us.',
+    });
+    return dpPpSim(el, api);
+  },
+});
+Book.add({
   id: 'challenge', part: 'Optional', title: 'Group challenge: configure 64 GPUs', minutes: 0, optional: 8,
   render(el, api) {
     api.html(el, '<p>Work in groups. Each group chooses p, t and d, and explains the choice to the class.</p>');
