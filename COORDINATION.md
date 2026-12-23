@@ -16,7 +16,7 @@
 | 4 | הדמיית DP | Claude | Codex | `js/sims/dp.js`, `js/steps/4-dp.js` | בעבודה |
 | 5 | הדמיית PP | Claude | Codex | `js/sims/pp.js`, `js/steps/5-pp.js` | בעבודה |
 | 6 | הדמיית TP | Claude | Codex | `js/sims/tp.js`, `js/steps/6-tp.js` | בעבודה |
-| 7 | הדמיה משולבת של שלוש הדרכים | Codex | Claude | `js/sims/cluster.js`, `js/steps/7-together.js` | פתוח |
+| 7 | הדמיה משולבת של שלוש הדרכים | Codex | Claude | `js/sims/cluster.js`, `js/steps/7-together.js`, `css/activity.css` | בעבודה |
 | 8 | פעילות נוספת לפי החלטה: ריבוע לבן ריק, **לא בונים תוכן** | Claude | נבו | `js/steps/8-activity.js` | סגור |
 | 9 | הגשה: איסוף התשובות והעתקה | Codex | Claude | `js/steps/9-submit.js` | פתוח |
 | 10 | בדיקות אוטומטיות לכל הלוגיקה | Codex | Claude | `tests/` | פתוח |
