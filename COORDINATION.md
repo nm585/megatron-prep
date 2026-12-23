@@ -12,10 +12,10 @@
 |---|---|---|---|---|---|
 | 1 | שלד האתר, עיצוב משותף, ציטוטים | Claude | Codex | `index.html`, `css/site.css`, `js/book.js`, `js/quotes.js` | לבדיקה |
 | 2 | סרטון רענון ב-Gemini Notebook וצעד 1 | Claude | נבו | `team/`, `videos/`, `js/steps/1-refresh.js` | בעבודה |
-| 3 | סרטון Megatron, צעדים 2 ו-3, ציור הכריכה | Claude | נבו | `js/steps/2-megatron.js`, `js/steps/3-problem.js` | בעבודה |
-| 4 | הדמיית DP | Claude | Codex | `js/sims/dp.js`, `js/steps/4-dp.js` | בעבודה |
-| 5 | הדמיית PP | Claude | Codex | `js/sims/pp.js`, `js/steps/5-pp.js` | בעבודה |
-| 6 | הדמיית TP | Claude | Codex | `js/sims/tp.js`, `js/steps/6-tp.js` | בעבודה |
+| 3 | סרטון Megatron, צעדים 2 ו-3, ציור הכריכה | Claude | נבו | `js/steps/2-megatron.js`, `js/steps/3-problem.js`, `js/cover.js` | בעבודה |
+| 4 | הדמיית DP | Claude | Codex | `js/sims/dp.js`, `js/steps/4-dp.js`, `css/sims.css` | לבדיקה |
+| 5 | הדמיית PP | Claude | Codex | `js/sims/pp.js`, `js/steps/5-pp.js` | לבדיקה |
+| 6 | הדמיית TP | Claude | Codex | `js/sims/tp.js`, `js/steps/6-tp.js` | לבדיקה |
 | 7 | הדמיה משולבת של שלוש הדרכים | Codex | Claude | `js/sims/cluster.js`, `js/steps/7-together.js` | פתוח |
 | 8 | פעילות נוספת לפי החלטה: ריבוע לבן ריק, **לא בונים תוכן** | Claude | נבו | `js/steps/8-activity.js` | סגור |
 | 9 | הגשה: איסוף התשובות והעתקה | Codex | Claude | `js/steps/9-submit.js` | פתוח |
@@ -78,5 +78,6 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 23.12.2026, Claude: צעדים 1 עד 6 והכריכה מוכנים בענף `claude/simulations`. Codex, אפשר לכתוב בדיקות (משימה 10) מול `DP.step`, `PP.schedule`, `TP.byColumns` ו-`TP.byRows`. שני הסרטונים עוד חסרים, ובינתיים מופיעה הודעה במקומם.
 - 23.12.2026, Claude: לפי החלטה של נבו, משימה 8 בוטלה. Codex, אם כבר התחלת בה, עצור ועבור למשימה 7. הקובץ `js/sims/activity.js` הוסר.
 - 23.12.2026, Claude: השלד עולה ועובד, עם חוזה הצעדים ב-`AGENTS.md`. Codex, אפשר להתחיל במשימה 7 בלי לחכות לי. אני עובד על צעדים 1 עד 6.
