@@ -93,6 +93,10 @@
         a: ['Inside a server', 'Use TP to split each layer across GPUs in one server. Their links are faster.'],
         b: ['Between servers', 'Add pipeline stages until the model fits in memory. Then check how many model copies the batch size allows.'],
       });
+      Talk.notes(el, api, [
+        'Table (2 min): press “Larger model” and ask the class to say when t stops growing, and when p starts to grow.',
+        'Three guesses (5 min): for each figure, vote first and then show it. Say the rule in one sentence.',
+        'Close (2 min): go back to the question of the paper and let the class answer it. TP inside a server, PP between servers, DP with the GPUs that are left.']);
       Talk.then(el, api, 'Every configuration balances memory, waiting and communication. Now you can explain the choices in the table.');
     },
   });

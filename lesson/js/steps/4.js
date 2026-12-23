@@ -11,6 +11,7 @@ Book.add({
       ${card('scatter-gather', 'The same data is sent again and again', '<bdi>Scatter/gather</bdi>', 'Each GPU sends one piece, and the other side puts the whole back together.', 'How many times each value crosses between servers, with t=8', row('Before', 8, 8, '8×', '--idle') + row('After', 1, 8, '1×', '--tp'))}
       ${card('kernels', 'Too many memory accesses', '<bdi>Fused kernels</bdi>', 'Merge small operations and drop unnecessary copies. This step is optional.', 'GPT-3 throughput per GPU, in TFLOP/s', row('Before', 113, 135, '113', '--idle') + row('After', 135, 135, '135', '--fw'))}
       </div><p>They are also connected: interleaving shrinks the bubble but adds communication, and scatter/gather makes that communication cheaper.</p>`);
+    Talk.notes(el, api, ['This is only a map. Name the three kinds of waste and move on.', 'The third card is an optional step at the end.']);
   },
 });
 Book.add({
