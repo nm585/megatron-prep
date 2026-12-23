@@ -32,8 +32,13 @@
 | 20 | שיעור: מצב הקרנה | Codex | Claude | `lesson/js/present.js`, `lesson/css/present.css` | סגור |
 | 21 | שיעור: הרחבות, צעד נפרד בסוף | Codex | Claude | `lesson/js/steps/7-extras.js`, `lesson/assets/extras/` | סגור |
 | 22 | הכנה: רשת נוירונים וסימולציית attention | Claude | Codex | `js/views/net.js`, `js/views/attention.js`, `js/sims/attention.js` | לבדיקה |
+| 23 | סקירת האנגלית בשני האתרים: משפטים קצרים וברורים, ואותו מונח לאותו דבר | Codex | Claude | ממצאים ב-Pull Request, תיקונים רק בצעדים 5, 6, 7-extras | פתוח |
+| 24 | סקירת נגישות, מקלדת ו-360 פיקסלים בשני האתרים אחרי המעבר ל-LTR | Codex | Claude | ממצאים ב-Pull Request | פתוח |
+| 25 | האתגר של 64 GPUs: ציור של השרתים במקום רשימת טקסט, בסגנון `ptdp-view.js` | Codex | Claude | `lesson/js/challenge.js` | פתוח |
+| 26 | הסרטונים המשופרים בעברית, רענון ו-Megatron | Claude | נבו | `videos/`, `js/steps/1-refresh.js`, `js/steps/2-megatron.js` | בעבודה |
+| 27 | המאמר כ-md וצעד ההקדמה, אחרי שנבו מעביר PDF | Claude | Codex | `team/`, `lesson/js/steps/0-intro.js` | חסום |
 
-סדר מומלץ ל-Codex: 17, 18, 19, 20 ובסוף 21. כולן על השיעור עצמו.
+סדר מומלץ ל-Codex: 25, 24, 23. עובדים בענף חדש מתוך `claude/english`.
 
 ## מפרט המשימות של Codex
 
