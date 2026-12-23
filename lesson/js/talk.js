@@ -7,6 +7,8 @@ window.Talk = {
     el.append(api.make('section', 'discuss', `<b>Class discussion</b><p>${q}</p><details><summary>Directions for the discussion</summary><div class="sides">${side(a)}${side(b)}</div></details>`));
   },
   then(el, api, text) { el.append(api.make('p', 'then', `<b>Next:</b> ${text}`)); },
+  // למציגים: רשימת משפטים קצרים. סגור, ומוסתר במצב הקרנה
+  notes(el, api, items) { el.append(api.make('details', 'notes', `<summary>For presenters: what to say</summary><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`)); },
   // תוכן רשות בתוך צעד ליבה: סגור, ולא נספר בזמן
   more(el, api, title, html) { el.append(api.make('details', 'more', `<summary>Optional: ${title}</summary>${html}`)); },
 };

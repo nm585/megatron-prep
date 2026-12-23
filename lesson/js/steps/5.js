@@ -141,6 +141,11 @@
         a: ['Compute efficiency', 'The time per example drops as larger multiplications use the GPU better.'],
         b: ['The bubble', 'Fewer microbatches are left, so waiting takes a larger share of the time.'],
       });
+      Talk.notes(el, api, [
+        'Before the simulator (2 min): ask what gets better and what gets worse when b grows.',
+        'Simulator (3 min): start with B = 128 and go from b = 1 to b = 16. Then do the same with B = 512, and compare how much is lost at b = 16.',
+        'Figure 8 (1 min): the class should recognize the same shape.',
+        'Discuss (2 min). With a small batch there are few microbatches, so every one we lose makes the bubble larger.']);
       Talk.more(el, api, 'the measurements behind the estimate', '<figure class="narrow"><img src="../assets/figures/fig7.png" alt="Figure 7: throughput per GPU rises with the microbatch size"><figcaption>Figure 7 in the paper · throughput per GPU</figcaption></figure>');
       Talk.then(el, api, 'Next we compare these estimates with the paper’s training results.');
     },
