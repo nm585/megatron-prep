@@ -19,12 +19,7 @@ Book.add({
   render(el, api) {
     Talk.read(el, api, QUOTES.u4a);
     api.html(el, '<p>The bubble is made of p − 1 short visits of waiting. If every visit is shorter, the bubble is smaller too. So each GPU gets several small chunks of the model instead of one long run of layers.</p>');
-    const box = api.make('section', 'sim', '<h3>Who holds which layers</h3><p class="note">16 layers on 4 GPUs. The order of the layers does not change, but a microbatch visits each GPU once per chunk.</p>'), ctl = api.make('div', 'ctl'), strip = api.make('div', 'strip'), path = api.make('p', 'say');
-    const draw = v => {
-      const g = Schedule.layers(16, 4, v); strip.innerHTML = g.map((x, i) => `<i class="g${x}">${i + 1}<br><small>GPU ${x + 1}</small></i>`).join('');
-      path.innerHTML = `The path of every microbatch:<br><bdi dir="ltr">${Array.from({ length: 4 * v }, (_, i) => i % 4 + 1).join(' → ')}</bdi><br>${v === 1 ? 'Three transfers between GPUs.' : `${4 * v - 1} transfers between GPUs, and every visit is shorter by a factor of ${v}.`}`;
-    };
-    api.choice(ctl, { legend: 'Chunks per GPU (v)', value: 2, options: [1, 2, 4].map(v => ({ v, t: String(v) })), onChange: draw }); box.append(ctl, strip, path); el.append(box); draw(2);
+    const stopChunks = chunksSim(el, api);
     const stop = timelineSim(el, api, {
       title: 'Simulator: 1F1B vs interleaved 1F1B', compare: ['1f1b', 'inter'], controls: ['p', 'm', 'v'],
       intro: 'Dark is one chunk and light is the next one. Watch the red line, and the traffic: now there is also a link from the last GPU back to the first.',
@@ -33,10 +28,10 @@ Book.add({
     api.html(el, `<p class="note">The paper says communication grows by a factor of v. The simulator counts slightly more, because it also includes the transfers from the last GPU to the first: p·v − 1 transfers instead of p − 1. Memory is measured in units of a full stage, and it grows slightly too.</p>`);
     Talk.discuss(el, api, { q: 'The bubble is half the size. Why is training not twice as fast? And would you always use interleaving?', a: ['What we gain', 'The bubble shrinks by a factor of v. The gain is large when p is large and m is small, because then the bubble is a large part of the time.'], b: ['What we pay', 'The work itself does not shrink, and there is v times more communication between servers. If the network is slow, the gain can disappear.'] });
     api.html(el, `<div class="formula">p = 4, m = 8:   3/8  →  (1/2)·3/8 = 3/16<br>iteration time ∝ m + (p−1)/v:   11 → 9.5   (×1.16)</div>
-      <details class="notes"><summary>For presenters: what to say</summary><ul><li>The bubble is made of p − 1 visits. When each visit is v times shorter, the bubble is v times smaller.</li><li>The constraint: m must be a multiple of p.</li><li>More communication between servers is the reason for the next step.</li></ul></details>
+      <details class="notes"><summary>For presenters: what to say</summary><ul><li>In the first simulator, go one picture at a time. At picture 4, count with the class how many times the microbatch comes back to GPU 1. Then set v to 4.</li><li>The bubble is made of p − 1 visits. When each visit is v times shorter, the bubble is v times smaller.</li><li>The constraint: m must be a multiple of p.</li><li>More communication between servers is the reason for the next step.</li></ul></details>
       <details><summary>The original drawing: Figure 4 in the paper</summary><figure><img src="../assets/figures/fig4.png" alt="Figure 4: default and interleaved 1F1B"><figcaption>Figure 4, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
     Talk.then(el, api, 'We paid in communication. Now we ask whether we really need to send everything we send.');
-    return stop;
+    return () => { stopChunks(); stop?.(); };
   },
 });
 Book.add({
