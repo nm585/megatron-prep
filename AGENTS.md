@@ -17,6 +17,8 @@ node --test tests/              # logic tests, Node 20+, no packages
 - `js/steps/N-*.js` – one file per step. Script order in `index.html` is the step order
 - `js/sims/*.js` – pure logic, no DOM, testable in Node
 - `css/site.css` – tokens and shared components. `css/activity.css` – steps 7–9 only
+- `js/views/*.js` – the three home simulators, shared by both sites (`Views.dp(el, api)` and so on)
+- `lesson/` – the class lesson, same shell with its own store (`data-store`). Reading order and discussion helpers are in `lesson/js/talk.js`; read `team/chen-notes.md` before adding a step
 - `team/` – staff material: video source and prompts. Never link to it from the site
 
 ## Step contract
@@ -47,7 +49,7 @@ Sim files expose a global and also export for Node:
 - RTL: wrap English phrases, numbers with units and formulas in `<bdi>` or `dir="ltr"`. Time axes, matrices and grids run left to right inside `dir="ltr"`. Use logical CSS properties.
 - Colours are fixed across the course: purple = DP (`--dp`), orange = PP (`--pp`), teal = TP (`--tp`). Do not use them for anything else.
 - Works at 360px wide with no sideways page scroll, in light and dark, by keyboard alone, and with reduced motion. Touch targets 44px.
-- **Teaching boundary.** Home preparation covers only: what each method splits, what each GPU holds, and that a pipeline waits at the start and end of a batch. Kept for class, so never mention in our own text: names of collective operations (all-reduce etc.), the bubble formula, GPipe, 1F1B, interleaving, results. They may appear only inside quotes from the paper.
+- **Teaching boundary (home site only, not `lesson/`).** Home preparation covers only: what each method splits, what each GPU holds, and that a pipeline waits at the start and end of a batch. Kept for class, so never mention in our own text: names of collective operations (all-reduce etc.), the bubble formula, GPipe, 1F1B, interleaving, results. They may appear only inside quotes from the paper.
 - Do not edit the wording of `js/quotes.js`.
 - Step 8 is a deliberate blank placeholder. Do not add content to it. No secrets or personal data in the repo.
 - Every number shown must be computed by the sim or come from the paper.

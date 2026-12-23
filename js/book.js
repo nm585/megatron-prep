@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const steps = [];
-  const KEY = 'megatron-prep:';
+  const KEY = (document.documentElement.dataset.store || 'megatron-prep') + ':'; // לכל אתר בריפו אחסון משלו
   const store = {
     get(k, d) { try { const v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* אין אחסון: ממשיכים בלי לשמור */ } },
@@ -70,7 +70,7 @@
     if (!seen.includes(s.id)) store.set('seen', [...seen, s.id]);
     store.set('at', s.id);
     $('book').dataset.axis = s.axis || '';
-    $('where').innerHTML = `<b>צעד ${i + 1} מתוך ${steps.length}</b><span>${s.minutes ? s.minutes + ' דק׳' : 'אופציונלי'} · נשארו כ־${steps.slice(i).reduce((a, x) => a + x.minutes, 0)} דק׳</span>`;
+    $('where').innerHTML = `<b>${s.part ? s.part + ' · ' : ''}צעד ${i + 1} מתוך ${steps.length}</b><span>${s.minutes ? s.minutes + ' דק׳' : 'אופציונלי'} · נשארו כ־${steps.slice(i).reduce((a, x) => a + x.minutes, 0)} דק׳</span>`;
     $('bar').replaceChildren(...steps.map((x, j) => { const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'); b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `צעד ${j + 1}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => go(j); return b; }));
     el.replaceChildren(make('h2', '', s.title));
     cleanup = s.render(el, api);
@@ -82,7 +82,7 @@
 
   window.Book = {
     steps, store, api,
-    // { id, title, minutes, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
+    // { id, title, minutes, part?, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
     add(s) { steps.push(s); },
     start() {
       $('start').onclick = () => go(0);
