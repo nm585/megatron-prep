@@ -8,7 +8,7 @@ Static Hebrew (RTL) site: one hour of home preparation for a class on the Megatr
 
 ```
 python3 -m http.server 8000     # then open http://localhost:8000
-node --test tests/              # logic tests, Node 20+, no packages
+node --test                     # logic tests, Node 20+, no packages
 ```
 
 ## Structure
