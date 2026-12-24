@@ -16,3 +16,15 @@ test('every GPU covers all output positions, and none has a finished value', () 
     row.forEach((v, c) => assert.notEqual(v, z[c]));
   }
 });
+
+test('the big simulator uses the same example for 4 GPUs, and a full example for 2 and 8', () => {
+  assert.deepEqual(Partial.example(4).P, Partial.partials(Partial.y, Partial.B));
+  for (const t of [2, 4, 8]) {
+    const { y, B, P, z } = Partial.example(t);
+    assert.equal(y.length, t); assert.equal(B.length, t);
+    assert.ok(B.every(row => row.length === t));
+    assert.deepEqual(z, Partial.product(y, B));
+    P.forEach(row => row.forEach((v, c) => assert.ok(v < z[c] || t === 4)));
+    assert.ok(z.every(v => v < 100));
+  }
+});
