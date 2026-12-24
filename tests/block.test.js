@@ -1,0 +1,24 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const B = require('../js/sims/block.js'), R = B.run(), near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
+const flat = (P, Q, e) => P.flat().forEach((v, i) => near(v, Q.flat()[i], e));
+
+test('הצורות: 3×4 נכנס ויוצא, A היא 4×16 ו-B היא 16×4', () => {
+  const shape = M => [M.length, M[0].length];
+  assert.deepEqual(shape(R.X), [3, 4]); assert.deepEqual(shape(R.out), [3, 4]); assert.deepEqual(shape(B.A), [4, 16]); assert.deepEqual(shape(B.B), [16, 4]); assert.deepEqual(shape(R.Y), [3, 16]);
+  for (const k of ['WQ', 'WK', 'WV', 'WO']) assert.deepEqual(shape(B[k]), [4, 4]);
+});
+test('הנרמול נותן לכל מילה ממוצע 0 וסטיית תקן 1', () => { for (const M of [R.N1, R.N2]) for (const row of M) { const q = B.stats(row); near(q.mean, 0); near(q.std, 1); } });
+test('softmax: כל שורה מסתכמת ל-1, ומילים שבאות אחר כך מקבלות 0', () => { for (const h of R.heads) h.P.forEach((row, r) => { near(row.reduce((a, v) => a + v, 0), 1); row.forEach((v, c) => { if (c > r) assert.equal(v, 0); }); }); });
+test('מילה לא משפיעה על המילים שלפניה, וכן משפיעה על מה שאחריה', () => {
+  const X = B.X.map(r => [...r]); X[1] = [0, 3, 1, 2]; const S = B.run(X);
+  flat([R.out[0]], [S.out[0]]); assert.notDeepEqual(R.out[2], S.out[2]);
+});
+test('ה-residual: הפלט הוא הקלט ועוד מה ששני החלקים הוסיפו', () => flat(R.out, R.X.map((row, r) => row.map((v, c) => v + R.att[r][c] + R.Z[r][c]))));
+test('GeLU: ערכים ידועים', () => { near(B.gelu(0), 0, 1e-6); near(B.gelu(2), 1.9545, 1e-3); near(B.gelu(-1), -0.1587, 1e-3); });
+test('חיתוך כמו במאמר: עמודות ואז שורות, וסכום החלקים שווה לתוצאה המלאה', () => {
+  const cols = (M, a, b) => M.map(r => r.slice(a, b)), sum = (P, Q) => P.map((r, i) => r.map((v, j) => v + Q[i][j]));
+  const mlp = [0, 8].map(a => B.mul(B.mul(R.N2, cols(B.A, a, a + 8)).map(r => r.map(B.gelu)), B.B.slice(a, a + 8))); flat(sum(...mlp), R.Z);
+  const att = R.heads.map((h, k) => B.mul(h.out, B.WO.slice(k * 2, k * 2 + 2))); flat(sum(...att), R.att);
+  R.heads.forEach((h, k) => flat(B.mul(R.N1, cols(B.WQ, k * 2, k * 2 + 2)), h.q));
+});
+test('משקולות ב-GPT-3: 12h² לבלוק, וב-96 בלוקים כמעט כל 175 המיליארד', () => { const w = B.weights(12288); assert.equal(w.total, w.attention + w.mlp); near(w.total * 96 / 1e9, 173.946, .001); });
