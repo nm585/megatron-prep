@@ -32,7 +32,7 @@ window.partialSim = function (el, api, follow) { // follow(r) ממשיך עם GP
   function overlay(k) {
     const lab = (x, yy, t) => `<text class="lb b" x="${x}" y="${yy}">${t}</text>`, mid = BX + 2 * CW - 3;
     let u = ''; if (k > 1) all.forEach(r => { u += `<rect class="til" x="4" y="${TOP + r * RH + 3}" width="632" height="${RH - 6}" rx="9"/>`; });
-    u += lab(mid, 28, k < 3 ? 'B: the weights' : 'Partial results') + lab(k ? 224 : 122, k ? 28 : TOP + n * RH / 2 - CH / 2 - 14, 'y') + lab(BX - 40, OUT + 40, k === 2 || k === 3 ? '' : 'z =');
+    u += lab(mid, 28, k < 3 ? 'B: rows ↓, columns →' : 'Partial results') + lab(k ? 224 : 122, k ? 28 : TOP + n * RH / 2 - CH / 2 - 14, k ? 'y' : 'y: a row →') + lab(BX - 40, OUT + 40, k === 2 || k === 3 ? '' : 'z =');
     if (k === 0) u += `<text class="sg" x="${BX - 20}" y="${TOP + n * RH / 2 + 9}">×</text>`;
     if (k === 1 || k === 2) all.forEach(r => { u += `<text class="sg" x="${k === 1 ? 257 : 263}" y="${ry(r) + 41}">×</text>`; });
     if (k === 2 || k === 3) all.forEach(c => { u += `<rect class="slot" x="${cx(c)}" y="${OUT}" width="${w}" height="${CH}" rx="6"/>`; });
@@ -57,8 +57,8 @@ window.partialSim = function (el, api, follow) { // follow(r) ממשיך עם GP
     at = k; move.go(layout(k)); overlay(k); who();
     eq.innerHTML = `<bdi dir="ltr">${['z = y · B', `z = y${sub(0)}·row${sub(0)} + y${sub(1)}·row${sub(1)} + y${sub(2)}·row${sub(2)} + y${sub(3)}·row${sub(3)}`, 'GPU i holds y<sub>i</sub> and row<sub>i</sub>', 'GPU i computes y<sub>i</sub>·row<sub>i</sub>', `${P.map(r => r[0]).join(' + ')} = <b style="color:var(--tp)">${z[0]}</b>`][k]}</bdi>`;
     say.innerHTML = [
-      '<b>The original, on one GPU.</b> This is the usual way: y times a column of B gives one value of z. Click a column to see its sum.',
-      '<b>The same product, column times row.</b> y now stands as a column. Each value of y multiplies one full row of B, and we add the four rows. The output is the same.',
+      '<b>The original, on one GPU.</b> This is the usual way: y is a row. The row times a column of B gives one value of z. Click a column to see its sum.',
+      '<b>The same product, column times row.</b> y is still a row. We only draw it from top to bottom, so that each value stands next to its row of B. Each value of y multiplies one full row of B, and we add the four rows. The output is the same.',
       '<b style="color:var(--tp)">Split B by rows.</b> Each GPU gets one row of B and the one value of y that belongs to it. y is already split like this: the matrix before B, called A, is split by columns, so each GPU made its own part of y.',
       '<b style="color:var(--tp)">Every GPU multiplies alone.</b> Each GPU gets a number for <b>all four</b> places in the output. But every number is only one part of the sum. The next simulator starts from this picture, with the same numbers.',
       '<b style="color:var(--tp)">Add, column by column.</b> The parts of each column are added, and only now we have the real output. This adding, between GPUs, is the <b>all-reduce</b>. The next simulator shows how it runs on real GPUs.'][k];

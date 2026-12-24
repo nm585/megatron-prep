@@ -28,3 +28,11 @@ test('the big simulator uses the same example for 4 GPUs, and a full example for
     assert.ok(z.every(v => v < 100));
   }
 });
+
+test('in the next layer every GPU gets one finished value from the whole row', () => {
+  for (const t of [2, 4, 8]) {
+    const { z, W, out } = Partial.example(t);
+    assert.deepEqual(out, W[0].map((_, j) => z.reduce((a, v, i) => a + v * W[i][j], 0)));
+    assert.equal(new Set(out).size > 1, true);
+  }
+});

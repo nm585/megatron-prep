@@ -14,7 +14,9 @@
     4: { y, B },
     8: { y: [2, 1, 1, 2, 1, 3, 1, 2], B: [[1, 2, 3, 2, 1, 1, 2, 1], [5, 2, 1, 1, 2, 3, 1, 1], [1, 4, 2, 3, 1, 2, 5, 1], [2, 1, 1, 3, 2, 1, 1, 4], [3, 1, 2, 1, 4, 2, 1, 2], [1, 2, 1, 1, 1, 2, 1, 1], [2, 1, 4, 2, 3, 1, 2, 5], [1, 1, 2, 1, 1, 2, 3, 2]] },
   };
-  const example = t => { const e = EX[t], P = partials(e.y, e.B); return { ...e, P, z: sum(P) }; };
+  // W היא המטריצה הראשונה של השכבה הבאה, מחולקת לפי עמודות: GPU j מחזיק את עמודה j, ומקבל ערך אחד גמור מתוך out
+  const next = t => Array.from({ length: t }, (_, i) => Array.from({ length: t }, (_, j) => i === j ? 2 : 1));
+  const example = t => { const e = EX[t], P = partials(e.y, e.B), z = sum(P), W = next(t); return { ...e, P, z, W, out: product(z, W) }; };
   const Partial = { example, y, B, product, partials, sum };
   root.Partial = Partial; if (typeof module !== 'undefined') module.exports = Partial;
 })(globalThis);
