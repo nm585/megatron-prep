@@ -2,7 +2,7 @@
 {
   const part = 'Part 1: Megatron';
   const add = (axis, id, title, q, talk, notes) => Book.add({ id, part, title, minutes: 3, axis, render(el, api) {
-    api.html(el, `<p>${q}</p>`); const stop = Views[axis](el, api);
+    api.html(el, `<p>${q}</p>`); const stop = Views[axis](el, api, { fixed: true });
     Talk.discuss(el, api, talk);
     Talk.notes(el, api, notes);
     const box = api.make('details', 'more', '<summary>Optional: read the paragraph from home again</summary>'); api.quote(box, QUOTES[axis]); el.append(box); return stop;

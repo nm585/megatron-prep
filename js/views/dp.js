@@ -1,6 +1,6 @@
 // אחראי: Claude. הסימולטור של DP, משותף להכנה בבית ולשיעור. מחזיר פונקציית ניקוי.
 window.Views = window.Views || {};
-Views.dp = function (el, api) {
+Views.dp = function (el, api, opts = {}) { // opts.fixed: בשיעור מספר ה-GPUs קבוע, בלי בחירה
   const sim = api.make('section', 'sim', '<h3>Try it: split a batch across GPUs</h3><p class="note">The model here is a single weight, y = w·x, and the calculations are real. The batch has 16 examples.</p>');
   const ctl = api.make('div', 'ctl'), stage = api.make('div'), say = api.make('p', 'say'), ph = api.make('div'), facts = api.make('div', 'facts');
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, stage, say, ph, facts); el.append(sim);
@@ -25,7 +25,7 @@ Views.dp = function (el, api) {
     pl = api.player(ph, { count: 5, draw, ms: 3200 });
     facts.innerHTML = `<div><b>${16 / n}</b><span>examples per GPU</span></div><div><b>100%</b><span>of the model in every GPU’s memory</span></div><div><b><bdi>${n}×</bdi></b><span>ideal speedup, without communication time</span></div>`;
   }
-  api.choice(ctl, { legend: 'Number of GPUs', value: n, options: [1, 2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { n = v; build(); } });
+  if (!opts.fixed) api.choice(ctl, { legend: 'Number of GPUs', value: n, options: [1, 2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { n = v; build(); } });
   api.choice(ctl, { legend: 'Combining gradients', value: true, options: [{ v: true, t: 'Combine' }, { v: false, t: 'Skip combining' }], onChange: v => { sync = v; build(); if (n > 1) pl.go(4); } });
   build();
   return () => pl.stop();

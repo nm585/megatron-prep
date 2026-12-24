@@ -91,8 +91,7 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. This starts only after the pieces arrive. Now each GPU has the full input, <b>exactly as in the regular way</b>, and the slow link carried ${t} times less data. Click a GPU to follow its piece.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; who();
   }
-  const w = M('div'); w.dataset.axis = 'tp'; ctl.append(w);
-  const paintT = api.choice(w, { legend: 'GPUs that share a layer (t)', value: t, options: [2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { setT(v); onT(v); } });
+  const paintT = () => {}; // t קבוע על 4: אין בחירה, ולכן אין מה לצבוע
   function setT(v) { const go = pl.at; t = v; paintT(t); build(); at = -1; pl.go(go); }
   const swap = M('button', 'swap'); swap.type = 'button'; swap.onclick = () => other({ t, mode, i: pl.at }); way.after(swap);
   let hold = false; // בזמן החלפת מצב: לא מציירים שוב תמונה שכבר על המסך, ולא מריצים שוב את התנועה שהביאה אליה

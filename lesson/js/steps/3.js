@@ -8,7 +8,7 @@ Book.add({
     api.html(el, '<h3>What the waiting looks like</h3>');
     api.html(el, '<p>At home you saw a pipeline with only the forward pass. Now we add the backward pass. All the microbatches must finish both before the weights are updated. This stop is called a flush, and it is the red line in the drawing.</p>');
     const stop = timelineSim(el, api, {
-      title: 'Simulator: GPipe', compare: ['gpipe'], controls: ['p', 'm', 'tb'],
+      title: 'Simulator: GPipe', compare: ['gpipe'], controls: ['tb'],
       intro: 'The timeline is on top. Below it is what happens right now: what each GPU does, what it stores, and which packets move between the GPUs.',
       say: ([s]) => `GPipe first runs all ${s.m} forward passes, and only then the backward passes. Follow microbatch 1: it goes down in steps from GPU 1 to <bdi>GPU ${s.p}</bdi>, and comes back up in reverse.`,
     });
@@ -24,8 +24,8 @@ Book.add({
   render(el, api) {
     Talk.read(el, api, QUOTES.u3b);
     api.html(el, '<p>Each GPU works on m microbatches, and also waits for p − 1 slots. So the bubble fraction depends only on these two numbers.</p>');
-    const sim = api.make('section', 'sim', '<h3>Try it: what happens when m grows</h3><p class="note">Each row is the time of one GPU: work, and then the bubble. The length is measured in slots of one forward plus one backward pass, and all slots have the same size.</p>'), ctl = api.make('div', 'ctl'), rows = api.make('div', 'share'), f = api.make('div', 'formula'), say = api.make('p', 'say');
-    let p = 4, m = 8;
+    const sim = api.make('section', 'sim', '<h3>Try it: what happens when m grows</h3><p class="note">The pipeline has p = 4 GPUs. Each row is the time of one GPU: work, and then the bubble. The length is measured in slots of one forward plus one backward pass, and all slots have the same size.</p>'), ctl = api.make('div', 'ctl'), rows = api.make('div', 'share'), f = api.make('div', 'formula'), say = api.make('p', 'say');
+    const p = 4; let m = 8; // p קבוע: משנים רק את m
     const ms = [4, 8, 16, 32, 64];
     const draw = () => {
       const r = (p - 1) / m;
@@ -33,7 +33,6 @@ Book.add({
       f.innerHTML = `t_pb = (p − 1)·(t_f + t_b)<br>t_id = m·(t_f + t_b)<br>bubble = (p − 1)/m = ${p - 1}/${m} = ${+(r * 100).toFixed(1)}%`;
       say.innerHTML = `More microbatches make the bubble smaller. But in GPipe all ${m} microbatches go forward before the backward pass starts, so we must store the activations of <b>all ${m}</b> at once.`;
     };
-    api.choice(ctl, { legend: 'GPUs in the pipeline (p)', value: p, options: [2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { p = v; draw(); } });
     api.choice(ctl, { legend: 'microbatches (m)', value: m, options: ms.map(v => ({ v, t: String(v) })), onChange: v => { m = v; draw(); } });
     sim.append(ctl, rows, f, say); el.append(sim); draw();
     api.html(el, '<p class="note">The percentage is the bubble relative to the working time, as the paper defines it, and not out of the total time. In the formula, t_f and t_b are the times of the forward and backward pass of one microbatch. t_pb is the bubble, and t_id is the working time.</p><details class="notes"><summary>For presenters: what to say</summary><p>Start from p = 4, m = 8: three waiting slots for every eight working slots. Then increase m, ask what the price is, and arrive at memory. This leads to 1F1B.</p></details>');
@@ -48,7 +47,7 @@ Book.add({
     api.html(el, '<p>Instead of waiting for all forward passes to finish, start a backward pass as soon as possible, and then alternate: one forward, one backward. Every backward pass that finishes frees memory.</p>');
     Talk.discuss(el, api, { q: 'Before you press play: if the backward pass starts earlier, what do you think will change: the time, the memory, or both?', a: ['What one might expect', 'That the time gets shorter, because the GPUs start the backward pass earlier.'], b: ['What the paper says', 'The bubble is the same in both schedules. What shrinks is the number of microbatches we have to store. Now play it and check.'] });
     const stop = timelineSim(el, api, {
-      title: 'Simulator: GPipe vs 1F1B', compare: ['gpipe', '1f1b'], controls: ['p', 'm', 'tb'],
+      title: 'Simulator: GPipe vs 1F1B', compare: ['gpipe', '1f1b'], controls: ['m'],
       intro: 'Both schedules run on the same clock. Compare three things: when the flush comes, how many squares each GPU stores, and when the packets move.',
       say: ([a, b]) => `The total time is the same, <bdi>${a.total}</bdi>, and so is the number of transfers. The difference is memory: in GPipe every GPU reaches ${Math.max(...a.peak)} stored microbatches, and in 1F1B at most ${Math.max(...b.peak)}. ${a.m === b.p ? 'Here m = p, so the peak on GPU 1 is the same. Increase m to see the gap.' : 'Increase m: in GPipe the peak grows with it, and in 1F1B it stops at p.'}`,
     });

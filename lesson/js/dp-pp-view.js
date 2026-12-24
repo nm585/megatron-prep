@@ -2,7 +2,7 @@ window.dpPpSim = function (el, api) {
   const { make, choice } = api;
   const sim = make('section', 'sim', `
     <h3>Compare pipeline stages and model copies</h3>
-    <p>Use the same GPUs in more copies or in more pipeline stages. Tensor parallelism is fixed at <bdi>t = 1</bdi>.</p>`);
+    <p>Use the same <bdi>16</bdi> GPUs in more copies or in more pipeline stages. Tensor parallelism is fixed at <bdi>t = 1</bdi>, and the batch is <bdi>b′ = 32</bdi> times the microbatch.</p>`);
   const controls = make('div', 'ctl');
   const copies = make('div', 'ctl');
   const facts = make('p', 'say');
@@ -35,14 +35,7 @@ window.dpPpSim = function (el, api) {
   }
 
   const options = values => values.map(v => ({ v, t: String(v) }));
-  choice(controls, {
-    legend: 'Total GPUs (n)', value: config.n, options: options(DpPp.gpuCounts),
-    onChange(v) { config.n = v; copyButtons(); draw(); },
-  });
-  choice(controls, {
-    legend: 'Batch to microbatch size ratio (b′)', value: config.batchRatio, options: options(DpPp.batchRatios),
-    onChange(v) { config.batchRatio = v; draw(); },
-  });
+  // n = 16 ו-b′ = 32 קבועים: משנים רק את d ואת מספר ה-GPUs שצריך עותק אחד
   choice(controls, {
     legend: 'GPUs needed to hold one model copy', value: config.minPerCopy, options: options([1, 2, 4, 8]),
     onChange(v) { config.minPerCopy = v; draw(); },

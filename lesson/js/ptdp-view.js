@@ -1,7 +1,7 @@
 // אחראי: Claude. סימולטור PTD-P: צעד אימון שלם על אשכול, עם התעבורה של שלוש השיטות.
 window.ptdpSim = function (el, api) {
   const M = api.make, cfg = { p: 4, t: 2, d: 2 }, on = { tp: true, pp: true, dp: true };
-  const sim = M('section', 'sim ptdp', '<h3>Simulator: one training step in PTD-P</h3><p class="note">Choose sizes, press play, and click a GPU to see what it holds. Each orange column is a stage that sits in one server.</p>');
+  const sim = M('section', 'sim ptdp', '<h3>Simulator: one training step in PTD-P</h3><p class="note">Pick a layout, press play, and click a GPU to see what it holds. Each orange column is a stage that sits in one server.</p>');
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), play = M('div', 'play'), btn = M('button', 'main', 'Play'), range = M('input'), cnt = M('div', 'traffic'), info = M('div', 'key');
   btn.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'ptdp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulator'); play.append(btn, range); info.setAttribute('aria-live', 'polite');
   sim.append(ctl, eq, play, net, say, cnt, info); el.append(sim);
@@ -61,9 +61,8 @@ window.ptdpSim = function (el, api) {
     eq.innerHTML = `<bdi dir="ltr">n = <b style="color:var(--pp)">p</b> · <b style="color:var(--tp)">t</b> · <b style="color:var(--dp)">d</b> = <b style="color:var(--pp)">${c.p}</b> · <b style="color:var(--tp)">${c.t}</b> · <b style="color:var(--dp)">${c.d}</b> = ${c.n} GPUs</bdi>`;
     base(); paint();
   }
-  const ch = (k, axis, legend, vs) => { const w = M('div'); w.dataset.axis = axis; ctl.append(w); return api.choice(w, { legend, value: cfg[k], options: vs.map(v => ({ v, t: String(v) })), onChange: v => { cfg[k] = v; build(); } }); };
-  const paintP = [ch('p', 'pp', 'Pipeline stages (p)', [1, 2, 4]), ch('t', 'tp', 'GPUs that share a layer (t)', [1, 2, 4]), ch('d', 'dp', 'Copies (d)', [1, 2, 3])];
-  const pre = M('fieldset', '', '<legend>Jump to</legend>'), row = M('div', 'row');
-  [['DP only', 1, 1, 3], ['PP only', 4, 1, 1], ['TP only', 1, 4, 1], ['All together', 4, 2, 2]].forEach(([n, p, t, d]) => { const b = M('button', '', n); b.type = 'button'; b.onclick = () => { Object.assign(cfg, { p, t, d }); paintP[0](p); paintP[1](t); paintP[2](d); build(); }; row.append(b); });
+  // אין בחירה של p, t ו-d לבד: רק ארבע התצורות, כדי לראות כל שיטה לבד ואת שלושתן יחד
+  const pre = M('fieldset', '', '<legend>Show</legend>'), row = M('div', 'row');
+  [['DP only', 1, 1, 3], ['PP only', 4, 1, 1], ['TP only', 1, 4, 1], ['All together', 4, 2, 2]].forEach(([n, p, t, d]) => { const b = M('button', '', n); b.type = 'button'; b.onclick = () => { Object.assign(cfg, { p, t, d }); build(); }; row.append(b); });
   pre.append(row); ctl.append(pre); build(); return stop;
 };
