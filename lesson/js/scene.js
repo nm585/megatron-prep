@@ -1,5 +1,5 @@
 // אחראי: Claude. התנועה המשותפת לסימולטורים בסגנון של צעד 5. סימולטור צעד 5 עצמו נעול ולא משתמש בקובץ הזה.
-// כל חלק במצב הבא: {x, y, o}, ואם צריך גם from (נקודת מוצא), wait ו-ms (אלפיות שנייה), flat (מהירות קבועה).
+// כל חלק במצב הבא: {x, y, o}, ואם צריך גם from (נקודת מוצא, ואפשר גם o התחלתי), wait ו-ms (אלפיות שנייה), flat (מהירות קבועה).
 window.Scene = {
   still: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   mover(items) {
@@ -9,7 +9,7 @@ window.Scene = {
       stop: () => cancelAnimationFrame(raf),
       go(to) {
         cancelAnimationFrame(raf); if (!cur || Scene.still()) return put(cur = to);
-        const from = to.map((q, i) => q.from ? { ...q.from, o: q.o } : cur[i]), t0 = performance.now(), len = Math.max(...to.map(q => (q.wait || 0) + (q.ms || 600)));
+        const from = to.map((q, i) => q.from ? { o: q.o, ...q.from } : cur[i]), t0 = performance.now(), len = Math.max(...to.map(q => (q.wait || 0) + (q.ms || 600)));
         const tick = now => { cur = to.map((q, i) => { const u = Math.max(0, Math.min(1, (now - t0 - (q.wait || 0)) / (q.ms || 600))), e = q.flat ? u : u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2, f = from[i]; return { x: f.x + (q.x - f.x) * e, y: f.y + (q.y - f.y) * e, o: f.o + (q.o - f.o) * e }; }); put(cur); if (now - t0 < len) raf = requestAnimationFrame(tick); else put(cur = to); };
         raf = requestAnimationFrame(tick);
       },

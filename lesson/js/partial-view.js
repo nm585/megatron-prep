@@ -1,6 +1,6 @@
 // אחראי: Claude. מאיפה באים הסכומים החלקיים: z = y·B, קודם שלם, אחר כך עמודה כפול שורה, ואז מחולק בין GPUs לפי שורות B (§2.3 במאמר).
 // אותה שפה כמו סימולטור החלוקה: סצנה אחת, תמונה אחרי תמונה, ולחיצה על GPU. כל שורה היא GPU וכל עמודה היא חתיכה של הפלט, כמו בסימולטור scatter/gather.
-window.partialSim = function (el, api) {
+window.partialSim = function (el, api, follow) { // follow(r) ממשיך עם GPU r בסימולטור הגדול
   const M = api.make, { y, B } = Partial, P = Partial.partials(y, B), z = Partial.product(y, B), n = y.length, all = [0, 1, 2, 3];
   const BX = 272, CW = 88, TOP = 44, RH = 88, CH = 64, OUT = TOP + n * RH + 34, H = OUT + CH + 10, TURN = 700, PALE = .38;
   const sub = i => `<sub>${i + 1}</sub>`;
@@ -25,7 +25,7 @@ window.partialSim = function (el, api) {
     all.forEach(r => o.push(k === 0 ? { x: 8 + r * 58, y: TOP + n * RH / 2 - CH / 2, o: 1 } : { x: k === 1 ? 190 : 200, y: ry(r), o: 1 }));
     all.forEach(r => all.forEach(c => o.push({ x: cx(c), y: ry(r), o: k < 3 ? 1 : 0 })));
     all.forEach(r => all.forEach(c => o.push({ x: cx(c), y: ry(r), o: k < 3 ? 0 : 1, ...(k === 3 ? { wait: c * 200, ms: 400 } : {}) })));
-    all.forEach(r => all.forEach(c => o.push(k === 4 ? { x: cx(c), y: OUT, o: 0, from: { x: cx(c), y: ry(r) }, wait: c * TURN, ms: TURN * .9 } : { x: cx(c), y: ry(r), o: 0, ms: 1 })));
+    all.forEach(r => all.forEach(c => o.push(k === 4 ? { x: cx(c), y: OUT, o: 0, from: { x: cx(c), y: ry(r), o: 1 }, wait: c * TURN, ms: TURN * .9 } : { x: cx(c), y: ry(r), o: 0, ms: 1 })));
     all.forEach(c => o.push({ x: cx(c), y: OUT, o: k === 2 || k === 3 ? 0 : 1, ...(k === 4 ? { wait: c * TURN + TURN * .7, ms: 300 } : {}) }));
     return o;
   }
@@ -51,6 +51,7 @@ window.partialSim = function (el, api) {
       ? `<p><b>Output value ${sel + 1}</b> is y times column ${sel + 1} of B: <bdi>${y.map((v, r) => `${v}·${B[r][sel]}`).join(' + ')} = <b>${z[sel]}</b></bdi></p>`
       : at === 1 ? `<p><b>Row ${sel + 1}:</b> the value ${y[sel]} multiplies the whole row (${B[sel].join(', ')}). It adds (${row}) to the output.</p>`
       : `<p><b>GPU ${sel + 1}</b></p><div data-axis="tp"><b>Holds</b><span>1 value of y, 1 row of B</span><span>The value ${y[sel]} and the weights ${B[sel].join(', ')}.</span></div>${at > 2 ? `<div data-axis="tp"><b>Computes</b><span>4 partial results</span><span>${row}. The real output is ${z.join(', ')}, so none of them is finished.</span></div>` : ''}${at > 3 ? `<div data-axis="tp"><b>All-reduce</b><span>with the other 3 GPUs</span><span>After it, GPU ${sel + 1} holds the real output: ${z.join(', ')}.</span></div>` : ''}`;
+    if (at > 2) { const b = M('button', 'main', `Continue with GPU ${sel + 1} on two servers`); b.type = 'button'; b.onclick = () => follow(sel); info.append(b); }
   }
   function draw(k) {
     at = k; move.go(layout(k)); overlay(k); who();
@@ -59,7 +60,7 @@ window.partialSim = function (el, api) {
       '<b>The original, on one GPU.</b> This is the usual way: y times a column of B gives one value of z. Click a column to see its sum.',
       '<b>The same product, column times row.</b> y now stands as a column. Each value of y multiplies one full row of B, and we add the four rows. The output is the same.',
       '<b style="color:var(--tp)">Split B by rows.</b> Each GPU gets one row of B and the one value of y that belongs to it. y is already split like this: the matrix before B, called A, is split by columns, so each GPU made its own part of y.',
-      '<b style="color:var(--tp)">Every GPU multiplies alone.</b> Each GPU gets a number for <b>all four</b> places in the output. But every number is only one part of the sum. This is why the pieces in the next simulator start pale.',
+      '<b style="color:var(--tp)">Every GPU multiplies alone.</b> Each GPU gets a number for <b>all four</b> places in the output. But every number is only one part of the sum. The next simulator starts from this picture, with the same numbers.',
       '<b style="color:var(--tp)">Add, column by column.</b> The parts of each column are added, and only now we have the real output. This adding, between GPUs, is the <b>all-reduce</b>. The next simulator shows how it runs on real GPUs.'][k];
     const g = k > 1;
     facts.innerHTML = `<div><b>${g ? 4 : 16} of 16</b><span>weights of B on each GPU</span></div><div><b>4 of 4</b><span>output places that ${g ? 'each' : 'the'} GPU computes</span></div><div><b>${k === 2 || k === 3 ? 0 : 4} of 4</b><span>finished values</span></div>`;
