@@ -22,5 +22,5 @@ Views.net = function (el, api) {
     say.innerHTML = ['We see the input and the output from outside. We do not see the column in the middle, so it is called hidden.', `Each hidden neuron computes a different weighted sum of the input. Neuron ${pick + 1}: <bdi dir="ltr" class="nw">${calc(pick)}</bdi><br>Click another neuron to see its calculation.`, 'The results in the middle continue to the output. They are called activations, and we keep them until the backward pass.', `Write this column from top to bottom and you get a vector of length ${h}. This is the <b>hidden size</b>, written h. In a model the size of GPT-3 it is 12,288.`][i];
   }
   api.choice(ctl, { legend: 'Neurons in the middle (h)', value: h, options: [3, 4, 6].map(v => ({ v, t: String(v) })), onChange: v => { h = v; pick = Math.min(pick, h - 1); pl.go(pl.at); } });
-  pl = api.player(ph, { count: 4, draw, ms: 3600 }); pl.go(3); return pl.stop;
+  pl = api.player(ph, { count: 4, draw, ms: 3600 }); return pl.stop;
 };
