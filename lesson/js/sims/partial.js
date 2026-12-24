@@ -14,9 +14,10 @@
     4: { y, B },
     8: { y: [2, 1, 1, 2, 1, 3, 1, 2], B: [[1, 2, 3, 2, 1, 1, 2, 1], [5, 2, 1, 1, 2, 3, 1, 1], [1, 4, 2, 3, 1, 2, 5, 1], [2, 1, 1, 3, 2, 1, 1, 4], [3, 1, 2, 1, 4, 2, 1, 2], [1, 2, 1, 1, 1, 2, 1, 1], [2, 1, 4, 2, 3, 1, 2, 5], [1, 1, 2, 1, 1, 2, 3, 2]] },
   };
-  // W היא המטריצה הראשונה של השכבה הבאה, מחולקת לפי עמודות: GPU j מחזיק את עמודה j, ומקבל ערך אחד גמור מתוך out
-  const next = t => Array.from({ length: t }, (_, i) => Array.from({ length: t }, (_, j) => i === j ? 2 : 1));
-  const example = t => { const e = EX[t], P = partials(e.y, e.B), z = sum(P), W = next(t); return { ...e, P, z, W, out: product(z, W) }; };
+  // השכבה הבאה: אותו קלט X = z נכפל ב-W_Q, W_K ו-W_V. כולן מחולקות לפי עמודות: GPU j מחזיק את עמודה j של כל אחת, ומקבל ערך גמור אחד מכל אחד מ-Q, K, V (§2.3)
+  const next = t => [(i, j) => i === j ? 2 : 1, (i, j) => i === (j + 1) % t ? 3 : 1, (i, j) => i === j ? 3 : 2]
+    .map(f => Array.from({ length: t }, (_, i) => Array.from({ length: t }, (_, j) => f(i, j))));
+  const example = t => { const e = EX[t], P = partials(e.y, e.B), z = sum(P), W = next(t); return { ...e, P, z, W, out: W.map(M => product(z, M)) }; };
   const Partial = { example, y, B, product, partials, sum };
   root.Partial = Partial; if (typeof module !== 'undefined') module.exports = Partial;
 })(globalThis);
