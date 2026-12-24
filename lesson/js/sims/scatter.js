@@ -13,6 +13,8 @@
   const transfers = (p, m) => 2 * (p - 1) * m;
   // הממדים של הכפל האחרון בשכבה אצל GPU אחד: חלק מ-y כפול חלק מ-B נותן פלט בגודל מלא (§2.3). ב-GPT הרוחב הפנימי הוא 4h
   const shapes = t => ({ y: [S, 4 * H / t], B: [4 * H / t, H], z: [S, H] });
-  const Scatter = { shapes, plan, arrived, transfers, BYTES, IB };
+  // המטריצה הראשונה בשכבה הבאה (Q, K או V) מחולקת לפי עמודות: כל GPU צריך את כל הקלט, ומקבל חלק גמור מהפלט (§2.3)
+  const nextShapes = t => ({ z: [S, H], W: [H, H / t], out: [S, H / t] });
+  const Scatter = { shapes, nextShapes, plan, arrived, transfers, BYTES, IB };
   root.Scatter = Scatter; if (typeof module !== 'undefined') module.exports = Scatter;
 })(globalThis);

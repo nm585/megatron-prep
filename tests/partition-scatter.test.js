@@ -70,3 +70,12 @@ test('each GPU gets a full-size partial output, whatever t is', () => {
     assert.equal(y[1] * t, 4 * 12288);
   }
 });
+
+test('the next layer takes the full output of this layer as its input', () => {
+  for (const t of [2, 4, 8]) {
+    const n = Scatter.nextShapes(t);
+    assert.deepEqual(n.z, Scatter.shapes(t).z);
+    assert.equal(n.z[1], n.W[0]);
+    assert.deepEqual(n.out, [n.z[0], n.W[1]]);
+  }
+});
