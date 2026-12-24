@@ -146,7 +146,7 @@ Views.block = function (el, api) {
       if (moved && !still) { const isNew = !last[b.id], x0 = b.y0 !== undefined && isNew ? b.x : a ? a.x + (last[b.id] ? 0 : b.fdx || 0) : b.x, y0 = b.y0 !== undefined && isNew ? b.y0 : a ? a.y : b.y - (b.kind === 'wt' ? 30 : 0); g.style.transition = 'none'; g.style.transform = `translate(${x0}px,${y0}px)`; g.style.opacity = isNew ? 0 : 1; g.getBoundingClientRect(); g.style.transition = ''; if (b.hit && !pic.sweep) g.style.transitionDelay = '.45s'; }
       g.style.transform = `translate(${b.x}px,${b.y}px)`; g.style.opacity = 1; });
     last = now;
-    eq.hidden = !why; if (why) eq.innerHTML = `<p>${why.html}</p><p class="sum"><bdi dir="ltr">${why.sum}</bdi></p>`;
+    eq.hidden = !why; if (why) eq.innerHTML = `<p>${why.html}</p><p class="sum"><bdi dir="ltr">${/[.%√]|<sup>/.test(why.sum) ? why.sum : why.sum.replace('≈', '=')}</bdi></p>`;
     net.querySelectorAll('.bx [data-r]').forEach(g => {
       const id = g.closest('.bx').dataset.b, b = now[id], go = (r, c) => { sel = { box: id, r: Math.max(0, Math.min(b.V.length - 1, r)), c: Math.max(0, Math.min(b.V[0].length - 1, c)) }; halt(); paintWord(sel.r); scene(false); journey(); };
       if (!b.why) return; g.onclick = () => go(+g.dataset.r, +g.dataset.c);
