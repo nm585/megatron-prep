@@ -6,8 +6,8 @@
   const X = [[3, 1, 3, 1], [2, 2, 0, 0], [1, 3, 3, 1]];
   // אותו משפט עם מילה שנייה אחרת (dog), כדי לראות על מי היא משפיעה
   const X2ND = [X[0], [0, 3, 1, 2], X[2]];
-  const WQ = [[1, 1, 0, 1], [0, 0, 1, 1], [1, 0, -1, -1], [1, 0, 0, 0]];
-  const WK = [[1, 0, 1, 0], [1, 0, 0, 0], [1, 1, 1, -1], [-1, 0, 1, 0]];
+  const WQ = [[-1, 1, 1, 1], [-1, -1, 0, 1], [-1, 1, 1, 0], [0, 0, 1, 1]];
+  const WK = [[1, 0, 1, -1], [-1, 1, 1, 1], [1, 1, 0, 1], [1, 1, 1, 0]];
   const WV = [[1, 1, 1, 1], [1, 1, -1, 0], [-1, 1, 0, 1], [1, 0, 1, 1]];
   const WO = [[0, 1, 0, 0], [0, -1, -1, 0], [1, 0, -1, -1], [0, -1, 1, 0]];
   // A היא 4×16 ו-B היא 16×4: ה-MLP מרחיב פי 4 וחוזר
@@ -25,9 +25,10 @@
   const gelu = x => x * (1 + erf(x / Math.SQRT2)) / 2;
   // כל מילה רואה רק את עצמה ואת מה שלפניה
   const softmax = S => S.map((s, r) => { const e = s.map((v, c) => c > r ? 0 : Math.exp(v)), z = e.reduce((a, v) => a + v, 0); return e.map(v => v / z); });
-  function run(x = X) {
+  function run(x = X, count = HEADS) { // count: כמה ראשים. 1 = attention רגיל על כל העמודות
+    const D = H / count;
     const N1 = norm(x), Q = mul(N1, WQ), K = mul(N1, WK), V = mul(N1, WV);
-    const heads = Array.from({ length: HEADS }, (_, k) => { const [q, kk, v] = [Q, K, V].map(M => cols(M, k * D, (k + 1) * D)), scores = map(mul(q, T(kk)), s => s / Math.sqrt(D)), P = softmax(scores); return { q, k: kk, kT: T(kk), v, scores, P, out: mul(P, v) }; });
+    const heads = Array.from({ length: count }, (_, k) => { const [q, kk, v] = [Q, K, V].map(M => cols(M, k * D, (k + 1) * D)), scores = map(mul(q, T(kk)), s => s / Math.sqrt(D)), P = softmax(scores); return { q, k: kk, kT: T(kk), v, scores, P, out: mul(P, v) }; });
     const joined = heads[0].out.map((_, r) => heads.flatMap(h => h.out[r])), att = mul(joined, WO), X2 = add(x, att);
     const N2 = norm(X2), XA = mul(N2, A), Y = map(XA, gelu), Z = mul(Y, B), out = add(X2, Z);
     return { X: x, N1, Q, K, V, heads, joined, att, X2, N2, XA, Y, Z, out };
