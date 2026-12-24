@@ -47,7 +47,7 @@ Views.attention = function (el, api) {
       <p class="note">d is the length of a key: 4 here. In GPT-3 there are 2,048 tokens and each head uses vectors of length 128, so Q and K are 2,048 × 128 and the table is 2,048 × 2,048, for each of the 96 heads. GPUs are built for exactly this kind of large matrix multiplication.</p>`;
   }
   const build = () => { r = Attention.attend(q, K, V); matrices(); };
-  build(); pl = api.player(ph, { count: 8, draw, ms: 3800 }); pl.go(7);
+  build(); pl = api.player(ph, { count: 8, draw, ms: 3800 });
   const f = api.make('fieldset', '', '<legend>Change the query of “it” and watch the percentages move</legend>'), row = api.make('div', 'row'); row.dir = 'ltr';
   const cells = q.map((_, j) => { const b = api.make('button'); b.type = 'button'; b.onclick = () => { q[j] = (q[j] + 1) % 4; paint(); }; row.append(b); return b; });
   const reset = api.make('button', '', 'Reset'); reset.type = 'button'; reset.onclick = () => { q = [...Q0]; paint(); }; row.append(reset);
