@@ -11,6 +11,8 @@
   const arrived = (pl, r, x) => pl.opt ? (x >= 1 ? [r] : []) : Array.from({ length: Math.max(0, Math.min(pl.t, Math.floor(x + 1e-9))) }, (_, i) => i);
   // כמה פעמים קורית ההעברה לכל עותק ב-batch אחד
   const transfers = (p, m) => 2 * (p - 1) * m;
-  const Scatter = { plan, arrived, transfers, BYTES, IB };
+  // הממדים של הכפל האחרון בשכבה אצל GPU אחד: חלק מ-y כפול חלק מ-B נותן פלט בגודל מלא (§2.3). ב-GPT הרוחב הפנימי הוא 4h
+  const shapes = t => ({ y: [S, 4 * H / t], B: [4 * H / t, H], z: [S, H] });
+  const Scatter = { shapes, plan, arrived, transfers, BYTES, IB };
   root.Scatter = Scatter; if (typeof module !== 'undefined') module.exports = Scatter;
 })(globalThis);
