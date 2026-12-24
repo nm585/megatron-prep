@@ -26,3 +26,22 @@ test('החלפת המילה השנייה: השורה הראשונה לא משת�
   const S = B.run(B.X2ND); flat([R.out[0]], [S.out[0]]);
   for (const r of [1, 2]) assert.ok(R.out[r].some((v, c) => Math.abs(v - S.out[r][c]) > .5));
 });
+
+
+test('each matrix retains a visible keyboard target throughout column-by-column reveal', () => {
+  for (const cols of [2, 3, 4, 16]) for (let selected = 0; selected < cols; selected++) {
+    assert.equal(B.focusColumn(selected, cols, -1), selected);
+    for (let sweep = 0; sweep < cols; sweep++) {
+      const target = B.focusColumn(selected, cols, sweep);
+      assert.ok(target >= 0 && target <= sweep && target < cols);
+      assert.equal(target, Math.min(selected, sweep));
+    }
+  }
+});
+test('attention uses full-precision shares, not the rounded percentages displayed in the picture', () => {
+  const head = B.run().heads[1], shares = head.P[2];
+  assert.equal(shares.map(v => Math.round(v * 100)).reduce((a,b) => a+b, 0), 101);
+  near(shares.reduce((a,b) => a+b, 0), 1);
+  near(head.out[2][0], shares.reduce((a,v,i) => a + v * head.v[i][0], 0));
+  near(head.out[2][0], -1);
+});
