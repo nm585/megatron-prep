@@ -59,3 +59,14 @@ test('scatter/gather reduces redundant inter-node traffic without losing tensor 
   assert.equal(Scatter.transfers(8, 16), 224);
   assert.equal(Scatter.transfers(1, 16), 0);
 });
+
+test('each GPU gets a full-size partial output, whatever t is', () => {
+  for (const t of [2, 4, 8]) {
+    const { y, B, z } = Scatter.shapes(t);
+    assert.equal(y[1], B[0]);
+    assert.deepEqual([y[0], B[1]], z);
+    assert.deepEqual(z, [2048, 12288]);
+    assert.equal(z[0] * z[1] * 2, Scatter.BYTES);
+    assert.equal(y[1] * t, 4 * 12288);
+  }
+});
