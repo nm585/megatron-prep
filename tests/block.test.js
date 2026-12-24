@@ -22,3 +22,7 @@ test('חיתוך כמו במאמר: עמודות ואז שורות, וסכום �
   R.heads.forEach((h, k) => flat(B.mul(R.N1, cols(B.WQ, k * 2, k * 2 + 2)), h.q));
 });
 test('משקולות ב-GPT-3: 12h² לבלוק, וב-96 בלוקים כמעט כל 175 המיליארד', () => { const w = B.weights(12288); assert.equal(w.total, w.attention + w.mlp); near(w.total * 96 / 1e9, 173.946, .001); });
+test('החלפת המילה השנייה: השורה הראשונה לא משתנה, השנייה והשלישית כן', () => {
+  const S = B.run(B.X2ND); flat([R.out[0]], [S.out[0]]);
+  for (const r of [1, 2]) assert.ok(R.out[r].some((v, c) => Math.abs(v - S.out[r][c]) > .5));
+});
