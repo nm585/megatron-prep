@@ -43,7 +43,7 @@ Book.add({
     api.html(el, '<p>The bubble is made of p − 1 short visits of waiting. If every visit is shorter, the bubble is smaller too. So each GPU gets several small chunks of the model instead of one long run of layers.</p>');
     const stopChunks = chunksSim(el, api);
     const stop = timelineSim(el, api, {
-      title: 'Simulator: 1F1B vs interleaved 1F1B', compare: ['1f1b', 'inter'], controls: ['p', 'm', 'v'],
+      title: 'Simulator: 1F1B vs interleaved 1F1B', compare: ['1f1b', 'inter'], controls: ['m', 'v'],
       intro: 'Dark is one chunk and light is the next one. Watch the red line, and the traffic: now there is also a link from the last GPU back to the first.',
       say: ([a, b]) => `The flush comes earlier: <bdi>${+b.total.toFixed(2)}</bdi> instead of <bdi>${a.total}</bdi>, a speedup of <bdi>${(a.total / b.total).toFixed(2)}×</bdi>. The bubble shrinks by a factor of exactly ${b.v}, but the work itself does not shrink. The price: ${b.sends.length} transfers instead of ${a.sends.length}.`,
     });

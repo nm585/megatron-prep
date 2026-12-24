@@ -14,7 +14,7 @@ window.trafficSim = function (el, api) {
       : used.length === 1 ? `Only ${N[top]} is used here. Increase another split to compare.`
       : `${N[top]} moves the most data: ${size(r[top].total)} in every batch. ${biggestEach !== top ? `One ${N[biggestEach]} operation is bigger, but it happens much less often.` : `Its single operation is also the biggest here.`}`;
   }
-  const ch = (k, axis, legend, vs) => { const w = api.make('div'); if (axis) w.dataset.axis = axis; ctl.append(w); api.choice(w, { legend, value: cfg[k], options: vs.map(v => ({ v, t: String(v) })), onChange: v => { cfg[k] = v; draw(); } }); };
-  ch('t', 'tp', 'GPUs that share a layer (t)', [1, 2, 4, 8]); ch('p', 'pp', 'Pipeline stages (p)', [1, 4, 12]); ch('d', 'dp', 'Copies (d)', [1, 2, 8]); ch('m', '', 'Microbatches (m)', [8, 32, 128]);
+  // t = 8, p = 12 ו-d = 2 קבועים. נשארת רק הבחירה של m, כי היא מראה מי מדבר בכל microbatch ומי פעם אחת בכל batch
+  api.choice(ctl, { legend: 'Microbatches (m)', value: cfg.m, options: [8, 32, 128].map(v => ({ v, t: String(v) })), onChange: v => { cfg.m = v; draw(); } });
   draw();
 };

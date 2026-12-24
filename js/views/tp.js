@@ -1,6 +1,6 @@
 // אחראי: Claude. הסימולטור של TP, משותף להכנה בבית ולשיעור. מחזיר פונקציית ניקוי.
 window.Views = window.Views || {};
-Views.tp = function (el, api) {
+Views.tp = function (el, api, opts = {}) { // opts.fixed: בשיעור מספר ה-GPUs קבוע, בלי בחירה
   const sim = api.make('section', 'sim', '<h3>Try it: cut the matrices</h3><p class="note">A small MLP block with real numbers, for one token. Each colour is a different GPU.</p>');
   const ctl = api.make('div', 'ctl'), stage = api.make('div'), say = api.make('p', 'say'), ph = api.make('div'), facts = api.make('div', 'facts');
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, stage, say, ph, facts); el.append(sim);
@@ -44,7 +44,7 @@ Views.tp = function (el, api) {
     pl = api.player(ph, { count: m.text.length, ms: 4500, draw: i => { stage.innerHTML = m.draw(i); say.innerHTML = m.text[i]; } });
     facts.innerHTML = `<div><b>${way === 'cols' ? 64 / t : 32 / t}</b><span>weights on each GPU, out of ${way === 'cols' ? 64 : 'the 32 in A'}</span></div><div><b>${way === 'cols' ? 'All' : `<bdi>1/${t}</bdi>`}</b><span>of the input X is on every GPU</span></div><div><b>${t === 1 ? 'No' : 'Yes'}</b><span>${way === 'cols' ? 'results must be added up at the end of the block' : 'results must be added up before GeLU'}</span></div>`;
   }
-  api.choice(ctl, { legend: 'Number of GPUs', value: t, options: [1, 2, 4].map(v => ({ v, t: String(v) })), onChange: v => { t = v; build(); } });
+  if (!opts.fixed) api.choice(ctl, { legend: 'Number of GPUs', value: t, options: [1, 2, 4].map(v => ({ v, t: String(v) })), onChange: v => { t = v; build(); } });
   api.choice(ctl, { legend: 'Cut A', value: way, options: [{ v: 'cols', t: 'By columns' }, { v: 'rows', t: 'By rows' }], onChange: v => { way = v; build(); } });
   build();
   return () => pl.stop();

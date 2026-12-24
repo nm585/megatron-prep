@@ -2,7 +2,7 @@ window.trainTimeSim = function (el, api) {
   const { make, choice } = api;
   const sim = make('section', 'sim', `
     <h3>Estimate training time</h3>
-    <p>Choose a model and a GPU count. Equation (4) in Section 5.1 divides the estimated work by the aggregate throughput.</p>
+    <p>Choose a model. The GPU count is the one the paper uses for it. Equation (4) in Section 5.1 divides the estimated work by the aggregate throughput.</p>
     <p class="formula" dir="ltr">Time ≈ 8TP / (nX)</p>
     <p class="note">T is the number of tokens, P is the number of parameters, n is the GPU count, and X is the measured throughput per GPU.</p>`);
   const controls = make('div', 'ctl');
@@ -17,11 +17,7 @@ window.trainTimeSim = function (el, api) {
   const number = value => value.toLocaleString('en-US');
   let model = 'gpt3';
   let count = TrainTime.models[model].gpus;
-  const paintCount = choice(controls, {
-    legend: 'A100 GPUs (n)', value: count,
-    options: TrainTime.gpuCounts.map(v => ({ v, t: number(v) })),
-    onChange(v) { count = v; draw(); },
-  });
+  // מספר ה-GPUs קבוע: זה שהמאמר משתמש בו לכל מודל
 
   function draw() {
     const estimate = TrainTime.estimate(model, count);
@@ -40,7 +36,7 @@ window.trainTimeSim = function (el, api) {
   controls.prepend(modelControls);
   choice(modelControls, {
     legend: 'Model', value: model, options: Object.entries(TrainTime.models).map(([v, entry]) => ({ v, t: entry.label })),
-    onChange(v) { model = v; count = TrainTime.models[v].gpus; paintCount(count); draw(); },
+    onChange(v) { model = v; count = TrainTime.models[v].gpus; draw(); },
   });
   draw();
   Talk.discuss(sim, api, {
