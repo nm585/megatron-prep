@@ -2,15 +2,15 @@
 // הסימולטור המעמיק: אותן תמונות כמו בפשוט (scatter-view.js), עם המספרים והמטריצות. other חוזר לפשוט.
 window.scatterDeepSim = function (el, api, other) {
   const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, NEXT = 7, SEQ = [[0, 1, 2, 3, 7], [0, 1, 2, 4, 5, 6, 7]], XS = [10, 610], SW = 380, PX = 78;
-  let t = 4, mode = 0, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 0], c0 = 0, ex; // sel הוא [שרת, GPU], ו-c0 היא החתיכה שעוקבים אחריה
+  let t = 4, mode = 0, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 0], c0 = 0, mat = 0, ex; // sel הוא [שרת, GPU], ו-c0 היא החתיכה שעוקבים אחריה
   const sim = M('section', 'sim part scat deep', `<h3>Go deeper: the numbers in every piece</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. </p><p class="note"><b>With 4 GPUs, the numbers are the same as in the small simulator above.</b> Every piece shows one number, but a real piece has millions. Click any number to follow it.</p>`);
-  const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), mul = M('div', 'mul'), track = M('div'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
+  const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), mul = M('div', 'mul'), track = M('div'), pickMat = M('div'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, mul, net, say, ph, facts, info, sum); el.append(sim);
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 60 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   // שני מצבים עם אותו קו התחלה: תמיד מתמונה 1, ואותן שלוש תמונות: הכפל בכל GPU, ואז ה-all-reduce. נפרדים רק בשליחה. SEQ הוא סדר התמונות בכל מצב.
   // לפי §4.1 במאמר הפעולות באות זו אחר זו: ה-all-reduce מסתיים, אחריו השליחה, ורק אחריה ה-all-gather
-  const NAMES = ['Multiply', 'Add', 'Share', 'Send everything', 'Split', 'Send one piece', 'All-gather', 'Next layer'];
+  const NAMES = ['Multiply', 'Add', 'Share', 'Send everything', 'Split', 'Send one piece', 'All-gather', 'Next layer: Q, K, V'];
   const end = ph => ph === SEQ[mode].at(-1);
   // 0 הכפל בכל GPU, ריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 scatter | 5 שולחים חתיכה | 6 all-gather | 7 (NEXT) הפלט נכנס למטריצה של השכבה הבאה, בשני המצבים
   function layout(ph) { // t×t הסכומים החלקיים, t×t הריבועים בשרת 1, ואחריהם t×t הריבועים שעוברים לשרת 2
@@ -28,7 +28,7 @@ window.scatterDeepSim = function (el, api, other) {
   }
   function build() {
     rh = t === 8 ? 68 : t === 4 ? 86 : 130; H = 60 + t * (rh + 8) + 4; ex = Partial.example(t); sel[1] = Math.min(sel[1], t - 1); c0 = Math.min(c0, t - 1);
-    const w = pw() - 4, h = rh - 14, piece = (c, use) => `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 15}" y="${h / 2 - 14}" width="30" height="28" rx="6"/><text class="v" x="${w / 2}" y="${h / 2 + 7}">${ex.z[c]}</text>${use === undefined ? '' : `<text class="op2" x="${w / 2}" y="${h - (t === 8 ? 2 : 7)}">×${ex.W[c][use]}</text>`}</g>`;
+    const w = pw() - 4, h = rh - 14, piece = (c, use) => `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 15}" y="${h / 2 - 14}" width="30" height="28" rx="6"/><text class="v" x="${w / 2}" y="${h / 2 + 7}">${ex.z[c]}</text>${use === undefined ? '' : `<text class="op2" x="${w / 2}" y="${h - (t === 8 ? 2 : 7)}">×${ex.W[mat][c][use]}</text>`}</g>`;
     let o = ''; XS.forEach((x, s) => { o += `<rect class="stg" x="${x}" y="2" width="${SW}" height="${H - 4}" rx="12"/><text class="stn" x="${x + SW / 2}" y="26">Server ${s + 1}: ${s ? 'first layer of stage 2' : 'last layer of stage 1'}</text>`; for (let r = 0; r < t; r++) o += `<rect class="til" x="${x + 8}" y="${top(r)}" width="${SW - 16}" height="${rh}" rx="7"/>`; each((r, c) => { const q = pos(s, r, c); o += `<rect class="slot" x="${q.x}" y="${q.y}" width="${w}" height="${h}" rx="3"/>`; }); o += `<text class="slot-n" x="${x + 46}" y="52">Piece</text>`; for (let c = 0; c < t; c++) o += `<text class="slot-n" x="${pos(s, 0, c).x + w / 2}" y="52">${c + 1}</text>`; });
     let ps = ''; each((r, c) => { ps += `<g class="i pt"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><text class="op" x="${w / 2}" y="${h / 2 - 8}">${ex.y[r]}×${ex.B[r][c]}</text><text class="v" x="${w / 2}" y="${h / 2 + 15}">${ex.P[r][c]}</text></g>`; }); for (let k = 0; k < 2; k++) each((r, c) => { ps += piece(c, k ? r : undefined); });
 
@@ -43,35 +43,53 @@ window.scatterDeepSim = function (el, api, other) {
     track.replaceChildren(); track.dataset.axis = 'tp';
     paintPiece = api.choice(track, { legend: 'Piece to follow', value: c0, options: Array.from({ length: t }, (_, c) => ({ v: c, t: String(c + 1) })), onChange: c => { c0 = c; refresh(); } });
   }
-  const refresh = () => { wires(at); overlay(at); equation(); who(); };
+  const refresh = () => {
+    if (at === NEXT) svg.querySelectorAll('.op2').forEach((n, i) => { n.textContent = `×${ex.W[mat][i % t][Math.floor(i / t)]}`; });
+    wires(at); overlay(at); equation(); who(); };
   function pick(s, r, c = at > 3 && at !== NEXT ? r : c0) { sel = [s, at > 3 && at !== NEXT ? sel[1] : r]; if (c !== c0) { c0 = c; paintPiece(c); } refresh(); }
   // הכפל של ה-GPU שנבחר, מעל השרתים: כל y וכל B, והחלק הצבוע הוא מה שה-GPU מחזיק. לחיצה על מספר ב-B בוחרת את ה-GPU ואת החתיכה
-  // בתמונה הראשונה: y·B. בתמונה האחרונה: השורה z נכנסת למטריצה W של השכבה הבאה, ו-GPU מחזיק עמודה.
-  function product(enter) {
-    const last = at === NEXT, r = sel[1], cw = t === 2 ? 52 : t === 4 ? 34 : 28, ch = t === 8 ? 24 : 30, G = 48, W = 3 * t * cw + 2 * G + 8, top0 = 50, h = t * ch, y0 = 7, b0 = t * cw + G + 2, z0 = 2 * t * cw + 2 * G + 2, my = top0 + (h - ch) / 2, VW = Math.max(480, W + 2), off = (VW - W) / 2;
+  // התמונה הראשונה: y·B
+  function product() {
+    const r = sel[1], cw = t === 2 ? 52 : t === 4 ? 34 : 28, ch = t === 8 ? 24 : 30, G = 48, W = 3 * t * cw + 2 * G + 8, top0 = 50, h = t * ch, y0 = 7, b0 = t * cw + G + 2, z0 = 2 * t * cw + 2 * G + 2, my = top0 + (h - ch) / 2, VW = Math.max(480, W + 2), off = (VW - W) / 2;
     const cell = (x, y, v, cls, hot, key) => `<g class="${cls}" ${key ? `data-k="${key}"` : ''}><rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${ch - 2}" rx="3"/><text x="${x + cw / 2}" y="${y + ch / 2 + 6}" ${v > 99 ? 'style="font-size:13px"' : ''}>${v}</text></g>${hot ? `<rect class="pick" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="4"/>` : ''}`;
     const cap = (x, a, b, d) => `<text class="cap b" x="${x + t * cw / 2}" y="17">${a}</text><text class="cap" x="${x + t * cw / 2}" y="${top0 + h + 20}">${b}</text><text class="cap dm" x="${x + t * cw / 2}" y="${top0 + h + 41}">${d}</text>`;
-    let cold = '', hot = '', vec = ''; const put = (isHot, g) => { if (isHot) hot += g; else cold += g; };
-    if (last) {
-      ex.z.forEach((v, i) => { vec += cell(y0 + i * cw, my, v, `full r${i % 4}`, i === c0, `${r},${i}`); });
-      ex.W.forEach((line, i) => line.forEach((v, j) => put(j === r && i === c0, cell(b0 + j * cw, top0 + i * ch, v, j === r ? 'own' : 'off', j === r && i === c0, `${j},${i}`))));
-      ex.out.forEach((v, j) => put(j === r, cell(z0 + j * cw, my, j === r ? v : '', j === r ? 'own' : 'gap', j === r)));
-    } else {
-      ex.y.forEach((v, i) => put(i === r, cell(y0 + i * cw, my, v, i === r ? 'own' : 'off', i === r, `${i},${c0}`)));
-      ex.B.forEach((line, i) => line.forEach((v, c) => put(i === r && c === c0, cell(b0 + c * cw, top0 + i * ch, v, i === r ? 'own' : 'off', i === r && c === c0, `${i},${c}`))));
-      ex.P[r].forEach((v, c) => put(c === c0, cell(z0 + c * cw, my, v, `out r${c % 4}`, c === c0, `${r},${c}`)));
-    }
-    const caps = last ? cap(y0, 'z: a row, h →', `all ${t} values`, 's × h') + cap(b0, 'W: h →', `1 of ${t} columns`, 'h × h/t') + cap(z0, 'Output, h →', '1 finished value', 's × h/t')
-      : cap(y0, 'y: a row, 4h →', `1 of ${t} values`, 's × 4h/t') + cap(b0, 'B: h →', `1 of ${t} rows`, '4h/t × h') + cap(z0, 'Partial z, h →', `all ${t} places`, 's × h');
+    let cold = '', hot = ''; const put = (isHot, g) => { if (isHot) hot += g; else cold += g; };
+    ex.y.forEach((v, i) => put(i === r, cell(y0 + i * cw, my, v, i === r ? 'own' : 'off', i === r, `${i},${c0}`)));
+    ex.B.forEach((line, i) => line.forEach((v, c) => put(i === r && c === c0, cell(b0 + c * cw, top0 + i * ch, v, i === r ? 'own' : 'off', i === r && c === c0, `${i},${c}`))));
+    ex.P[r].forEach((v, c) => put(c === c0, cell(z0 + c * cw, my, v, `out r${c % 4}`, c === c0, `${r},${c}`)));
+    const caps = cap(y0, 'y: a row, 4h →', `1 of ${t} values`, 's × 4h/t') + cap(b0, 'B: h →', `1 of ${t} rows`, '4h/t × h') + cap(z0, 'Partial z, h →', `all ${t} places`, 's × h');
     // מסגרת סביב השורה ומסגרת סביב העמודה שנפגשות, והסכום המלא שלהן. הקו מתחת מסמן את האיבר שבחרנו
-    const col = last ? r : c0, vecs = last ? ex.z : ex.y, mat = last ? ex.W : ex.B, mark = last ? c0 : r, total = last ? ex.out[r] : ex.z[c0], dot = vecs.map((v, i) => i === mark ? `<u>${v}·${mat[i][col]}</u>` : `${v}·${mat[i][col]}`).join(' + ');
+    const col = c0, dot = sum2(ex.y, ex.B, c0, r);
     hot += `<rect class="fr" x="${y0 - 5}" y="${my - 5}" width="${t * cw + 10}" height="${ch + 10}" rx="6"/><rect class="fr" x="${b0 + col * cw - 2}" y="${top0 - 4}" width="${cw + 4}" height="${h + 8}" rx="6"/><text class="cap fl" x="${y0 + t * cw / 2}" y="${my - 13}">row →</text><text class="cap fl" x="${b0 + (col + .5) * cw}" y="${top0 - 10}">column ${col + 1} ↓</text>`;
-    const title = `<span>Row ${last ? 'z' : 'y'} × column ${col + 1} of ${last ? 'W' : 'B'}: <bdi>${dot} = <b>${total}</b></bdi></span><span>${last ? `GPU ${gpu(1, r)} has the whole row and the whole column, so it gets the full sum.` : `GPU ${r + 1} has only one number of the row, so it computes only <bdi>${ex.y[r]}·${ex.B[r][c0]} = <b>${ex.P[r][c0]}</b></bdi>`}</span>`;
-    const label = last ? `GPU ${gpu(1, r)} multiplies the row ${ex.z.join(', ')} by column ${r + 1} of W and gets ${ex.out[r]}` : `GPU ${r + 1} multiplies ${ex.y[r]} by row ${r + 1} of B and gets ${ex.P[r].join(', ')}`;
+    const title = `<span>Row y × column ${col + 1} of B: <bdi>${dot} = <b>${ex.z[c0]}</b></bdi></span><span>GPU ${r + 1} has only one number of the row, so it computes only <bdi>${ex.y[r]}·${ex.B[r][c0]} = <b>${ex.P[r][c0]}</b></bdi></span>`;
+    const label = `GPU ${r + 1} multiplies ${ex.y[r]} by row ${r + 1} of B and gets ${ex.P[r].join(', ')}`;
     const left = mul.querySelector('.mul-s')?.scrollLeft || 0; // בנייד: הגלילה נשארת במקום אחרי לחיצה
-    mul.innerHTML = `<p class="mul-t">${title}</p><div class="mul-s"><svg class="${t === 8 ? 'wide' : ''}" viewBox="0 0 ${VW} ${top0 + h + 48}" role="img" aria-label="${label}"><g class="cutT" transform="translate(${off})">${cold}${hot}<g class="${enter && last ? 'enter' : ''}">${vec}</g><text class="cap" x="${b0 - 23}" y="${top0 + h - 4}">${last ? 'h' : '4h'} ↓</text><text class="sg" x="${t * cw + G / 2}" y="${my + ch / 2 + 7}">×</text><text class="sg" x="${2 * t * cw + G * 1.5 + 2}" y="${my + ch / 2 + 7}">=</text>${caps}</g></svg></div><p class="note mul-n">${last ? 'z is a row and it meets a column of W. The two sides that meet, h → and h ↓, have the same length.' : 'Sizes are always rows × columns. The two sides that meet, 4h → and 4h ↓, have the same length, so both are split into the same parts.'}</p>`;
+    mul.innerHTML = `<p class="mul-t">${title}</p><div class="mul-s"><svg class="${t === 8 ? 'wide' : ''}" viewBox="0 0 ${VW} ${top0 + h + 48}" role="img" aria-label="${label}"><g class="cutT" transform="translate(${off})">${cold}${hot}<text class="cap" x="${b0 - 23}" y="${top0 + h - 4}">4h ↓</text><text class="sg" x="${t * cw + G / 2}" y="${my + ch / 2 + 7}">×</text><text class="sg" x="${2 * t * cw + G * 1.5 + 2}" y="${my + ch / 2 + 7}">=</text>${caps}</g></svg></div><p class="note mul-n">Sizes are always rows × columns. The two sides that meet, 4h → and 4h ↓, have the same length, so both are split into the same parts.</p>`;
     mul.querySelector('.mul-s').scrollLeft = left;
-    mul.querySelectorAll('[data-k]').forEach(n => { n.onclick = () => pick(+last, ...n.dataset.k.split(',').map(Number)); });
+    mul.querySelectorAll('[data-k]').forEach(n => { n.onclick = () => pick(0, ...n.dataset.k.split(',').map(Number)); });
+  }
+  const sum2 = (v, m, c, mark) => v.map((x, i) => i === mark ? `<u>${x}·${m[i][c]}</u>` : `${x}·${m[i][c]}`).join(' + ');
+  // התמונה האחרונה: התוצאה z היא הקלט החדש X. אותו X נכפל בשלוש מטריצות, וה-GPU מחזיק עמודה אחת מכל אחת
+  function qkv(enter) {
+    const r = sel[1], cw = t === 2 ? 52 : t === 4 ? 34 : 28, ch = t === 8 ? 24 : 30, G = 80, E = 46, h = t * ch, x0 = 7, b0 = t * cw + G, z0 = 2 * t * cw + G + E, W = 3 * t * cw + G + E + 6, VW = Math.max(480, W + 2), off = (VW - W) / 2, top0 = 50, gap = 56, my = top0 + h + gap + (h - ch) / 2, H = top0 + 3 * h + 2 * gap + 50, id = 'QKV';
+    const cell = (x, y, v, cls, hot, key) => `<g class="${cls}" ${key ? `data-k="${key}"` : ''}><rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${ch - 2}" rx="3"/><text x="${x + cw / 2}" y="${y + ch / 2 + 6}" ${v > 99 ? 'style="font-size:13px"' : ''}>${v}</text></g>${hot ? `<rect class="pick" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="4"/>` : ''}`;
+    const txt = (x, y, v, c = '') => `<text class="cap ${c}" x="${x}" y="${y}">${v}</text>`, xm = x0 + t * cw / 2, bm = b0 + t * cw / 2, zm = z0 + t * cw / 2;
+    let o = '', hot = '', vec = ex.z.map((v, i) => cell(x0 + i * cw, my, v, `full r${i % 4}`, i === c0, `${mat},${r},${i}`)).join('');
+    vec += `<rect class="fr" x="${x0 - 5}" y="${my - 5}" width="${t * cw + 10}" height="${ch + 10}" rx="6"/>`;
+    ex.W.forEach((M2, m) => {
+      const y = top0 + m * (h + gap), oy = y + (h - ch) / 2, on = m === mat, s = `<tspan dy="5" font-size="13">${id[m]}</tspan>`;
+      o += `<path class="ar ${on ? 'on' : ''}" d="M${x0 + t * cw + 8} ${my + ch / 2}L${b0 - 36} ${oy + ch / 2}"/>` + txt(b0 - 20, oy + ch / 2 + 7, '×', 'eqs');
+      M2.forEach((line, i) => line.forEach((v, j) => { const p = on && j === r && i === c0, g = cell(b0 + j * cw, y + i * ch, v, j === r ? 'own' : 'off', p, `${m},${j},${i}`); if (p) hot += g; else o += g; }));
+      hot += `<rect class="fr ${on ? '' : 'dim'}" x="${b0 + r * cw - 2}" y="${y - 4}" width="${cw + 4}" height="${h + 8}" rx="6"/>`;
+      ex.out[m].forEach((v, j) => { o += cell(z0 + j * cw, oy, j === r ? v : '', j === r ? 'own' : 'gap', on && j === r, j === r ? `${m},${j},${c0}` : ''); });
+      o += txt(bm, y - 12, `W${s}<tspan dy="-5">, column ${r + 1} ↓</tspan>`, 'b') + txt(z0 - E / 2, oy + ch / 2 + 7, '=', 'eqs') + txt(zm, oy - 12, id[m], 'b');
+    });
+    const last = top0 + 3 * h + 2 * gap;
+    o += txt(xm, my - 36, 'X, the new input', 'b') + txt(xm, my - 14, 'row →', 'fl') + txt(xm, my + ch + 24, '= z, the last result') + txt(xm, my + ch + 45, 's × h', 'dm') + txt(bm, last + 20, `1 of ${t} columns`) + txt(bm, last + 41, 'h × h/t', 'dm') + txt(zm, last + 20, '1 finished value') + txt(zm, last + 41, 's × h/t', 'dm');
+    const title = m => `X × column ${r + 1} of W<sub>${id[m]}</sub>`, others = [0, 1, 2].filter(m => m !== mat), left = mul.querySelector('.mul-s')?.scrollLeft || 0;
+    mul.innerHTML = `<p class="mul-t"><span>Row ${title(mat)}: <bdi>${sum2(ex.z, ex.W[mat], r, c0)} = <b>${ex.out[mat][r]}</b></bdi></span><span>GPU ${gpu(1, r)} does the same with W<sub>${id[others[0]]}</sub> and W<sub>${id[others[1]]}</sub>, and gets <b>${ex.out[others[0]][r]}</b> and <b>${ex.out[others[1]][r]}</b></span></p><div class="mul-s"><svg class="${t === 8 ? 'wide' : ''}" viewBox="0 0 ${VW} ${H}" role="img" aria-label="GPU ${gpu(1, r)} multiplies the row X, ${ex.z.join(', ')}, by column ${r + 1} of three matrices and gets Q ${ex.out[0][r]}, K ${ex.out[1][r]} and V ${ex.out[2][r]}"><g class="cutT" transform="translate(${off})">${o}${hot}<g class="${enter ? 'enter' : ''}">${vec}</g></g></svg></div>`;
+    mul.querySelector('.mul-s').scrollLeft = left;
+    mul.querySelectorAll('[data-k]').forEach(n => { n.onclick = () => { const [m, j, i] = n.dataset.k.split(',').map(Number); mat = m; paintMat(m); pick(1, j, i); }; });
   }
   const row = ph => ph > 3 && ph !== NEXT ? c0 : sel[1]; // אחרי ה-scatter עוקבים אחרי ה-GPU ששולח את החתיכה
   function wires(ph) {
@@ -102,18 +120,18 @@ window.scatterDeepSim = function (el, api, other) {
       4: () => card('tp', 'Split', `${owner} will send ${z}`, `The other GPUs also hold ${z}, but they send other pieces.`),
       5: () => card('pp', 'Send', `${z} crosses one time`, `From ${owner} to GPU ${gpu(1, c)}.`),
       6: () => card('tp', 'All-gather', `GPU ${gpu(1, c)} shares ${z}`, `Now all ${t} GPUs of server 2 hold ${z}.`),
-      7: () => card('tp', 'Next layer', `<bdi>GPU ${gpu(1, r)}: ${z} × ${ex.W[c][r]} = ${z * ex.W[c][r]}</bdi>`, `One part of row × column. GPU ${gpu(1, r)} has the whole row, so it gets the full sum alone: ${ex.out[r]}.`),
+      7: () => card('tp', 'Next layer', `<bdi>GPU ${gpu(1, r)}: ${z} × ${ex.W[mat][c][r]} = ${z * ex.W[mat][c][r]}</bdi>`, `One part of row × column, for ${'QKV'[mat]}. GPU ${gpu(1, r)} has the whole row X, so it gets the full sum alone: ${ex.out[mat][r]}.`),
     };
     info.innerHTML = `<p><b>Piece ${c + 1}, from the start until now:</b></p>${seen.map(k => cards[k]()).join('')}`;
   }
   function equation(enter) {
     const ph = at, full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 3 ? full : ph === 5 || ph === 6 ? opt : null;
-    eq.hidden = ph === 0 || ph === NEXT; mul.hidden = ph !== 0 && ph !== NEXT; if (!mul.hidden) return product(enter);
+    eq.hidden = ph === 0 || ph === NEXT; mul.hidden = ph !== 0 && ph !== NEXT; pickMat.hidden = ph !== NEXT; if (!mul.hidden) return ph === NEXT ? qkv(enter) : product();
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `Piece ${c0 + 1}: ${ph === 1 ? `${ex.P.map(row => row[c0]).join(' + ')} = ` : ''}<b style="color:var(--tp)">${ex.z[c0]}</b>`}</bdi>`;
   }
   function dims() {
     const d = Scatter.shapes(t), f = a => a.map(v => v.toLocaleString('en-US')).join(' × ');
-    if (at === NEXT) { const n = Scatter.nextShapes(t); facts.innerHTML = `<div><b><bdi>${f(n.z)}</bdi></b><span>input on each GPU: s × h. All of it</span></div><div><b><bdi>${f(n.W)}</bdi></b><span>part of W on each GPU: h × h/t</span></div><div><b><bdi>${f(n.out)}</bdi></b><span>finished output on each GPU: s × h/t</span></div>`; return; }
+    if (at === NEXT) { const n = Scatter.nextShapes(t); facts.innerHTML = `<div><b><bdi>${f(n.z)}</bdi></b><span>input X on each GPU: s × h. All of it</span></div><div><b><bdi>${f(n.W)}</bdi></b><span>part of each matrix (W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>) on each GPU: h × h/t</span></div><div><b><bdi>${f(n.out)}</bdi></b><span>finished part of each of Q, K and V on each GPU: s × h/t</span></div>`; return; }
     facts.innerHTML = `<div><b><bdi>${f(d.y)}</bdi></b><span>part of y on each GPU: s × 4h/t. It shrinks when t grows</span></div><div><b><bdi>${f(d.B)}</bdi></b><span>part of B on each GPU: 4h/t × h. It shrinks too</span></div><div><b><bdi>${f(d.z)}</bdi></b><span>partial output on each GPU: s × h. Always the full size</span></div>`;
   }
   function draw(ph) {
@@ -132,13 +150,14 @@ window.scatterDeepSim = function (el, api, other) {
       `<b style="color:var(--tp)">Scatter.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
       `<b style="color:var(--pp)">PP, the efficient way.</b> Each GPU sends one piece. The slow link finishes in 1/${t} of the time.`,
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. This starts only after the pieces arrive. Now each GPU has the full input, <b>exactly as in the regular way</b>, and the slow link carried ${t} times less data. Click a number to follow another piece.`,
-      `<b style="color:var(--tp)">The next layer uses the output.</b> Its first matrices, Q, K and V, are split by <b>columns</b>. W is one of them. Each GPU multiplies the <b>whole row</b> z by <b>its own column</b>. This is why every GPU needs all the pieces. Compare with picture 1: there the matrix was split by rows, and every result was only a part. Here every result is <b>finished</b>, so there is nothing to add. Click another GPU to see its column.`][ph];
+      `<b style="color:var(--tp)">The result becomes the new input X.</b> The next layer starts with attention. The <b>same row X</b> is multiplied by <b>three matrices</b>, and the results are Q, K and V. All three matrices are split by <b>columns</b>: each GPU has one column of each. A row must meet a full column, so every GPU needs all of X. In picture 1 every result was only a part. Here every result is <b>finished</b>, so there is nothing to add. The picture skips the normalization and the residual connection.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; if (ph === 0 || ph === NEXT) dims(); who();
   }
   const w = M('div'); w.dataset.axis = 'tp'; ctl.append(w);
   paintT = api.choice(w, { legend: 'GPUs that share a layer (t)', value: t, options: [2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { const go = pl.at; t = v; build(); pl.go(go); } });
-  const paintMode = api.choice(ctl, { legend: 'How to send the output', value: mode, options: [{ v: 0, t: 'The regular way' }, { v: 1, t: 'The efficient way: scatter/gather' }], onChange: v => { mode = v; start(0); } }); ctl.append(track); // כל מצב מתחיל מאותה נקודה, תמונה 1
+  const paintMode = api.choice(ctl, { legend: 'How to send the output', value: mode, options: [{ v: 0, t: 'The regular way' }, { v: 1, t: 'The efficient way: scatter/gather' }], onChange: v => { mode = v; start(0); } }); ctl.append(track, pickMat); // כל מצב מתחיל מאותה נקודה, תמונה 1
   const swap = M('button', 'swap'); swap.type = 'button'; swap.onclick = () => other({ t, mode, i: pl.at }); way.after(swap);
+  pickMat.dataset.axis = 'tp'; const paintMat = api.choice(pickMat, { legend: 'Matrix to follow', value: 0, options: ['Q', 'K', 'V'].map((v, m) => ({ v: m, t: v })), onChange: m => { mat = m; refresh(); } });
   let hold = false; // בזמן החלפת מצב: לא מציירים שוב תמונה שכבר על המסך, ולא מריצים שוב את התנועה שהביאה אליה
   function start(i) {
     pl?.stop(); ph.replaceChildren(); hold = true;
