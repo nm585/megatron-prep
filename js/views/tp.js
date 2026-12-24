@@ -1,7 +1,7 @@
 // אחראי: Claude. הסימולטור של TP, משותף להכנה בבית ולשיעור. מחזיר פונקציית ניקוי.
 window.Views = window.Views || {};
 Views.tp = function (el, api) {
-  const sim = api.make('section', 'sim', '<h3>Try it: cut the matrices</h3><p class="note">A small MLP block with real numbers, for one token. Each colour is a different GPU.</p>');
+  const sim = api.make('section', 'sim big-tp', '<h3>Try it: cut the matrices</h3><p class="note">A small MLP block with real numbers, for one token. Each colour is a different GPU.</p>');
   const ctl = api.make('div', 'ctl'), stage = api.make('div'), say = api.make('p', 'say'), ph = api.make('div'), facts = api.make('div', 'facts');
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, stage, say, ph, facts); el.append(sim);
   let t = 2, way = 'cols', pl;

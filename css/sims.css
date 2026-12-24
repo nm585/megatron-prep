@@ -55,3 +55,9 @@
 .trip{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:grid;gap:6px}.trip p{margin:0 0 4px}.trip button{display:grid;grid-template-columns:140px minmax(0,1.3fr) minmax(0,1.5fr);gap:4px 16px;text-align:start;align-items:center;min-height:44px;padding:8px 14px;border:0;background:var(--soft);font-weight:400;font-size:15px;white-space:normal}.trip button b,.trip bdi{font-weight:600}.trip button span{color:var(--mut)}.trip .now{background:color-mix(in srgb,var(--hi) 18%,var(--bg))}
 @media(max-width:600px){.trip button{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.blk .flow{animation:none}}
+/* ציורים גדולים ב-PP וב-TP כשיש מקום, לבקשת נבו */
+@media(min-width:900px){
+.big-pp .layers button{min-height:92px;font-size:22px}.big-pp .lane{grid-template-columns:78px minmax(0,1fr);font-size:18px}.big-pp .lanes{gap:9px}.big-pp .track{height:68px}.big-pp .track i{font-size:22px;line-height:68px}.big-pp .lgd{font-size:16.5px}
+.big-tp .mx{font-size:23px;gap:3px}.big-tp .mx i{min-width:51px;height:51px;border-radius:7px}.big-tp .mx.wide i{min-width:84px}.big-tp .lab{font-size:17px}.big-tp .eq{gap:14px 20px;justify-content:center}
+.big-tp .tpg{grid-template-columns:repeat(auto-fit,minmax(440px,1fr))}.big-tp .gpu:not(:only-child) .mx{font-size:18px}.big-tp .gpu:not(:only-child) .mx i{min-width:36px;height:44px}.big-tp .gpu:not(:only-child) .mx.wide i{min-width:51px}.big-tp .gpu:not(:only-child) .eq{gap:12px 14px;justify-content:start}.big-tp .gpu:not(:only-child) .lab{font-size:15px}
+}
