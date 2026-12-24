@@ -43,5 +43,12 @@ test('attention uses full-precision shares, not the rounded percentages displaye
   assert.equal(shares.map(v => Math.round(v * 100)).reduce((a,b) => a+b, 0), 101);
   near(shares.reduce((a,b) => a+b, 0), 1);
   near(head.out[2][0], shares.reduce((a,v,i) => a + v * head.v[i][0], 0));
-  near(head.out[2][0], -1);
+  near(head.out[2][0], 0.44506, 1e-4);
+});
+test('ראש אחד: כל העמודות יחד, ואותן Q, K ו-V כמו עם שני ראשים', () => {
+  const S = B.run(B.X, 1); assert.equal(S.heads.length, 1); flat(S.Q, R.Q); flat(S.K, R.K); flat(S.V, R.V); flat(S.heads[0].q, S.Q);
+  S.heads[0].P.forEach(row => near(row.reduce((a, v) => a + v, 0), 1)); flat(S.out, S.X.map((row, r) => row.map((v, c) => v + S.att[r][c] + S.Z[r][c])));
+});
+test('הדוגמה: עם ראש אחד sat מסתכלת בעיקר על cat, ועם שניים כל ראש על מילה אחרת', () => {
+  const top = h => h.P[2].indexOf(Math.max(...h.P[2])); assert.equal(top(B.run(B.X, 1).heads[0]), 1); assert.deepEqual(R.heads.map(top), [1, 0]);
 });

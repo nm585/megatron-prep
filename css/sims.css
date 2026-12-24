@@ -55,3 +55,4 @@
 .trip{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:grid;gap:6px}.trip p{margin:0 0 4px}.trip button{display:grid;grid-template-columns:140px minmax(0,1.3fr) minmax(0,1.5fr);gap:4px 16px;text-align:start;align-items:center;min-height:44px;padding:8px 14px;border:0;background:var(--soft);font-weight:400;font-size:15px;white-space:normal}.trip button b,.trip bdi{font-weight:600}.trip button span{color:var(--mut)}.trip .now{background:color-mix(in srgb,var(--hi) 18%,var(--bg))}
 @media(max-width:600px){.trip button{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.blk .flow{animation:none}}
+.blk .stn.dead{cursor:default;opacity:.55}.blk .stn.dead:hover rect{stroke:var(--mut);stroke-width:1.5}.blk text.ln-t{font-size:14px;font-weight:600}.blk .lane{fill:var(--bg);stroke:var(--line);stroke-width:2}.blk .lane.on{stroke:var(--hi);fill:color-mix(in srgb,var(--hi) 8%,var(--bg))}
