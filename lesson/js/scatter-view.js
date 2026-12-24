@@ -1,11 +1,11 @@
 // אחראי: Claude. סימולטור scatter/gather באותה שפה כמו סימולטור החלוקה (partition-view.js): סצנה אחת, שלב אחרי שלב, ולחיצה על GPU.
-// הסימולטור הפשוט, הראשון שרואים. other עובר לסימולטור המעמיק (scatter-deep-view.js) באותו מצב ובאותה תמונה.
-window.scatterSim = function (el, api, other) {
+// הסימולטור הפשוט, בלוק אחד לכל דרך: mode 0 הדרך הרגילה, 1 היעילה. onT מעדכן את הבלוק השני כשמשנים את t. other עובר לסימולטור המעמיק (scatter-deep-view.js) באותו מצב ובאותה תמונה.
+window.scatterSim = function (el, api, { mode, other, onT }) {
   const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, SEQ = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6]], XS = [10, 610], SW = 380, PX = 78;
-  let t = 4, mode = 0, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
-  const sim = M('section', 'sim part scat', `<h3>Simulator: send one output to the next server</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. Click any GPU to follow it.</p>`);
+  let t = 4, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
+  const sim = M('section', 'sim part scat', `<h3>${mode ? 'The efficient way: scatter/gather' : 'The regular way: every GPU sends everything'}</h3><p class="note">${mode ? `The same servers and the same output, ${MB.toFixed(1)} MB. The first three pictures are the same as above, and then each GPU sends only one piece.` : `Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. `} Click any GPU to follow it.</p>`);
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
-  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, net, say, ph, facts, info, sum); el.append(sim);
+  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, net, say, ph, facts, info); if (mode) sim.append(sum); el.append(sim);
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 40 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
@@ -85,15 +85,15 @@ window.scatterSim = function (el, api, other) {
       `<b style="color:var(--tp)">TP, before the exchange.</b> The output has ${t} pieces, and every GPU already has all of them. But each GPU used only its part of the weights, so its pieces are <b>pale: only partial sums</b>.`,
       `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
       `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
-      `<b style="color:var(--pp)">PP, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or switch to the efficient way.`,
+      `<b style="color:var(--pp)">PP, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or go on to the efficient way below.`,
       `<b style="color:var(--tp)">Scatter.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
       `<b style="color:var(--pp)">PP, the efficient way.</b> Each GPU sends one piece. The slow link finishes in 1/${t} of the time.`,
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. This starts only after the pieces arrive. Now each GPU has the full input, <b>exactly as in the regular way</b>, and the slow link carried ${t} times less data. Click a GPU to follow its piece.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; who();
   }
   const w = M('div'); w.dataset.axis = 'tp'; ctl.append(w);
-  const paintT = api.choice(w, { legend: 'GPUs that share a layer (t)', value: t, options: [2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { const go = pl.at; t = v; build(); pl.go(go); } });
-  const paintMode = api.choice(ctl, { legend: 'How to send the output', value: mode, options: [{ v: 0, t: 'The regular way' }, { v: 1, t: 'The efficient way: scatter/gather' }], onChange: v => { mode = v; start(0); } }); // כל מצב מתחיל מאותה נקודה, תמונה 1
+  const paintT = api.choice(w, { legend: 'GPUs that share a layer (t)', value: t, options: [2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { setT(v); onT(v); } });
+  function setT(v) { const go = pl.at; t = v; paintT(t); build(); at = -1; pl.go(go); }
   const swap = M('button', 'swap'); swap.type = 'button'; swap.onclick = () => other({ t, mode, i: pl.at }); way.after(swap);
   let hold = false; // בזמן החלפת מצב: לא מציירים שוב תמונה שכבר על המסך, ולא מריצים שוב את התנועה שהביאה אליה
   function start(i) {
@@ -107,6 +107,7 @@ window.scatterSim = function (el, api, other) {
     pause: () => pl.stop(),
     stop: () => { pl.stop(); move.stop(); },
     // הסימולטור השני שולח לכאן את אותו t, אותו מצב ואותה תמונה
-    show(v) { t = v.t; mode = v.mode; paintT(t); paintMode(mode); build(); at = -1; start(Math.min(v.i, SEQ[mode].length - 1)); swap.focus({ preventScroll: true }); sim.scrollIntoView({ block: 'start', behavior: Scene.still() ? 'auto' : 'smooth' }); },
+    setT,
+    show(v) { t = v.t; paintT(t); build(); at = -1; start(Math.min(v.i, SEQ[mode].length - 1)); swap.focus({ preventScroll: true }); sim.scrollIntoView({ block: 'start', behavior: Scene.still() ? 'auto' : 'smooth' }); },
   };
 };

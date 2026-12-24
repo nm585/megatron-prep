@@ -58,3 +58,4 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 /* מפת השיעור */
 .map{display:grid;gap:8px;padding:0;list-style:none;counter-reset:m}.map a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;align-items:center;min-height:44px;padding:12px 18px;border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none}.map a:hover{outline:2px solid var(--ink)}.map span{color:var(--mut)}@media(max-width:600px){.map a{grid-template-columns:minmax(0,1fr)}}
 .scat{scroll-margin-top:120px}
+.mul .fr,.mm .fr{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4;pointer-events:none}.mul .cap.fl{font-size:15px;font-weight:700}.mul-t span{display:block}.mul-t span+span{font-size:.8em;margin-top:4px}
