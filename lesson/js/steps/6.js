@@ -34,7 +34,7 @@
       Talk.read(el, api, {
         src: 'Section 5.1 of the paper',
         html: '<p>Table 1 shows the model configurations along with the achieved FLOP/s (both per GPU and aggregate over all GPUs).</p>',
-        legend: 'The table lets us follow how the configuration changes with the size of the model.',
+        legend: 'FLOP/s = how many calculations are done in one second. The table lets us follow how the configuration changes with the size of the model.',
       });
       const explorer = make('section', 'sim', '<h3>Move through the configurations in the table</h3>');
       const controls = make('div', 'play');
