@@ -1,7 +1,7 @@
 // אחראי: Claude. הסימולטור של PP, משותף להכנה בבית ולשיעור. מחזיר פונקציית ניקוי.
 window.Views = window.Views || {};
 Views.pp = function (el, api) {
-  const sim = api.make('section', 'sim big-pp', '<h3>Try it: cut the model into stages</h3><p class="note">12 layers and a batch of 12 examples. Click a layer to cut after it, and click again to undo. Up to four GPUs.</p>');
+  const sim = api.make('section', 'sim', '<h3>Try it: cut the model into stages</h3><p class="note">12 layers and a batch of 12 examples. Click a layer to cut after it, and click again to undo. Up to four GPUs.</p>');
   const layers = api.make('div', 'layers'), ctl = api.make('div', 'ctl'), lanes = api.make('div', 'lanes'), lgd = api.make('div', 'lgd', '<span><i style="background:var(--pp)"></i>Working. The number is the microbatch</span><span><i style="background:repeating-linear-gradient(135deg,var(--mut) 0 3px,transparent 3px 7px)"></i>Waiting</span><span>Time runs to the right</span>');
   const play = api.make('div', 'play'), btn = api.make('button', 'main', 'Play'), range = api.make('input'), say = api.make('p', 'say'), facts = api.make('div', 'facts');
   btn.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'pp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulation'); play.append(btn, range); say.setAttribute('aria-live', 'polite');
