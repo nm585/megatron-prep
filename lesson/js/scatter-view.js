@@ -15,9 +15,9 @@ window.scatterSim = function (el, api) {
   // 0 כל הריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 scatter | 5 שולחים חתיכה | 6 all-gather
   function layout(ph) { // t×t הסכומים החלקיים, t×t הריבועים בשרת 1, ואחריהם t×t הריבועים שעוברים לשרת 2
     const o = [], slot = SEND / t, turn = SHARE / t;
-    // הריבועים החיוורים נשארים במקום. ב-1 נדלק בכל שורה רק ריבוע אחד: ריבוע r אצל GPU r (לבקשת נבו, בלי לאסוף ריבועים בין השורות)
-    each((r, c) => o.push({ ...pos(0, r, c), o: ph < 3 ? PALE : 0 }));
-    each((r, c) => o.push({ ...pos(0, r, c), o: ph === 0 ? 0 : ph === 1 ? +(c === r) : ph < 4 || c === r ? 1 : .15, ...(ph === 1 && c === r ? { wait: c * turn * .7, ms: 500 } : ph === 2 && c !== r ? { from: pos(0, c, c), wait: c * turn, ms: turn * .85 } : {}) }));
+    // הריבועים החיוורים. ב-1 כל העותקים של ריבוע c עוברים ל-GPU c, ושם הוא נעשה מלא
+    each((r, c) => o.push(ph === 0 ? { ...pos(0, r, c), o: PALE } : { ...pos(0, c, c), o: ph === 1 ? PALE : 0, ...(ph === 1 ? { wait: c * turn, ms: turn * .8 } : { ms: 250 }) }));
+    each((r, c) => o.push({ ...pos(0, r, c), o: ph === 0 ? 0 : ph === 1 ? +(c === r) : ph < 4 || c === r ? 1 : .15, ...(ph === 1 && c === r ? { wait: c * turn + turn * .8, ms: 200 } : ph === 2 && c !== r ? { from: pos(0, c, c), wait: c * turn, ms: turn * .85 } : {}) }));
     each((r, c) => { const q = { ...pos(1, r, c), o: 0 }, own = r === c;
       if (ph === 3) Object.assign(q, { o: 1, from: pos(0, r, c), wait: c * slot, ms: slot, flat: true });
       if (ph === 5 && own) Object.assign(q, { o: 1, from: pos(0, r, c), ms: slot, flat: true });
@@ -81,7 +81,7 @@ window.scatterSim = function (el, api) {
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `One output = ${MB.toFixed(1)} MB`}</bdi>`;
     say.innerHTML = [
       `<b style="color:var(--tp)">TP, before the exchange.</b> The output has ${t} pieces, and every GPU already has all of them. But each GPU used only its part of the weights, so its pieces are <b>pale: only partial sums</b>.`,
-      `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> Every GPU is responsible for one piece. GPU 1 adds up the partial sums of piece 1 from all the GPUs, GPU 2 does the same for piece 2, and so on. In each row <b>one piece lights up</b>: it is finished. The others are still partial.`,
+      `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
       `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
       `<b style="color:var(--pp)">PP, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or switch to the efficient way.`,
       `<b style="color:var(--tp)">Scatter.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
