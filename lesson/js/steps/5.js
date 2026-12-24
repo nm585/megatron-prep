@@ -119,7 +119,7 @@
       Talk.read(el, api, {
         src: 'Section 3.4 of the paper',
         html: '<p>The microbatch size thus affects both the arithmetic intensity of operations as well as the pipeline bubble size (by affecting m).</p>',
-        legend: 'Notice the two things this choice changes: compute efficiency and the size of the bubble.',
+        legend: 'Notice the two things this choice changes. “Arithmetic intensity” is how much computing the GPU does for every value it reads from memory. Higher is more efficient.',
       });
       api.html(el, `<h3>Try different sizes</h3>
       <p>The pipeline has 8 stages and one model copy. A larger microbatch takes longer per slot and less time per example. It also leaves fewer slots for work, so the bubble takes up more of the total time.</p>
@@ -132,6 +132,7 @@
         sim.textContent = 'The simulation did not load. You can continue with the figures from the paper.';
       });
       api.html(el, `<p class="formula" dir="ltr">m = B / (b · d)<br>T ≈ (m + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))</p>
+      <p class="note">B is the batch size, b is the microbatch size, and d is the number of model copies. Here d = 1.</p>
       <figure class="narrow">
       <img src="../assets/figures/fig8.png" alt="Figure 8: for both batch sizes, normalized throughput peaks at a microbatch size of 4">
       <figcaption>Figure 8 in the paper · estimated pipeline throughput</figcaption>
@@ -147,7 +148,7 @@
         'Figure 8 (1 min): the class should recognize the same shape.',
         'Discuss (2 min). With a small batch there are few microbatches, so every one we lose makes the bubble larger.']);
       Talk.more(el, api, 'the measurements behind the estimate', '<figure class="narrow"><img src="../assets/figures/fig7.png" alt="Figure 7: throughput per GPU rises with the microbatch size"><figcaption>Figure 7 in the paper · throughput per GPU</figcaption></figure>');
-      Talk.then(el, api, 'Next we compare these estimates with the paper’s training results.');
+      Talk.then(el, api, 'We chose the microbatch size. Next we see how the paper chose p, t and d, and what it measured.');
     },
   });
 })();
