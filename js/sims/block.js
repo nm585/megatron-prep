@@ -4,6 +4,8 @@
   'use strict';
   const WORDS = ['The', 'cat', 'sat'], H = 4, HEADS = 2, D = H / HEADS;
   const X = [[3, 1, 3, 1], [2, 2, 0, 0], [1, 3, 3, 1]];
+  // אותו משפט עם מילה שנייה אחרת (dog), כדי לראות על מי היא משפיעה
+  const X2ND = [X[0], [0, 3, 1, 2], X[2]];
   const WQ = [[1, 1, 0, 1], [0, 0, 1, 1], [1, 0, -1, -1], [1, 0, 0, 0]];
   const WK = [[1, 0, 1, 0], [1, 0, 0, 0], [1, 1, 1, -1], [-1, 0, 1, 0]];
   const WV = [[1, 1, 1, 1], [1, 1, -1, 0], [-1, 1, 0, 1], [1, 0, 1, 1]];
@@ -32,6 +34,6 @@
   }
   // כמה משקולות יש בבלוק: ארבע מטריצות h×h ב-attention, ו-A ו-B ב-MLP
   const weights = h => ({ attention: 4 * h * h, mlp: 2 * h * 4 * h, total: 12 * h * h });
-  const Block = { WORDS, H, HEADS, D, X, WQ, WK, WV, WO, A, B, mul, stats, gelu, run, weights };
+  const Block = { WORDS, H, HEADS, D, X, X2ND, WQ, WK, WV, WO, A, B, mul, stats, gelu, run, weights };
   root.Block = Block; if (typeof module !== 'undefined') module.exports = Block;
 })(globalThis);
