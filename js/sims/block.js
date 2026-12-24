@@ -34,6 +34,8 @@
   }
   // כמה משקולות יש בבלוק: ארבע מטריצות h×h ב-attention, ו-A ו-B ב-MLP
   const weights = h => ({ attention: 4 * h * h, mlp: 2 * h * 4 * h, total: 12 * h * h });
-  const Block = { WORDS, H, HEADS, D, X, X2ND, WQ, WK, WV, WO, A, B, mul, stats, gelu, run, weights };
+  // During the column reveal, keep one visible cell in the tab order even if the chosen column has not appeared yet.
+  const focusColumn = (selected, cols, sweep = -1) => Math.max(0, Math.min(selected, cols - 1, sweep < 0 ? cols - 1 : sweep));
+  const Block = { focusColumn, WORDS, H, HEADS, D, X, X2ND, WQ, WK, WV, WO, A, B, mul, stats, gelu, run, weights };
   root.Block = Block; if (typeof module !== 'undefined') module.exports = Block;
 })(globalThis);
