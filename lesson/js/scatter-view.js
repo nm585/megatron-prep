@@ -1,6 +1,6 @@
 // אחראי: Claude. סימולטור scatter/gather באותה שפה כמו סימולטור החלוקה (partition-view.js): סצנה אחת, שלב אחרי שלב, ולחיצה על GPU.
 window.scatterSim = function (el, api) {
-  const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, STEPS = 4, LAST = 7, XS = [10, 610], SW = 380, PX = 78;
+  const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, SEQ = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6, 7]], LAST = 7, XS = [10, 610], SW = 380, PX = 78;
   let t = 4, mode = 0, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
   const sim = M('section', 'sim part scat', `<h3>Simulator: send one output to the next server</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. Click any GPU to follow it.</p>`);
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
@@ -8,8 +8,8 @@ window.scatterSim = function (el, api) {
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 40 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
-  // שני מצבים, ארבע תמונות בכל אחד. הדרך הרגילה היא תמונות 0 עד 3, והדרך היעילה היא 4 עד 7
-  const end = ph => ph % STEPS === STEPS - 1;
+  // שני מצבים שמתחילים באותן שלוש תמונות (all-reduce), ונפרדים רק בשליחה. SEQ הוא סדר התמונות בכל מצב
+  const end = ph => ph === SEQ[mode].at(-1);
   // 0 כל הריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 scatter | 5 שולחים חתיכה | 6 all-gather | 7 השוואה ומעקב
   function layout(ph) { // t×t הסכומים החלקיים, t×t הריבועים בשרת 1, ואחריהם t×t הריבועים שעוברים לשרת 2
     const o = [], slot = SEND / t, turn = SHARE / t;
@@ -50,7 +50,7 @@ window.scatterSim = function (el, api) {
       sel = key.split(',').map(Number);
       if (!end(at)) {
         keepSelectedGpuInView = true;
-        pl.go(STEPS - 1);
+        pl.go(SEQ[mode].length - 1);
       } else {
         wires(at); overlay(at); who();
       }
@@ -71,7 +71,7 @@ window.scatterSim = function (el, api) {
       <div data-axis="tp"><b>All-gather</b><span>GPUs ${all(1)}</span><span>GPU ${b} shares piece ${r + 1} and gets piece${many} ${rest.map(i => i + 1).join(', ')} from GPU${many} ${rest.map(i => gpu(1, i)).join(', ')}.</span></div>`;
   }
   function draw(ph) {
-    const moved = ph !== at; at = ph; const to = layout(ph), full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 3 ? full : ph > 4 ? opt : null;
+    const moved = ph !== at; at = ph; const to = hold ? layout(ph).map(({ x, y, o }) => ({ x, y, o })) : layout(ph), full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 3 ? full : ph > 4 ? opt : null;
     svg.setAttribute('class', `ph${ph}`); wires(ph); move.go(to); overlay(ph);
     if (moved && !keepSelectedGpuInView) net.scrollTo({ left: [0, 1, 2, 4].includes(ph) ? 0 : net.scrollWidth, behavior: Scene.still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
     keepSelectedGpuInView = false;
@@ -81,15 +81,22 @@ window.scatterSim = function (el, api) {
       `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
       `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
       `<b style="color:var(--pp)">PP, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or switch to the efficient way.`,
-      `<b style="color:var(--tp)">Scatter.</b> The all-reduce is the same as in the regular way, so we start right after it: all ${t} GPUs hold the same full output. Now each GPU takes only one piece to send. Together they still cover the whole output.`,
+      `<b style="color:var(--tp)">Scatter.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU takes only one piece to send. Together they still cover the whole output.`,
       `<b style="color:var(--pp)">PP, the efficient way.</b> Each GPU sends one piece. The slow link finishes in 1/${t} of the time.`,
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. Now each of them has the full input.`,
       `Server 2 has exactly the same input as in the regular way, and the slow link carried ${t} times less data. Click a GPU to follow its piece.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; who();
   }
   const w = M('div'); w.dataset.axis = 'tp'; ctl.append(w);
-  api.choice(w, { legend: 'GPUs that share a layer (t)', value: t, options: [2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { const go = at % STEPS; t = v; build(); pl.go(go); } });
-  api.choice(ctl, { legend: 'How to send the output', value: mode, options: [{ v: 0, t: 'The regular way' }, { v: 1, t: 'The efficient way: scatter/gather' }], onChange: v => { mode = v; pl.go(0); } });
-  build(); pl = api.player(ph, { count: STEPS, draw: i => draw(mode * STEPS + i), ms: 4800 });
+  api.choice(w, { legend: 'GPUs that share a layer (t)', value: t, options: [2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { const go = pl.at; t = v; build(); pl.go(go); } });
+  api.choice(ctl, { legend: 'How to send the output', value: mode, options: [{ v: 0, t: 'The regular way' }, { v: 1, t: 'The efficient way: scatter/gather' }], onChange: v => { const go = Math.min(pl.at, SHARED - 1); mode = v; start(go); } }); // עוברים מצב בתוך החלק המשותף, ולכן הציור נראה אותו דבר
+  let hold = false; // בזמן החלפת מצב: לא מציירים שוב תמונה שכבר על המסך, ולא מריצים שוב את התנועה שהביאה אליה
+  function start(i) {
+    pl?.stop(); ph.replaceChildren(); hold = true;
+    pl = api.player(ph, { count: SEQ[mode].length, draw: k => { if (!hold || (k === i && SEQ[mode][k] !== at)) draw(SEQ[mode][k]); }, ms: 4800 });
+    if (i) pl.go(i);
+    hold = false;
+  }
+  build(); start(0);
   return () => { pl.stop(); move.stop(); };
 };
