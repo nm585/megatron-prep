@@ -4,8 +4,13 @@ Book.add({
   render(el, api) {
     api.html(el, `<p>Language models have grown to tens and hundreds of billions of parameters, and up to a trillion in the paper. Take a model with 175 billion parameters, the size of GPT-3. Even if we store each weight in only two bytes:</p>
       <div class="mem"><div class="over"><span>The weights alone: 175B × 2 bytes = 350 GB</span><i style="width:100%"></i></div><div class="cap"><span>The memory of one GPU in the paper: 80 GB</span><i style="width:${80 / 350 * 100}%"></i></div></div>
-      <p>And that is only the start. Training also stores a gradient and optimizer state for every parameter, plus the activations.</p>
-      <div class="key"><p>Even a model that does fit would take years to train on one GPU. So we train on thousands, and the question is <b>how to split the work between them</b>. The paper presents three ways and shows how to combine them.</p></div>
+      <p>And that is only the start. Training also stores a gradient and optimizer state for every parameter, plus the activations.</p>`);
+    api.quote(el, {
+      src: 'From the paper · §1, p. 1',
+      html: '<p>[…] even if we are able to fit the model in a single GPU (e.g., by swapping parameters between host and device memory [38]), the high number of compute operations required can result in <mark class="r">unrealistically long training times</mark> (e.g., training GPT-3 with 175 billion parameters [11] would require <mark class="r">approximately 288 years</mark> with a single V100 NVIDIA GPU). This calls for parallelism.</p>',
+      legend: 'Red = how long training would take on one GPU.',
+    });
+    api.html(el, `<div class="key"><p>Even a model that does fit would take hundreds of years to train on one GPU. So we train on thousands, and the question is <b>how to split the work between them</b>. The paper presents three ways and shows how to combine them.</p></div>
       <h3>A short glossary before you read</h3><dl class="dl">
       <dt>weights</dt><dd>The numbers the model learns.</dd>
       <dt>forward / backward</dt><dd>The forward pass computes the output. The backward pass computes the gradients, and the optimizer uses them to update the weights.</dd>
