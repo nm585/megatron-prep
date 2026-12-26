@@ -27,7 +27,8 @@
   function byRows(t) {
     const parts = split(4, t).map(([a, b]) => { const XA = mul(cols(X, a, b), A.slice(a, b)); return { from: a, to: b, XA, Y: gelu(XA) }; });
     const sum = parts.map(p => p.XA).reduce(add);
-    return { parts, sum, right: gelu(sum), wrong: parts.map(p => p.Y).reduce(add) };
+    const right = gelu(sum);
+    return { parts, sum, right, wrong: parts.map(p => p.Y).reduce(add), Z: mul(right, B) }; // Z: ממשיכים מהסדר הנכון עד הפלט
   }
   const TP = { X, A, B, mul, add, gelu, single, byColumns, byRows };
   root.TP = TP; if (typeof module !== 'undefined') module.exports = TP;

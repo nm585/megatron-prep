@@ -6,13 +6,16 @@ Views.pp = function (el, api) {
   const play = api.make('div', 'play'), btn = api.make('button', 'main', 'Play'), range = api.make('input'), say = api.make('p', 'say'), facts = api.make('div', 'facts');
   btn.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'pp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulation'); play.append(btn, range); say.setAttribute('aria-live', 'polite');
   sim.append(layers, ctl, lanes, lgd, play, say, facts); el.append(sim);
-  let cuts = [3, 6, 9], micro = 4, s, raf = 0, full = 0;
+  let cuts = [3, 6, 9], micro = 4, s, raf = 0, full = 0, result = { say: '', facts: '' }; // התוצאה נחשפת רק בסוף ההרצה, לא בזמן הבחירה
   const num = v => `<bdi>${v}</bdi>`;
   for (let i = 1; i <= 12; i++) { const b = api.make('button', '', String(i)); b.type = 'button'; b.onclick = () => {
     if (i === 12) return;
     if (cuts.includes(i)) cuts = cuts.filter(c => c !== i); else if (cuts.length < 3) cuts = [...cuts, i]; else { say.textContent = 'There are already four parts. Undo one cut to add another.'; return; }
     build(); }; layers.append(b); }
-  const at = q => { const t = q * full; range.value = q * 1000; lanes.querySelectorAll('.past').forEach(e => { e.style.width = q * 100 + '%'; }); lanes.querySelectorAll('i').forEach(e => { const a = +e.dataset.a, b = +e.dataset.b; e.style.display = t > a ? 'block' : 'none'; e.style.width = (Math.min(b, t) - a) / full * 100 + '%'; }); };
+  const at = q => { const t = q * full; range.value = q * 1000; lanes.querySelectorAll('.past').forEach(e => { e.style.width = q * 100 + '%'; }); lanes.querySelectorAll('i').forEach(e => { const a = +e.dataset.a, b = +e.dataset.b; e.style.display = t > a ? 'block' : 'none'; e.style.width = (Math.min(b, t) - a) / full * 100 + '%'; });
+    const done = q >= 1, text = done ? result.say : q > 0 ? 'Watch who works and who waits.' : 'Press Play to send the batch through the GPUs.';
+    if (say.innerHTML !== text) say.innerHTML = text; // aria-live: לא לכתוב שוב את אותו משפט בכל פריים
+    if (facts.hidden === done) { facts.hidden = !done; facts.innerHTML = done ? result.facts : ''; } };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; btn.textContent = 'Play'; };
   const run = () => {
     if (raf) return stop();
@@ -26,13 +29,13 @@ Views.pp = function (el, api) {
     [...layers.children].forEach((b, i) => { const g = s.stages.findIndex(x => i + 1 >= x.from && i + 1 <= x.to), x = s.stages[g]; b.className = [g % 2 ? 'alt' : '', cuts.includes(i + 1) ? 'cut' : '', x.from === i + 1 ? 'first' : '', x.to === i + 1 ? 'last' : ''].join(' '); b.setAttribute('aria-label', `Layer ${i + 1}, on GPU ${g + 1}${i < 11 ? (cuts.includes(i + 1) ? '. Undo the cut after it' : '. Cut after it') : ''}`); });
     lanes.innerHTML = s.stages.map((x, g) => `<div class="lane"><b>GPU ${g + 1}</b><div class="track"><div class="past"></div>${s.jobs.filter(j => j.stage === g).map(j => `<i class="${j.micro % 2 ? 'alt' : ''}" data-a="${j.start}" data-b="${j.end}" style="left:${j.start / full * 100}%">${j.micro + 1}</i>`).join('')}</div></div>`).join('');
     const sizes = s.stages.map(x => x.size), big = Math.max(...sizes), uneven = new Set(sizes).size > 1;
-    say.innerHTML = n === 1 ? 'With no cut, one GPU holds all the layers and works alone.'
+    result.say = n === 1 ? 'With no cut, one GPU holds all the layers and works alone.'
       : micro === 1 ? 'The batch moves as one block, so only one GPU works at any moment. We saved memory, but no time.'
       : uneven ? `The split is uneven. The GPU with ${big} layers is the slowest, and the others wait for it. This is why the paper gives each GPU an equal number of layers.`
       : 'The split is even. The only waiting left is at the start and end of the batch. What happens to it when you increase the number of microbatches?';
     const wait = s.idle.reduce((a, b) => a + b, 0) / (n * s.total);
-    facts.innerHTML = `<div><b>${num(`${s.total} / ${s.single}`)}</b><span>time units, compared with a single GPU</span></div><div><b>${num(s.speedup.toFixed(1) + '×')}</b><span>speedup with ${n} GPUs, without communication time</span></div><div><b>${num(Math.round(wait * 100) + '%')}</b><span>of the time GPUs are waiting, on average</span></div><div><b>${num(`${big} / 12`)}</b><span>layers on the busiest GPU</span></div>`;
-    at(1);
+    result.facts = `<div><b>${num(`${s.total} / ${s.single}`)}</b><span>time units, compared with a single GPU</span></div><div><b>${num(s.speedup.toFixed(1) + '×')}</b><span>speedup with ${n} GPUs, without communication time</span></div><div><b>${num(Math.round(wait * 100) + '%')}</b><span>of the time GPUs are waiting, on average</span></div><div><b>${num(`${big} / 12`)}</b><span>layers on the busiest GPU</span></div>`;
+    at(0);
   }
   api.choice(ctl, { legend: 'Number of microbatches', value: micro, options: [1, 2, 3, 4, 6, 12].map(v => ({ v, t: String(v) })), onChange: v => { micro = v; build(); } });
   const eq = api.make('fieldset', '', '<legend>Even cut</legend>'), row = api.make('div', 'row');
