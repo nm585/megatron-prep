@@ -1,8 +1,16 @@
 // אחראי: Claude. רענון: אותם סימולטורים מההכנה בבית, מתוך js/views.
 {
   const part = 'Part 1: Megatron';
+  // לפי נבו (26.12.2026): ליד כל סימולטור מהבית, ברבע הרוחב, אותה עבודה על GPU יחיד, כדי לראות מה נחסך ומה המחיר.
+  // רק נקודת ההשוואה, בלי מספרי הסימולטור עצמו, כדי לא לחשוף את התשובה לפני ההרצה.
+  const box = (h, facts, note) => `<h3>For comparison: one GPU</h3><p class="note">${h}</p><div class="facts">${facts.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div><p class="note">${note}</p>`;
+  const one = {
+    dp: () => { const n = DP.DATA.length; return box('The same batch and the same model, with no split.', [[`<bdi>${n}</bdi>`, `examples, one after another`], ['100%', 'of the model in memory'], ['None', 'communication: there is nobody to talk to']], `DP cuts the time per GPU, but each GPU still holds 100% of the model. The price is one all-reduce per batch.`); },
+    pp: () => { const s = PP.schedule({}); return box('All 12 layers on one GPU, 12 examples.', [[`<bdi>${s.single}</bdi>`, 'time units for the batch'], ['12 / 12', 'layers in memory'], ['0%', 'of the time waiting']], 'PP cuts the memory per GPU. Run the simulator and compare its time with this number.'); },
+    tp: () => { const r = TP.single(), w = TP.A.flat().length + TP.B.flat().length; return box('Both matrices on one GPU, the same token.', [[`<bdi>${w}</bdi>`, `weights in memory, out of ${w}`], ['None', 'communication inside the block'], [`<bdi>${r.Z[0].map(v => v.toFixed(2).replace('-', '−')).join(', ')}</bdi>`, 'the output Z']], 'TP cuts the weights per GPU and gives the same Z. The price: the GPUs must add their results in every block.'); },
+  };
   const add = (axis, id, title, q, talk, notes) => Book.add({ id, part, title, minutes: 3, axis, render(el, api) {
-    api.html(el, `<p>${q}</p>`); const stop = Views[axis](el, api, { fixed: true });
+    api.html(el, `<p>${q}</p>`); const row = api.make('div', 'vs1'), main = api.make('div'), side = api.make('aside', 'one', one[axis]()); row.append(main, side); el.append(row); const stop = Views[axis](main, api, { fixed: true });
     Talk.discuss(el, api, talk);
     Talk.notes(el, api, notes);
     const box = api.make('details', 'more', '<summary>Optional: read the paragraph from home again</summary>'); api.quote(box, QUOTES[axis]); el.append(box); return stop;
