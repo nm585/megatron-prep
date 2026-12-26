@@ -75,5 +75,6 @@ test('TP with row sharding must sum partial results before GeLU', () => {
     const { right, wrong } = TP.byRows(count);
     assert.ok(maxDifference(right, single.Y) < tolerance);
     assert.ok(maxDifference(wrong, single.Y) > tolerance);
+    assert.ok(maxDifference(TP.byRows(count).Z, single.Z) < tolerance);
   }
 });

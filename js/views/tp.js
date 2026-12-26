@@ -28,15 +28,25 @@ Views.tp = function (el, api, opts = {}) { // opts.fixed: בשיעור מספר 
     } };
   }
   function rows() {
-    const r = TP.byRows(t);
+    const r = TP.byRows(t), bad = (a, j) => Math.abs(r.wrong[0][j] - r.right[0][j]) > 0.005 ? 'bad' : '';
+    // קודם הדרך השגויה (GeLU לפני החיבור) ושהיא שגויה, ואז ממשיכים בסדר הנכון עד הפלט
+    if (t === 1) return { text: ['With one GPU there is nothing to cut. Choose 2 or 4.', 'The whole computation is in one place, so GeLU sees the full sum and the result is right.'], draw(i) {
+      return i === 0 ? `<div class="eq">${mx(L('X'), TP.X)}${mx(L('A'), TP.A)}</div>` : `<div class="eq">${mx(L('XA'), one.XA)}${mx('After ' + L('GeLU'), one.Y)}</div>`;
+    } };
     const text = [
-      t === 1 ? 'With one GPU there is nothing to cut. Choose 2 or 4.' : `This time cut A by rows. Each GPU gets ${4 / t} rows, and only the matching part of X.`,
-      t === 1 ? 'The whole computation is in one place, so there is no problem.' : 'Every cell of XA is a sum over all the rows of A. So each GPU has only a partial sum in every cell, and no cell is final yet.',
-      t === 1 ? 'The results are identical.' : 'If we apply GeLU now and add up later, the result is wrong: the GeLU of a sum is not the sum of GeLUs. To fix it we must add up <b>before</b> GeLU, and that is extra communication in the middle of the block.'];
+      `This time cut A by rows. Each GPU gets ${4 / t} rows, and only the matching part of X.`,
+      'Every cell of XA is a sum over all the rows of A. So each GPU has only a partial sum in every cell, and no cell is final yet.',
+      'First we try the tempting way: each GPU applies GeLU to its own partial sum, and only then we add up.',
+      'Compare with one GPU. The red cells are wrong: the GeLU of a sum is not the sum of GeLUs.',
+      'The fix: first add up the partial sums, and only then apply GeLU. Now every cell matches one GPU. The price is extra communication in the middle of the block.',
+      'Now the block can go on as usual: multiply by B. The output is identical to a single GPU. But the GPUs had to talk in the middle of the block, before GeLU.'];
     return { text, draw(i) {
       if (i === 0) return `<div class="eq">${mx(L('X'), TP.X, '', (a, j) => 'c' + Math.floor(j / (4 / t)))}${mx(L('A'), TP.A, '', a => 'c' + Math.floor(a / (4 / t)))}</div>`;
       if (i === 1) return `<div class="tpg">${r.parts.map((p, k) => card(k, mx('Partial sum of ' + L('XA'), p.XA, 'g' + k))).join('')}</div>`;
-      return `<div class="eq">${mx('Right: add up, then ' + L('GeLU'), r.right)}</div><div class="eq">${mx('Wrong: ' + L('GeLU') + ', then add up', r.wrong, '', (a, j) => Math.abs(r.wrong[0][j] - r.right[0][j]) > 0.005 ? 'bad' : '')}</div>`;
+      if (i === 2) return `<div class="tpg">${r.parts.map((p, k) => card(k, mx('Partial sum of ' + L('XA'), p.XA, 'g' + k) + mx(L('GeLU') + ' of my partial sum', p.Y, 'g' + k))).join('')}</div>`;
+      if (i === 3) return `<div class="eq">${mx('Wrong: ' + L('GeLU') + ', then add up', r.wrong, '', bad)}${mx('Check: one ' + L('GPU'), one.Y)}</div>`;
+      if (i === 4) return `<div class="eq">${mx('Add up first: ' + L('XA') + ' in full', r.sum)}${mx('Right: then ' + L('GeLU'), r.right)}${mx('Check: one ' + L('GPU'), one.Y)}</div>`;
+      return `<div class="eq">${mx(L('Y') + ', from the right order', r.right)}${mx(L('B'), TP.B)}${mx('The output ' + L('Z'), r.Z)}${mx('Check: one ' + L('GPU'), one.Z)}</div>`;
     } };
   }
   function build() {
