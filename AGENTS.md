@@ -52,7 +52,7 @@ Sim files expose a global and also export for Node:
 - Pages are `lang="en" dir="ltr"`. Do not add `dir="rtl"` or `direction:rtl`. ArrowRight moves forward.
 - Colours are fixed across the course: purple = DP (`--dp`), orange = PP (`--pp`), teal = TP (`--tp`). Do not use them for anything else.
 - Works at 360px wide with no sideways page scroll, in light and dark, by keyboard alone, and with reduced motion. Touch targets 44px.
-- **Teaching boundary (home site only, not `lesson/`).** Home preparation covers only: what each method splits, what each GPU holds, and that a pipeline waits at the start and end of a batch. Kept for class, so never mention in our own text: names of collective operations (all-reduce etc.), the bubble formula, GPipe, 1F1B, interleaving, results. They may appear only inside quotes from the paper.
+- **Teaching boundary (home site only, not `lesson/`).** Home preparation covers only: what each method splits, what each GPU holds, and that a pipeline waits at the start and end of a batch. Kept for class, so never mention in our own text: names of collective operations other than all-reduce (Nevo decided on 26.12.2026 that the DP step names the all-reduce), the bubble formula, GPipe, 1F1B, interleaving, results. They may appear only inside quotes from the paper.
 - Do not edit the wording of `js/quotes.js`.
 - Step 8 is a deliberate blank placeholder. Do not add content to it. No secrets or personal data in the repo.
 - Every number shown must be computed by the sim or come from the paper.

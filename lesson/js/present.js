@@ -17,7 +17,7 @@ window.presentMode = function (el, api) {
   status.setAttribute('role', 'status');
   jumps.hidden = true;
   jumps.append(previous, next);
-  toolbar.append(toggle, jumps, status);
+  toolbar.append(toggle, status); // לפי נבו (26.12.2026): בלי כפתורי Previous/Next part בראש העמוד. החצים במקלדת עדיין עוברים בין החלקים
   el.append(toolbar);
 
   const selector = '.quote, .src, .sim, .discuss';

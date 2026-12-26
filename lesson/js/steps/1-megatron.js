@@ -2,11 +2,13 @@
 Book.add({
   id: 'ptdp', part: 'Part 1: Megatron', title: 'What is Megatron: the three methods together', minutes: 10,
   render(el, api) {
-    api.html(el, `<p>Megatron-LM is a system by NVIDIA for training large language models. The first version split each layer across GPUs, which is TP. Our paper adds PP and DP, and shows how to run all three together on thousands of GPUs. This combination is called <b>PTD-P</b>, for pipeline, tensor and data parallelism.</p>
-      <h3>Why no single method is enough</h3>
-      <div class="why"><div data-axis="tp"><b>TP</b><p>Fits large layers in memory, but communicates in every layer. So it stays inside one server.</p></div><div data-axis="pp"><b>PP</b><p>Spreads the model over several servers and communicates little, but some GPUs wait.</p></div><div data-axis="dp"><b>DP</b><p>Processes more examples in parallel and communicates once per batch, but saves no memory.</p></div></div>
-      <p>The order is from the inside out: TP inside each stage, PP between the stages, and DP copies the whole structure.</p>
-      <p class="note">Two names to know: <b>NVLink</b> is the fast link between GPUs inside one server. <b>InfiniBand</b> is the network between servers, and it is slower.</p>`);
+    // לפי נבו (26.12.2026): במקום המלל, קטע קריאה מהמאמר על התקשורת ב-Megatron. הנוסח נבדק מול arXiv 2104.04473
+    Talk.read(el, api, {
+      src: 'Reading · 3 minutes · §1, p. 2 and §3.3.1, p. 6',
+      html: '<p>In particular, we show how to combine pipeline, tensor, and data parallelism, a technique we call PTD-P, to train large language models with good computational performance (52% of peak device throughput) on 1000s of GPUs. Our method leverages the combination of <mark class="y">pipeline parallelism across multi-GPU servers, tensor parallelism within a multi-GPU server</mark>, and data parallelism, to practically train models with a trillion parameters with graceful scaling in an optimized cluster environment with high-bandwidth links between GPUs on the same server and across servers.</p><p>[…]</p><p>The amount of communication performed between different GPUs is also affected by the values of p and t. Pipeline model parallelism features <mark class="g">cheaper point-to-point communication</mark>. Tensor model parallelism, on the other hand, uses <mark class="r">all-reduce communication</mark> (two all-reduce operations each in the forward and backward pass, see §2.3).</p><p>[…]</p><p>Takeaway #1: When considering different forms of model parallelism, <mark class="b">tensor model parallelism should generally be used up to degree g when using g-GPU servers</mark>, and then pipeline model parallelism can be used to scale up to larger models across servers.</p>',
+      legend: 'Yellow = where each method runs. Green and red = why: PP sends little, TP talks in every layer. Blue = the rule the paper gives.',
+    });
+    api.html(el, '<p class="note">Two names to know: <b>NVLink</b> is the fast link between GPUs inside one server. <b>InfiniBand</b> is the network between servers, and it is slower.</p>');
     const stop = partitionSim(el, api);
     Talk.discuss(el, api, { q: 'Follow one GPU. Which of its three groups does it talk to the most, and which one could sit far away?', a: ['The most', 'Its TP group: it combines results in every layer, for every microbatch. So this group stays inside one server.'], b: ['Far away', 'Its DP group: it talks once per batch. The pipeline is in between, one message per microbatch.'] });
     Talk.then(el, api, 'We have the full picture. Now we look at the price of each part of it.');
