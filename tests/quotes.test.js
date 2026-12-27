@@ -61,7 +61,7 @@ for (const dir of ['js/steps', 'lesson/js/steps']) {
   for (const file of readdirSync(join(root, dir)).filter(name => name.endsWith('.js'))) {
     const path = `${dir}/${file}`;
     const source = read(path);
-    const calls = [...source.matchAll(/Talk\.read\(el, api, \{|api\.quote\(el, \{/g)];
+    const calls = [...source.matchAll(/Talk\.read\(el, api, \{|api\.quote\(\w+, \{/g)];
     for (const call of calls) {
       const entry = source.slice(call.index + call[0].length).match(/^[\s\S]*?\n\s*\}\);/)?.[0];
       assert.ok(entry, `Cannot read inline quote in ${path}`);
