@@ -61,20 +61,37 @@
   };
 
   const $ = id => document.getElementById(id);
-  let cur = -1, cleanup = null;
+  let cur = -1, cleanup = null, door = false, open = false;
+  // צעדים עם hidden: true הם "דלת סתרים": מדלגים עליהם עד שהמציג לוחץ על אזור הזמן בצעד שלפניהם ואז על Next.
+  // הלחיצה לא נשמרת: בטעינה הבאה הדלת שוב סגורה. קישור ישיר לצעד נסתר פותח אותה.
+  const shown = s => !s.hidden || open;
+  const ahead = () => { if (door && steps[cur + 1]?.hidden) return cur + 1; for (let j = cur + 1; j < steps.length; j++) if (shown(steps[j])) return j; return -1; };
+  const behind = () => { for (let j = cur - 1; j >= 0; j--) if (shown(steps[j])) return j; return -1; };
+  const forward = () => { const j = ahead(); if (j < 0) return; if (steps[j].hidden) open = true; go(j); };
+  function where(i) {
+    const s = steps[i], list = steps.filter(shown), left = steps.slice(i).filter(shown).reduce((a, x) => a + x.minutes, 0);
+    const time = s.optional ? `Optional · about ${s.optional} min` : `${s.minutes ? s.minutes + ' min' : 'Optional'} · about ${left} min left`;
+    $('where').innerHTML = `<b>${s.part ? s.part + ' · ' : ''}Step ${list.indexOf(s) + 1} of ${list.length}</b>`;
+    if (open || !steps[i + 1]?.hidden) return $('where').append(make('span', '', time));
+    // הדלת קיימת רק בצעד שלפני הצעדים הנסתרים. היא נראית כמו הטקסט הרגיל
+    const b = make('button', 'door', time); b.type = 'button'; b.setAttribute('aria-pressed', String(door)); b.setAttribute('aria-label', `${time}. Extra steps`);
+    b.onclick = () => { door = !door; b.setAttribute('aria-pressed', String(door)); $('next').disabled = ahead() < 0; };
+    $('where').append(b);
+  }
   function show(i) {
     if (typeof cleanup === 'function') cleanup(); cleanup = null;
     $('cover').hidden = i >= 0; $('book').hidden = i < 0; cur = i;
     if (i < 0) return;
     const s = steps[i], el = $('step'), seen = store.get('seen', []);
+    if (s.hidden) open = true;
     if (!seen.includes(s.id)) store.set('seen', [...seen, s.id]);
     store.set('at', s.id);
     $('book').dataset.axis = s.axis || '';
-    $('where').innerHTML = `<b>${s.part ? s.part + ' · ' : ''}Step ${i + 1} of ${steps.length}</b><span>${s.optional ? `Optional · about ${s.optional} min` : `${s.minutes ? s.minutes + ' min' : 'Optional'} · about ${steps.slice(i).reduce((a, x) => a + x.minutes, 0)} min left`}</span>`;
-    $('bar').replaceChildren(...steps.map((x, j) => { const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'); b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `Step ${j + 1}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => go(j); return b; }));
+    where(i);
+    $('bar').replaceChildren(...steps.flatMap((x, j) => { if (!shown(x)) return []; const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'), n = steps.filter(shown).indexOf(x) + 1; b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `Step ${n}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => go(j); return [b]; }));
     el.replaceChildren(make('h2', '', s.title));
     cleanup = s.render(el, api);
-    $('back').disabled = false; $('next').disabled = i === steps.length - 1;
+    $('back').disabled = false; $('next').disabled = ahead() < 0;
     scrollTo(0, 0);
   }
   const go = i => { location.hash = i < 0 ? '' : steps[i].id; };
@@ -82,18 +99,18 @@
 
   window.Book = {
     steps, store, api,
-    // { id, title, minutes, optional?: דקות של צעד רשות (אז minutes: 0), part?, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
+    // { id, title, minutes, optional?: דקות של צעד רשות (אז minutes: 0), hidden?: צעד מאחורי דלת הסתרים, part?, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
     add(s) { steps.push(s); },
     start() {
       $('start').onclick = () => go(0);
       const at = steps.findIndex(s => s.id === store.get('at', ''));
       if (at > 0) { $('resume').hidden = false; $('resume').onclick = () => go(at); }
-      const extra = steps.filter(s => s.optional).length; // צעדים אופציונליים לא נספרים בזמן
-      $('mins').textContent = `About ${steps.reduce((a, s) => a + s.minutes, 0)} minutes · ${steps.length - extra} steps${extra ? `, and ${extra} optional steps` : ''}`;
-      $('back').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+      const all = steps.filter(s => !s.hidden), extra = all.filter(s => s.optional).length; // צעדים אופציונליים לא נספרים בזמן, וצעדים נסתרים לא נספרים בכלל
+      $('mins').textContent = `About ${all.reduce((a, s) => a + s.minutes, 0)} minutes · ${all.length - extra} steps${extra ? `, and ${extra} optional steps` : ''}`;
+      $('back').onclick = () => go(behind()); $('next').onclick = forward;
       addEventListener('hashchange', route);
       // חץ ימינה מתקדם. לא חוטפים מקשים משדות, סליידרים ווידאו.
-      addEventListener('keydown', e => { if (cur < 0 || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,video,[tabindex]')) return; if (e.key === 'ArrowRight' && cur < steps.length - 1) go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+      addEventListener('keydown', e => { if (cur < 0 || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,video,[tabindex]')) return; if (e.key === 'ArrowRight') forward(); if (e.key === 'ArrowLeft') go(behind()); });
       route();
     },
   };
