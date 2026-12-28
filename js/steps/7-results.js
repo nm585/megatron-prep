@@ -26,7 +26,7 @@
   // ניחוש ואז חשיפה. לפי נבו (28.12.2026): הקטע מהמאמר משמאל והפיגר מימין, כך ששניהם נראים יחד.
   // מחזיר את העמודה של הציטוט, ואת המיכל שנחשף לאישור הקריאה.
   function guess(el, api, { figure, pair, question, alt, rule }) {
-    const block = api.make('section', 'sim', `<h3>Guess first · comparing ${ltr(pair)}</h3><p>${question}</p>`);
+    const block = api.make('section', 'sim', `<h3>Guess first · comparing ${ltr(pair)}</h3><p>${question}</p><p class="note">Next opens after you read what the paper says and tick the box at the end.</p>`);
     const label = open => `${open ? 'Hide' : 'Show'} the figure and what the paper says`;
     const reveal = api.make('button', 'main', label(false)), answer = api.make('div', '', `<div class="side2"><div class="said"></div>
       <div><div class="fig"><img src="assets/figures/fig${figure}.png" alt="${alt}"><p class="note">Figure ${ltr(figure)} in the paper · measured throughput per GPU</p></div>
