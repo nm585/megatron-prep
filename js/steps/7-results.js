@@ -19,7 +19,12 @@
         legend: 'Each experiment keeps the model and the number of GPUs the same, and changes only how they are split.',
       });
       api.html(el, '<div class="key"><p>Next come three pairs: TP and PP, PP and DP, TP and DP. For each pair, guess first. Then see what the paper measured and what it concludes.</p></div>');
-      return readConfirm(el, api, 'found-intro');
+      const stop = readConfirm(el, api, 'found-intro');
+      api.quiz(el, { id: 'found-intro', q: 'In the experiments of §5.4, what stays the same and what changes?', options: [
+        { t: 'The model and the number of GPUs stay the same. Only the way the GPUs are split changes.', ok: true, why: 'That is how the paper isolates each choice. Any change in throughput comes from the split itself.' },
+        { t: 'The split stays the same, and the number of GPUs grows.', why: 'That is the scaling experiment of Table 1. In §5.4 the paper uses the same number of GPUs for a given model.' },
+        { t: 'The model grows, and the split stays the same.', why: 'In §5.4 each experiment uses one model and changes only the parallel configuration.' }] });
+      return stop;
     },
   });
 
@@ -72,7 +77,12 @@
         html: '<p>The empirical results in Figure 13 show the importance of using both tensor and pipeline model parallelism in conjunction to train a 161-billion-parameter GPT model (32 transformer layers to support pipeline-parallel size of 32, 128 attention heads, hidden size of 20480) with low communication overhead and high compute resource utilization. We observe that <mark class="g">tensor model parallelism is best within a node</mark> (DGX A100 server) due to its expensive all-reduce communication. Pipeline model parallelism, on the other hand, uses much cheaper point-to-point communication that can be performed across nodes without bottlenecking the entire computation. However, with pipeline parallelism, <mark class="r">significant time can be spent in the pipeline bubble</mark>: the total number of pipeline stages should thus be limited so that the number of microbatches in the pipeline is a reasonable multiple of the number of pipeline stages. Consequently, we see peak performance when the tensor-parallel size is equal to the number of GPUs in a single node (8 with DGX A100 nodes). This result indicates that neither tensor model parallelism (used by Megatron [40]) nor pipeline model parallelism (used by PipeDream [30] and others) in isolation can match the performance of using both techniques in conjunction.</p>',
         legend: 'Green = where TP works best. Red = the cost of too many pipeline stages. A node is one server.',
       });
-      return readConfirm(answer, api, 'found-tp-pp');
+      const stop = readConfirm(answer, api, 'found-tp-pp');
+      api.quiz(answer, { id: 'found-tp-pp', q: 'Why is TP best inside one server?', options: [
+        { t: 'TP combines results in every layer of every microbatch, and the links inside a server are faster.', ok: true, why: 'The paper calls its all-reduce communication expensive. Across servers it would use the slower links all the time.' },
+        { t: 'Because a server cannot hold more than one pipeline stage.', why: 'A server can hold several stages. The reason is how often TP communicates.' },
+        { t: 'Because TP does not communicate at all inside a server.', why: 'TP communicates in every layer. Inside a server this happens over fast links.' }] });
+      return stop;
     },
   });
 
@@ -93,7 +103,12 @@
         html: '<p>We see that for each batch size, <mark class="r">the throughput decreases as the pipeline-parallel size increases</mark>, matching our analytical model from §3.3. Pipeline model parallelism should be used primarily to support the training of large models that do not fit on a single worker, and <mark class="g">data parallelism should be used to scale up training</mark>.</p>',
         legend: 'Red = what more stages do to throughput. Green = what to use instead.',
       });
-      return readConfirm(answer, api, 'found-pp-dp');
+      const stop = readConfirm(answer, api, 'found-pp-dp');
+      api.quiz(answer, { id: 'found-pp-dp', q: 'A model fits on 2 GPUs, and you have 64. How should you use them, according to §5.4.2?', options: [
+        { t: 'Use just the stages needed for the model to fit, and use the rest of the GPUs for DP copies.', ok: true, why: 'Throughput drops as the number of pipeline stages grows. The paper uses pipeline parallelism mainly to fit large models, and data parallelism to scale up.' },
+        { t: 'Split the model into 64 pipeline stages, one on each GPU.', why: 'More stages mean more waiting, and Figure 14 shows lower throughput.' },
+        { t: 'Use only 2 GPUs, because the model already fits.', why: 'The other 62 GPUs can work as copies of the model and speed up training.' }] });
+      return stop;
     },
   });
 
@@ -114,8 +129,13 @@
         html: '<p>With larger batch sizes and a microbatch size of 1, <mark class="g">data-parallel communication is infrequent</mark>; the all-to-all communication required in tensor model parallelism needs to be performed for <mark class="r">every microbatch</mark> in a batch. This all-to-all communication with tensor model parallelism dominates end-to-end training time, especially when communication needs to be performed across multi-GPU nodes. Additionally, as the tensor-model-parallel size increases, we perform smaller matrix multiplications on every GPU, decreasing utilization on each GPU.</p><p>We should note that although data parallelism can lead to efficient scaling, we cannot use data parallelism in isolation for very large models with a limited training batch size because of a) insufficient memory capacity, and b) scaling limitations of data parallelism (e.g., GPT-3 was trained to convergence with a batch size of 1536. Data parallelism thus supports parallelization to only 1536 GPUs; however, roughly 10,000 GPUs were used to train this model in a reasonable amount of time).</p>',
         legend: 'Green = how often DP talks. Red = how often TP talks. The second paragraph says why DP alone is not enough.',
       });
-      api.html(el, '<div class="key"><p><b>Together:</b> TP inside a server, PP between servers, and DP with the GPUs that are left. Every configuration balances memory, waiting and communication.</p></div>');
-      return readConfirm(answer, api, 'found-tp-dp');
+      api.html(answer, '<div class="key"><p><b>Together:</b> TP inside a server, PP between servers, and DP with the GPUs that are left. Every configuration balances memory, waiting and communication.</p></div>');
+      const stop = readConfirm(answer, api, 'found-tp-dp');
+      api.quiz(answer, { id: 'found-tp-dp', q: 'With a large batch, why does TP across servers cost more than DP?', options: [
+        { t: 'TP must communicate for every microbatch. DP communicates only once per batch.', ok: true, why: 'The paper says that TP communication dominates training time, above all across servers. DP communication is infrequent with a large batch.' },
+        { t: 'Because DP sends no data between servers.', why: 'DP does send data between servers, but only once per batch.' },
+        { t: 'Because TP needs more memory than DP.', why: 'TP needs less memory on each GPU. Its problem is how often it communicates.' }] });
+      return stop;
     },
   });
 })();

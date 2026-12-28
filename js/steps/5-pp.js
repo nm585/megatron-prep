@@ -9,6 +9,10 @@ Book.add({
     const stop = Views.pp(el, api);
     api.html(el, '<p class="note">This simulation shows only the forward pass. In class we will add the backward pass and work out what the bubble costs.</p>');
     api.ask(el, this.answers[0]);
+    api.quiz(el, { id: 'pp-why', q: 'Why do we finish all the microbatches of a batch before we update the weights?', options: [
+      { t: 'So that every microbatch goes forward and backward with the same weights.', ok: true, why: 'If the weights change in the middle, a microbatch can go forward with one set of weights and backward with another. The price is the waiting at the start and end of the batch.' },
+      { t: 'Because the last GPU has no memory left.', why: 'The reason is the weights, not memory. Updating in the middle would mix two versions of the weights.' },
+      { t: 'Because the GPUs can only update together with the next batch.', why: 'Each GPU can update its own layers. We wait so that no microbatch sees two different versions of the weights.' }] });
     return stop;
   },
 });
