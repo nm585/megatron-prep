@@ -35,7 +35,7 @@ Book.add({
 });
 ```
 
-`api` offers: `html(el, html)`, `video(el, {src,title,minutes})`, `quote(el, QUOTES.dp)`, `quiz(el, {id,q,options:[{t,ok,why}]})`, `ask(el, {id,label})`, `choice(el, {legend,options:[{v,t}],value,onChange})`, `player(el, {count,draw,ms})`, `store.get/set/clear`, `make(tag,cls,html)`.
+`api` offers: `html(el, html)`, `video(el, {src,title,minutes})`, `quote(el, QUOTES.dp)`, `quiz(el, {id,q,options:[{t,ok,why}]})`, `ask(el, {id,label})`, `choice(el, {legend,options:[{v,t}],value,onChange})`, `player(el, {count,draw,ms})`, `hold(id)` (blocks Next until the returned function is called; saved as `read:<id>`), `store.get/set/clear`, `make(tag,cls,html)`.
 
 Storage keys: `ans:<id>` for free text, `quiz:<id>` for the chosen option.
 

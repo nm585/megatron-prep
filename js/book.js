@@ -47,6 +47,13 @@
       f.append(row); el.append(f); paint(value); return paint;
     },
 
+    // עוצר את Next עד שהצעד קורא לפונקציה שחוזרת. האישור נשמר ב-read:<id>, כך שבחזרה לצעד הוא כבר פתוח.
+    hold(id) {
+      if (store.get('read:' + id, false)) return () => {};
+      held = true; document.getElementById('next').disabled = true;
+      return () => { store.set('read:' + id, true); held = false; document.getElementById('next').disabled = ahead() < 0; };
+    },
+
     // נגן צעדים: draw(i) מצייר את שלב i, מ-0 עד count-1. מחזיר { go, stop }.
     player(el, { count, draw, ms = 2600 }) {
       const box = make('div', 'play'), n = make('span'); let i = 0, t = 0;
@@ -61,13 +68,13 @@
   };
 
   const $ = id => document.getElementById(id);
-  let cur = -1, cleanup = null, door = false, open = false;
+  let cur = -1, cleanup = null, door = false, open = false, held = false; // held: הצעד הנוכחי עוצר את Next עד אישור קריאה
   // צעדים עם hidden: true הם "דלת סתרים": מדלגים עליהם עד שהמציג לוחץ על אזור הזמן בצעד שלפניהם ואז על Next.
   // הלחיצה לא נשמרת: בטעינה הבאה הדלת שוב סגורה. קישור ישיר לצעד נסתר פותח אותה.
   const shown = s => !s.hidden || open;
   const ahead = () => { if (door && steps[cur + 1]?.hidden) return cur + 1; for (let j = cur + 1; j < steps.length; j++) if (shown(steps[j])) return j; return -1; };
   const behind = () => { for (let j = cur - 1; j >= 0; j--) if (shown(steps[j])) return j; return -1; };
-  const forward = () => { const j = ahead(); if (j < 0) return; if (steps[j].hidden) open = true; go(j); };
+  const forward = () => { const j = ahead(); if (j < 0 || held) return; if (steps[j].hidden) open = true; go(j); };
   function where(i) {
     const s = steps[i], list = steps.filter(shown), left = steps.slice(i).filter(shown).reduce((a, x) => a + x.minutes, 0);
     const time = s.optional ? `Optional · about ${s.optional} min` : `${s.minutes ? s.minutes + ' min' : 'Optional'} · about ${left} min left`;
@@ -75,11 +82,11 @@
     if (open || !steps[i + 1]?.hidden) return $('where').append(make('span', '', time));
     // הדלת קיימת רק בצעד שלפני הצעדים הנסתרים. היא נראית כמו הטקסט הרגיל
     const b = make('button', 'door', time); b.type = 'button'; b.setAttribute('aria-pressed', String(door)); b.setAttribute('aria-label', `${time}. Extra steps`);
-    b.onclick = () => { door = !door; b.setAttribute('aria-pressed', String(door)); $('next').disabled = ahead() < 0; };
+    b.onclick = () => { door = !door; b.setAttribute('aria-pressed', String(door)); $('next').disabled = held || ahead() < 0; };
     $('where').append(b);
   }
   function show(i) {
-    if (typeof cleanup === 'function') cleanup(); cleanup = null;
+    if (typeof cleanup === 'function') cleanup(); cleanup = null; held = false;
     $('cover').hidden = i >= 0; $('book').hidden = i < 0; cur = i;
     if (i < 0) return;
     const s = steps[i], el = $('step'), seen = store.get('seen', []);
@@ -88,10 +95,10 @@
     store.set('at', s.id);
     $('book').dataset.axis = s.axis || '';
     where(i);
-    $('bar').replaceChildren(...steps.flatMap((x, j) => { if (!shown(x)) return []; const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'), n = steps.filter(shown).indexOf(x) + 1; b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `Step ${n}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => go(j); return [b]; }));
+    $('bar').replaceChildren(...steps.flatMap((x, j) => { if (!shown(x)) return []; const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'), n = steps.filter(shown).indexOf(x) + 1; b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `Step ${n}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (!(held && j > cur)) go(j); }; return [b]; }));
     el.replaceChildren(make('h2', '', s.title));
     cleanup = s.render(el, api);
-    $('back').disabled = false; $('next').disabled = ahead() < 0;
+    $('back').disabled = false; $('next').disabled = held || ahead() < 0;
     scrollTo(0, 0);
   }
   const go = i => { location.hash = i < 0 ? '' : steps[i].id; };
