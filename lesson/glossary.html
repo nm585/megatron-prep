@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary: the class, Megatron-LM</title>
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/sims.css">
+</head>
+<body>
+<!-- אחראי: Claude. המילון המורחב של השיעור (לפי זיו, 28.12.2026): כל מה שבמילון של הבית, ועוד האותיות, לוחות הזמנים והתקשורת -->
+<main id="step">
+<h1>Glossary</h1>
+<p class="lead">All the terms of the class, by topic. It includes the home glossary, and adds the letters of the paper, the pipeline schedules and the communication.</p>
+<p><a href="#basics">Training basics</a> · <a href="#hardware">GPUs and servers</a> · <a href="#dp">Data parallelism</a> · <a href="#pp">Pipeline parallelism</a> · <a href="#tp">Tensor parallelism</a> · <a href="#together">All three together</a> · <a href="#letters">The letters</a> · <a href="#schedules">Pipeline schedules</a> · <a href="#comm">Communication</a> · <a href="#results">Measuring results</a></p>
+
+<h2 id="basics">Training basics</h2>
+<dl class="dl">
+<dt>weights (parameters)</dt><dd>The numbers the model learns. GPT-3 has 175 billion of them.</dd>
+<dt>layer</dt><dd>One part of the model. The input goes through the layers one after another.</dd>
+<dt>transformer block</dt><dd>The layer that language models repeat many times: attention, then an MLP.</dd>
+<dt>attention</dt><dd>The part of the block where each word takes information from the other words. It is made of heads that work side by side.</dd>
+<dt>MLP</dt><dd>The second part of the block: two matrix multiplications, A and then B, with GeLU between them.</dd>
+<dt>GeLU</dt><dd>A function that is not linear. It is applied to every number on its own.</dd>
+<dt>forward pass</dt><dd>Computing the output of the model from the input.</dd>
+<dt>backward pass</dt><dd>Going back through the layers to compute the gradients.</dd>
+<dt>gradient</dt><dd>For each weight: in which direction to change it, and by how much, to make the error smaller.</dd>
+<dt>optimizer, update</dt><dd>The step that changes the weights using the gradients. It happens once per batch.</dd>
+<dt>activations</dt><dd>Intermediate results of the forward pass. They are kept until the backward pass needs them.</dd>
+<dt>example</dt><dd>One input to train on, for example one sentence.</dd>
+<dt>batch</dt><dd>The examples of one training step. The weights are updated once per batch.</dd>
+<dt>microbatch</dt><dd>A small part of a batch. A pipeline sends the batch through in microbatches.</dd>
+</dl>
+
+<h2 id="hardware">GPUs and servers</h2>
+<dl class="dl">
+<dt>GPU (worker, device)</dt><dd>One processor that runs part of the training. In the paper each GPU has 80 GB of memory.</dd>
+<dt>server (node)</dt><dd>One computer with several GPUs. In the paper each server has 8 GPUs.</dd>
+<dt>links</dt><dd>GPUs inside one server talk over fast links. GPUs in different servers talk over a slower network.</dd>
+<dt>NVLink</dt><dd>The fast link between GPUs inside one server.</dd>
+<dt>InfiniBand</dt><dd>The network between servers. It is slower than NVLink.</dd>
+<dt>communication</dt><dd>Data that GPUs send to each other. While they wait for it, they do not compute.</dd>
+</dl>
+
+<h2 id="dp">Data parallelism (DP)</h2>
+<dl class="dl">
+<dt>data parallelism</dt><dd>Split the examples. Every GPU holds a full copy of the model and gets different examples of the batch.</dd>
+<dt>full model (copy)</dt><dd>All the layers and all the weights of the model, on one GPU.</dd>
+<dt>all-reduce</dt><dd>All the GPUs in a group send their numbers, and each one gets back the same result, for example the average. In DP it averages the gradients once per batch.</dd>
+</dl>
+
+<h2 id="pp">Pipeline parallelism (PP)</h2>
+<dl class="dl">
+<dt>pipeline parallelism</dt><dd>Split the layers. The first GPU holds the first layers, the next GPU holds the next layers, and so on.</dd>
+<dt>pipeline stage</dt><dd>A run of layers that sits on one GPU, or on a group of GPUs.</dd>
+<dt>microbatches in a pipeline</dt><dd>The batch flows through the stages in small pieces, like an assembly line. Each GPU passes its output to the next one.</dd>
+<dt>bubble</dt><dd>Time when GPUs in a pipeline wait. It happens at the start and at the end of every batch. Its size, compared with the working time, is (p − 1)/m.</dd>
+<dt>flush</dt><dd>Finishing all the microbatches of a batch before the weights are updated. It keeps training exact, and it causes the bubble.</dd>
+</dl>
+
+<h2 id="tp">Tensor parallelism (TP)</h2>
+<dl class="dl">
+<dt>tensor parallelism</dt><dd>Split each layer from the inside. Every GPU holds a part of the weights of every layer, and all of them work on the same examples.</dd>
+<dt>cut by columns, cut by rows</dt><dd>Two ways to split a weight matrix. In the MLP, A is cut by columns and B by rows, so GeLU can run on each part alone.</dd>
+<dt>partial result</dt><dd>What one GPU computes from its part of a layer. The parts are added together at the end of attention and at the end of the MLP.</dd>
+</dl>
+
+<h2 id="together">All three together</h2>
+<dl class="dl">
+<dt>PTD-P</dt><dd>The name the paper gives to using pipeline, tensor and data parallelism together.</dd>
+</dl>
+
+<h2 id="letters">The letters</h2>
+<dl class="dl">
+<dt>n</dt><dd>The total number of GPUs. n = p · t · d.</dd>
+<dt>p</dt><dd>Pipeline-parallel size: the number of pipeline stages.</dd>
+<dt>t</dt><dd>Tensor-parallel size: the number of GPUs that share each layer.</dd>
+<dt>d</dt><dd>Data-parallel size: the number of copies of the model.</dd>
+<dt>M = t · p</dt><dd>Model-parallel size: the number of GPUs that hold one copy of the model together.</dd>
+<dt>g</dt><dd>The number of GPUs in one server. 8 in the paper.</dd>
+<dt>B</dt><dd>The batch size: the examples of one training step, for all the copies together.</dd>
+<dt>b</dt><dd>The microbatch size: the examples in one microbatch.</dd>
+<dt>b′ = B/b</dt><dd>The number of microbatches in the whole batch.</dd>
+<dt>m</dt><dd>The number of microbatches in one pipeline. m = b′/d.</dd>
+<dt>v</dt><dd>The number of model chunks on each GPU, in the interleaved schedule.</dd>
+<dt>l</dt><dd>The number of layers in the model.</dd>
+<dt>h</dt><dd>The hidden size: the length of the vector that represents each token.</dd>
+<dt>s</dt><dd>The sequence length: the number of tokens in one example.</dd>
+<dt>t<sub>f</sub>, t<sub>b</sub></dt><dd>The time of the forward pass and of the backward pass of one microbatch.</dd>
+<dt>t<sub>pb</sub>, t<sub>id</sub></dt><dd>The time spent in the bubble, and the ideal working time of one batch.</dd>
+</dl>
+
+<h2 id="schedules">Pipeline schedules</h2>
+<dl class="dl">
+<dt>GPipe</dt><dd>A schedule that runs all the forward passes of a batch first, and then all the backward passes. It stores the activations of all m microbatches.</dd>
+<dt>1F1B (PipeDream-Flush)</dt><dd>A schedule that starts each backward pass as soon as it can, and then alternates: one forward, one backward. The bubble is the same as in GPipe, but each GPU stores at most p microbatches.</dd>
+<dt>warm-up, steady state, end</dt><dd>The three phases of 1F1B: first some forward passes, then one forward and one backward in turn, and at the end the remaining backward passes.</dd>
+<dt>interleaved schedule</dt><dd>Each GPU holds v smaller chunks of layers instead of one run. The bubble becomes v times smaller, and there is more communication.</dd>
+<dt>model chunk</dt><dd>A short run of layers. In the interleaved schedule each GPU holds several chunks from different places in the model.</dd>
+<dt>activation recomputation</dt><dd>Throwing away activations after the forward pass and computing them again in the backward pass. It saves memory and costs compute.</dd>
+</dl>
+
+<h2 id="comm">Communication</h2>
+<dl class="dl">
+<dt>point-to-point</dt><dd>One GPU sends to one other GPU. PP uses it between neighbouring stages.</dd>
+<dt>all-reduce in TP</dt><dd>The GPUs of one layer add their partial results. Two times in the forward pass and two in the backward pass of every layer, for every microbatch.</dd>
+<dt>all-reduce in DP</dt><dd>The copies average their gradients, once per batch.</dd>
+<dt>ring</dt><dd>A common way to run an all-reduce: the GPUs stand in a circle, and each one passes pieces to its neighbour.</dd>
+<dt>all-gather</dt><dd>Every GPU has one piece, and at the end every GPU has all the pieces.</dd>
+<dt>scatter/gather optimization</dt><dd>Between pipeline stages, each GPU of a TP group sends only its own piece of the output, and the next stage puts the pieces back together over the fast links inside the server.</dd>
+</dl>
+
+<h2 id="results">Measuring results</h2>
+<dl class="dl">
+<dt>FLOP/s</dt><dd>Floating-point operations per second: how many calculations are done in one second. teraFLOP/s = 10<sup>12</sup>, petaFLOP/s = 10<sup>15</sup>.</dd>
+<dt>throughput</dt><dd>How much work is done in a unit of time. The paper measures it per GPU and for all the GPUs together.</dd>
+<dt>peak</dt><dd>The most a GPU can compute in theory. The paper reaches 52% of it for its largest model.</dd>
+</dl>
+</main>
+</body>
+</html>

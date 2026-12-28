@@ -11,10 +11,10 @@
 .gpu .val{font-size:15px;min-height:1.7em;border-top:1px solid var(--line);padding-top:6px}.gpu .val.hot{color:var(--axis);font-weight:600}.gpu .val.bad{color:var(--bad);font-weight:600}
 .pool{border-radius:12px;background:var(--axis-s);padding:12px;min-height:60px}
 /* PP */
-.layers{display:flex;gap:0;margin:14px 0 6px;direction:ltr}.layers button{flex:1;padding:0;min-height:60px;border-radius:0;border:1px solid var(--bg);background:var(--axis);color:var(--on);font-size:14px}.layers button.alt{background:var(--axis-s);color:var(--ink)}.layers button.cut{margin-right:10px}.layers button:hover{box-shadow:inset -4px 0 0 var(--ink)}.layers button.first{border-start-end-radius:0;border-radius:10px 0 0 10px}.layers button.last{border-radius:0 10px 10px 0}.layers button.first.last{border-radius:10px}
+.layers{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;direction:ltr}.layers .grp{min-width:0;border:2px solid var(--pp);border-radius:10px;padding:4px 5px 6px;background:var(--pp-s)}.layers .grp>span{display:block;font:600 13px/1.4 Rubik,Arial,sans-serif;color:var(--pp);padding:0 2px 3px}.layers .row{display:flex;flex-wrap:wrap;gap:3px}.layers button{flex:1 0 44px;padding:0;min-height:44px;border-radius:6px;border:0;background:var(--pp);color:var(--on);font-size:14px}.layers .grp.alt button{background:color-mix(in srgb,var(--pp) 62%,var(--bg));color:var(--ink)}.layers button:hover{box-shadow:inset -4px 0 0 var(--ink)}
 .lanes{direction:ltr;display:grid;gap:6px;margin:14px 0 4px}.lane{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:8px;font-size:14px}
 .track{position:relative;height:40px;border-radius:6px;background:var(--soft);overflow:hidden}.track .past{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 9px)}
-.track i{position:absolute;top:0;bottom:0;overflow:hidden;font:500 14px/40px Rubik,Arial,sans-serif;text-align:center;background:var(--axis);color:var(--on);border-right:2px solid var(--bg)}.track i.alt{background:var(--axis-s);color:var(--ink)}
+.track i{position:absolute;top:0;bottom:0;overflow:hidden;font:500 14px/40px Rubik,Arial,sans-serif;text-align:center;background:var(--pp);color:var(--on);border-right:4px solid var(--bg)}.track i.m1,.lgd i.m1{background:color-mix(in srgb,var(--pp) 72%,var(--bg))}.track i.m2,.lgd i.m2{background:color-mix(in srgb,var(--pp) 48%,var(--bg));color:var(--ink)}.track i.m3,.lgd i.m3{background:color-mix(in srgb,var(--pp) 26%,var(--bg));color:var(--ink)}.lgd i.m0{background:var(--pp)}.lgd i.m0,.lgd i.m1,.lgd i.m2{margin-inline-end:2px}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--mut)}.lgd i{display:inline-block;width:18px;height:14px;border-radius:3px;margin-inline-end:6px;vertical-align:-2px}
 /* TP */
 .mx{direction:ltr;display:inline-grid;gap:2px;font:500 14px/1 Rubik,Arial,sans-serif}.mx i{font-style:normal;display:grid;place-content:center;min-width:27px;height:27px;padding:0 3px;border-radius:4px;background:var(--soft)}.mx.wide i{min-width:42px}
@@ -25,7 +25,7 @@
 .fig{max-width:760px;margin:16px auto}.fig img{background:#fff;border-radius:12px;padding:12px;border:1px solid var(--line);width:100%}
 .nw{white-space:nowrap}
 .eq>div{max-width:100%;overflow-x:auto}
-@media(max-width:600px){.layers{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:4px}.layers button,.layers button.first,.layers button.last,.layers button.first.last{border-radius:8px}.layers button.cut{margin-right:0;box-shadow:inset -6px 0 0 var(--ink)}}
+/* .layers: הקבוצות עוטפות לשורות במסך צר */
 /* רשת נוירונים ו-attention */
 :root{--hi:light-dark(#2b559c,#86abee)}
 .pic svg{display:block;width:100%;height:auto;max-width:900px;margin:auto}.pic text{direction:ltr;font:500 16px Rubik,Arial;fill:var(--ink);text-anchor:middle}.pic .cap{font-weight:600}.pic .en{font-size:15px;fill:var(--mut)}.pic .off{opacity:.3}.pic .big{font-size:20px;font-weight:600}.pic .sm{font-size:15px;fill:var(--hi);font-weight:600}.pic .wd{font-weight:600}.pic text.inv{fill:var(--on)}
@@ -59,3 +59,5 @@
 /* הצעדים הנסתרים אחרי TP: קטע מהמאמר משמאל ופיגר מימין, ואישור קריאה שפותח את Next */
 .side2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}.side2 .fig{margin:0;max-width:none}.side2 .quote{margin-top:0}@media(max-width:900px){.side2{grid-template-columns:minmax(0,1fr)}}
 .read-ok{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}.read-ok label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.read-ok input{width:24px;height:24px;flex:none;accent-color:var(--axis)}.read-ok input:disabled+span{color:var(--mut)}.read-ok .note{margin:4px 0 0}
+/* DP: שורת מספרים, וכותרת לכל שלב מעל הציור (לפי זיו, 28.12.2026) */
+.nums{font:500 17px/1.4 Rubik,Arial,sans-serif;margin:10px 0 4px}.phase{margin:14px 0 0;font:600 19px/1.3 Rubik,Arial,sans-serif;color:var(--axis)}.phase+.say{margin-top:4px}

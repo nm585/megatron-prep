@@ -1,0 +1,39 @@
+// אחראי: Claude. לפי זיו (28.12.2026): לשחזר את פיגרי הצינור מהמאמר (3 ו-4), כחול קדימה וירוק אחורה.
+// הציור מחושב ב-Schedule.run עם אותם נתונים כמו בפיגרים: 4 GPUs, 8 microbatches, ואחורה לוקח פי 2 מקדימה.
+window.paperFig = function (el, api, { kind, v = 1, figure, caption }) {
+  const p = 4, m = 8, s = Schedule.run({ kind, p, m, v }), next = Schedule.run({ kind, p, m, v });
+  const more = 4, end = s.total + more, L = 92, W = 1000, unit = (W - L - 12) / end, H = 46, G = 6, top = 10;
+  const x = t => L + t * unit, y = i => top + i * (H + G);
+  let o = '';
+  for (let i = 0; i < p; i++) o += `<text class="dev" x="${L - 10}" y="${y(i) + H / 2 + 5}" text-anchor="end">Device ${i + 1}</text><rect class="idle" x="${x(0)}" y="${y(i)}" width="${x(end) - x(0)}" height="${H}"/>`;
+  const box = (j, shift, add) => { const w = (j.end - j.start) * unit; if (j.start + shift >= end) return ''; const cut = Math.min(w, x(end) - x(j.start + shift));
+    return `<rect class="${j.type} k${j.chunk % 2}" x="${x(j.start + shift) + .5}" y="${y(j.gpu)}" width="${Math.max(0, cut - 1)}" height="${H}"/>${cut > 14 ? `<text class="n ${j.type} k${j.chunk % 2}" x="${x(j.start + shift) + cut / 2}" y="${y(j.gpu) + H / 2 + 5}" text-anchor="middle">${j.micro + 1 + add}</text>` : ''}`; };
+  s.jobs.forEach(j => { o += box(j, 0, 0); });
+  next.jobs.forEach(j => { o += box(j, s.total, m); });
+  const fy = y(p) + 4;
+  o += `<path class="flush" d="M${x(s.total)} ${top - 6}V${fy + 4}"/><text class="lbl" x="${x(s.total)}" y="${fy + 22}" text-anchor="middle">Pipeline flush</text>`;
+  o += `<path class="ax" d="M${x(0)} ${fy + 40}H${x(end) - 8}"/><path class="ax" d="M${x(end) - 16} ${fy + 33}L${x(end) - 6} ${fy + 40}L${x(end) - 16} ${fy + 47}"/><text class="lbl" x="${x(0)}" y="${fy + 62}">Time</text>`;
+  const fig = api.make('figure', 'pfig', `<svg viewBox="0 0 ${W} ${fy + 72}" role="img" aria-label="${caption}">${o}</svg>
+    <figcaption>Figure ${figure} of the paper, redrawn from the simulator. ${caption}</figcaption>
+    <div class="lgd"><span><i class="F"></i>Forward pass</span><span><i class="B"></i>Backward pass</span>${v > 1 ? '<span><i class="F k1"></i><i class="B k1"></i>Second chunk</span>' : ''}<span><i class="idle"></i>Bubble: the device is idle</span></div>`);
+  el.append(fig);
+};
+// פיגר 6 מחדש: גודל הבועה (n − d)/b′ מול d, לפי §3.3.1. אותן ארבע סדרות כמו במאמר.
+window.paperFig6 = function (el, api) {
+  const series = [{ n: 32, b: 32, mk: 'o', dash: '' }, { n: 32, b: 128, mk: 'd', dash: '6 5' }, { n: 128, b: 128, mk: 't', dash: '' }, { n: 128, b: 512, mk: 's', dash: '6 5' }];
+  const ds = [1, 2, 4, 8, 16, 32, 64], W = 760, H = 360, L = 70, R = 20, T = 20, B = 60;
+  const x = d => L + Math.log2(d) / 6 * (W - L - R), y = v => T + (1 - v) * (H - T - B);
+  const mark = (k, cx, cy) => k === 'o' ? `<circle cx="${cx}" cy="${cy}" r="6"/>` : k === 'd' ? `<path d="M${cx} ${cy - 7}L${cx + 7} ${cy}L${cx} ${cy + 7}L${cx - 7} ${cy}Z"/>` : k === 't' ? `<path d="M${cx} ${cy - 7}L${cx + 7} ${cy + 6}L${cx - 7} ${cy + 6}Z"/>` : `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12"/>`;
+  let o = '';
+  [0, .25, .5, .75, 1].forEach(v => { o += `<path class="grid" d="M${L} ${y(v)}H${W - R}"/><text class="tk" x="${L - 10}" y="${y(v) + 5}" text-anchor="end">${v.toFixed(2)}</text>`; });
+  ds.forEach(d => { o += `<text class="tk" x="${x(d)}" y="${H - B + 24}" text-anchor="middle">${d}</text>`; });
+  o += `<text class="ax-t" x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">Data-parallel size (d)</text><text class="ax-t" transform="translate(18 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Pipeline bubble size</text>`;
+  series.forEach((s, i) => {
+    const pts = ds.filter(d => d <= Math.min(s.n, 64)).map(d => [x(d), y((s.n - d) / s.b)]);
+    o += `<g class="ser s${i}"><path class="line" d="M${pts.map(p => p.join(' ')).join('L')}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>${pts.map(([cx, cy]) => mark(s.mk, cx, cy)).join('')}</g>`;
+  });
+  const key = series.map((s, i) => `<span><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><g class="ser s${i}"><path class="line" d="M2 8H38" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>${mark(s.mk, 20, 8)}</g></svg>n = ${s.n}, b′ = ${s.b}</span>`).join('');
+  el.append(api.make('figure', 'pfig f6', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pipeline bubble size against the data-parallel size d, for four settings of n and b′. Each line falls as d grows.">${o}</svg>
+    <div class="lgd">${key}</div>
+    <figcaption>Figure 6 of the paper, redrawn: the pipeline bubble size, (n − d)/b′, against the data-parallel size d, with tensor parallelism t = 1. n is the number of GPUs, and b′ = B/b is the number of microbatches in the batch.</figcaption>`));
+};
