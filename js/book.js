@@ -54,6 +54,23 @@
       return () => { store.set('read:' + id, true); held = false; document.getElementById('next').disabled = ahead() < 0; };
     },
 
+    // אישור קריאה בסוף הדף (לפי נבו, 28.12.2026): נדלק רק כשגוללים אליו, ו-Next נפתח רק אחרי הסימון.
+    readOk(where, id, text = 'I read this page to the end.') {
+      const release = api.hold(id), done = store.get('read:' + id, false);
+      const box = make('section', 'read-ok', `<label><input type="checkbox"><span>${text}</span></label><p class="note"></p>`);
+      const cb = box.querySelector('input'), note = box.querySelector('.note');
+      const ready = () => { cb.disabled = false; note.textContent = 'Tick the box to open Next.'; };
+      cb.checked = done; cb.disabled = true; note.textContent = done ? 'Done. Next is open.' : 'Read to the end of the page. Then this box turns on.';
+      where.append(box);
+      let io = null;
+      if (!done) {
+        if (typeof IntersectionObserver === 'undefined') ready();
+        else { io = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { ready(); io.disconnect(); } }); io.observe(box); }
+      }
+      cb.onchange = () => { if (!cb.checked) return; cb.disabled = true; note.textContent = 'Done. Next is open.'; release(); };
+      return () => io && io.disconnect();
+    },
+
     // נגן צעדים: draw(i) מצייר את שלב i, מ-0 עד count-1. מחזיר { go, stop }.
     player(el, { count, draw, ms = 2600 }) {
       const box = make('div', 'play'), n = make('span'); let i = 0, t = 0;
@@ -98,6 +115,11 @@
     $('bar').replaceChildren(...steps.flatMap((x, j) => { if (!shown(x)) return []; const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'), n = steps.filter(shown).indexOf(x) + 1; b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `Step ${n}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (!(held && j > cur)) go(j); }; return [b]; }));
     el.replaceChildren(make('h2', '', s.title));
     cleanup = s.render(el, api);
+    // באתר עם data-read-gate: אישור קריאה בסוף כל צעד שיש אחריו צעד. צעד עם gate: 'own' שם את האישור בעצמו
+    if ('readGate' in document.documentElement.dataset && s.gate !== 'own' && ahead() >= 0) {
+      const mine = cleanup, gate = api.readOk(el, s.id);
+      cleanup = () => { if (typeof mine === 'function') mine(); gate(); };
+    }
     $('back').disabled = false; $('next').disabled = held || ahead() < 0;
     scrollTo(0, 0);
   }
@@ -106,7 +128,7 @@
 
   window.Book = {
     steps, store, api,
-    // { id, title, minutes, optional?: דקות של צעד רשות (אז minutes: 0), hidden?: צעד מאחורי דלת הסתרים, part?, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
+    // { id, title, minutes, optional?: דקות של צעד רשות (אז minutes: 0), hidden?: צעד מאחורי דלת הסתרים, gate?: 'own' (הצעד שם אישור קריאה בעצמו), part?, axis?: 'dp'|'pp'|'tp', answers?: [{ id, label }], render(el, api) -> cleanup? }
     add(s) { steps.push(s); },
     start() {
       $('start').onclick = () => go(0);

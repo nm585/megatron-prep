@@ -19,12 +19,10 @@
         legend: 'Each experiment keeps the model and the number of GPUs the same, and changes only how they are split.',
       });
       api.html(el, '<div class="key"><p>Next come three pairs: TP and PP, PP and DP, TP and DP. For each pair, guess first. Then see what the paper measured and what it concludes.</p></div>');
-      const stop = readConfirm(el, api, 'found-intro');
       api.quiz(el, { id: 'found-intro', q: 'In the experiments of §5.4, what stays the same and what changes?', options: [
         { t: 'The model and the number of GPUs stay the same. Only the way the GPUs are split changes.', ok: true, why: 'That is how the paper isolates each choice. Any change in throughput comes from the split itself.' },
         { t: 'The split stays the same, and the number of GPUs grows.', why: 'That is the scaling experiment of Table 1. In §5.4 the paper uses the same number of GPUs for a given model.' },
         { t: 'The model grows, and the split stays the same.', why: 'In §5.4 each experiment uses one model and changes only the parallel configuration.' }] });
-      return stop;
     },
   });
 
@@ -43,25 +41,11 @@
     return { answer, said: answer.querySelector('.said') };
   }
 
-  // לפי נבו: Next נפתח רק אחרי שגוללים עד סוף הקריאה ומאשרים. האישור נשמר, כך שבחזרה לשקף הוא כבר פתוח.
-  function readConfirm(where, api, id) {
-    const release = api.hold(id), done = api.store.get('read:' + id, false);
-    const box = api.make('section', 'read-ok', '<label><input type="checkbox"><span>I read the text from the paper to the end.</span></label><p class="note"></p>');
-    const cb = box.querySelector('input'), note = box.querySelector('.note');
-    const ready = () => { cb.disabled = false; note.textContent = 'Tick the box to open Next.'; };
-    cb.checked = done; cb.disabled = true; note.textContent = done ? 'Done. Next is open.' : 'Read to the end of the page. Then this box turns on.';
-    where.append(box);
-    let io = null;
-    if (!done) {
-      if (typeof IntersectionObserver === 'undefined') ready();
-      else { io = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { ready(); io.disconnect(); } }); io.observe(box); }
-    }
-    cb.onchange = () => { if (!cb.checked) return; cb.disabled = true; note.textContent = 'Done. Next is open.'; release(); };
-    return () => io && io.disconnect();
-  }
+  // אישור הקריאה בשקפי הפיגרים נמצא בתוך החשיפה, כדי שיידלק רק אחרי שפותחים את הקטע מהמאמר
+  const readConfirm = (where, api, id) => api.readOk(where, id, 'I read the text from the paper to the end.');
 
   Book.add({
-    id: 'found-tp-pp', hidden: true, part, title: 'TP or PP? Figure 13 of the paper', minutes: 0, optional: 2, axis: 'tp',
+    id: 'found-tp-pp', hidden: true, gate: 'own', part, title: 'TP or PP? Figure 13 of the paper', minutes: 0, optional: 2, axis: 'tp',
     render(el, api) {
       api.quote(el, {
         src: 'From the paper · §5.4.1',
@@ -77,17 +61,16 @@
         html: '<p>The empirical results in Figure 13 show the importance of using both tensor and pipeline model parallelism in conjunction to train a 161-billion-parameter GPT model (32 transformer layers to support pipeline-parallel size of 32, 128 attention heads, hidden size of 20480) with low communication overhead and high compute resource utilization. We observe that <mark class="g">tensor model parallelism is best within a node</mark> (DGX A100 server) due to its expensive all-reduce communication. Pipeline model parallelism, on the other hand, uses much cheaper point-to-point communication that can be performed across nodes without bottlenecking the entire computation. However, with pipeline parallelism, <mark class="r">significant time can be spent in the pipeline bubble</mark>: the total number of pipeline stages should thus be limited so that the number of microbatches in the pipeline is a reasonable multiple of the number of pipeline stages. Consequently, we see peak performance when the tensor-parallel size is equal to the number of GPUs in a single node (8 with DGX A100 nodes). This result indicates that neither tensor model parallelism (used by Megatron [40]) nor pipeline model parallelism (used by PipeDream [30] and others) in isolation can match the performance of using both techniques in conjunction.</p>',
         legend: 'Green = where TP works best. Red = the cost of too many pipeline stages. A node is one server.',
       });
-      const stop = readConfirm(answer, api, 'found-tp-pp');
       api.quiz(answer, { id: 'found-tp-pp', q: 'Why is TP best inside one server?', options: [
         { t: 'TP combines results in every layer of every microbatch, and the links inside a server are faster.', ok: true, why: 'The paper calls its all-reduce communication expensive. Across servers it would use the slower links all the time.' },
         { t: 'Because a server cannot hold more than one pipeline stage.', why: 'A server can hold several stages. The reason is how often TP communicates.' },
         { t: 'Because TP does not communicate at all inside a server.', why: 'TP communicates in every layer. Inside a server this happens over fast links.' }] });
-      return stop;
+      return readConfirm(answer, api, 'found-tp-pp');
     },
   });
 
   Book.add({
-    id: 'found-pp-dp', hidden: true, part, title: 'PP or DP? Figure 14 of the paper', minutes: 0, optional: 2, axis: 'pp',
+    id: 'found-pp-dp', hidden: true, gate: 'own', part, title: 'PP or DP? Figure 14 of the paper', minutes: 0, optional: 2, axis: 'pp',
     render(el, api) {
       api.quote(el, {
         src: 'From the paper · §5.4.2',
@@ -103,17 +86,16 @@
         html: '<p>We see that for each batch size, <mark class="r">the throughput decreases as the pipeline-parallel size increases</mark>, matching our analytical model from §3.3. Pipeline model parallelism should be used primarily to support the training of large models that do not fit on a single worker, and <mark class="g">data parallelism should be used to scale up training</mark>.</p>',
         legend: 'Red = what more stages do to throughput. Green = what to use instead.',
       });
-      const stop = readConfirm(answer, api, 'found-pp-dp');
       api.quiz(answer, { id: 'found-pp-dp', q: 'A model fits on 2 GPUs, and you have 64. How should you use them, according to §5.4.2?', options: [
         { t: 'Use just the stages needed for the model to fit, and use the rest of the GPUs for DP copies.', ok: true, why: 'Throughput drops as the number of pipeline stages grows. The paper uses pipeline parallelism mainly to fit large models, and data parallelism to scale up.' },
         { t: 'Split the model into 64 pipeline stages, one on each GPU.', why: 'More stages mean more waiting, and Figure 14 shows lower throughput.' },
         { t: 'Use only 2 GPUs, because the model already fits.', why: 'The other 62 GPUs can work as copies of the model and speed up training.' }] });
-      return stop;
+      return readConfirm(answer, api, 'found-pp-dp');
     },
   });
 
   Book.add({
-    id: 'found-tp-dp', hidden: true, part, title: 'TP or DP? Figure 15 of the paper', minutes: 0, optional: 2, axis: 'dp',
+    id: 'found-tp-dp', hidden: true, gate: 'own', part, title: 'TP or DP? Figure 15 of the paper', minutes: 0, optional: 2, axis: 'dp',
     render(el, api) {
       api.quote(el, {
         src: 'From the paper · §5.4.3',
@@ -130,12 +112,11 @@
         legend: 'Green = how often DP talks. Red = how often TP talks. The second paragraph says why DP alone is not enough.',
       });
       api.html(answer, '<div class="key"><p><b>Together:</b> TP inside a server, PP between servers, and DP with the GPUs that are left. Every configuration balances memory, waiting and communication.</p></div>');
-      const stop = readConfirm(answer, api, 'found-tp-dp');
       api.quiz(answer, { id: 'found-tp-dp', q: 'With a large batch, why does TP across servers cost more than DP?', options: [
         { t: 'TP must communicate for every microbatch. DP communicates only once per batch.', ok: true, why: 'The paper says that TP communication dominates training time, above all across servers. DP communication is infrequent with a large batch.' },
         { t: 'Because DP sends no data between servers.', why: 'DP does send data between servers, but only once per batch.' },
         { t: 'Because TP needs more memory than DP.', why: 'TP needs less memory on each GPU. Its problem is how often it communicates.' }] });
-      return stop;
+      return readConfirm(answer, api, 'found-tp-dp');
     },
   });
 })();
