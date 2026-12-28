@@ -23,7 +23,7 @@ Views.pp = function (el, api) {
     if (focus) { layers.querySelector(`[data-l="${focus}"]`)?.focus(); focus = 0; }
   }
   // מה קורה ברגע t: מי עובד על איזה microbatch ומי מחכה
-  const status = t => s.stages.map((_, g) => { const j = s.jobs.find(j => j.stage === g && j.start <= t && t < j.end); return j ? `GPU ${g + 1} works on M${j.micro + 1}` : `GPU ${g + 1} waits`; }).join(', ') + '.';
+  const status = t => s.stages.map((_, g) => { const j = s.jobs.find(j => j.stage === g && j.start < t && t <= j.end); return j ? `GPU ${g + 1} works on M${j.micro + 1}` : `GPU ${g + 1} waits`; }).join(', ') + '.';
   const at = q => { const t = q * full; range.value = q * 1000; lanes.querySelectorAll('.past').forEach(e => { e.style.width = q * 100 + '%'; }); lanes.querySelectorAll('i').forEach(e => { const a = +e.dataset.a, b = +e.dataset.b; e.style.display = t > a ? 'block' : 'none'; e.style.width = (Math.min(b, t) - a) / full * 100 + '%'; });
     const done = q >= 1, text = done ? result.say : q > 0 ? `Time ${Math.round(t)}: ${status(t)}` : 'Press Play, or press Step to go one moment at a time.';
     if (say.innerHTML !== text) say.innerHTML = text; // aria-live: לא לכתוב שוב את אותו משפט בכל פריים
