@@ -12,6 +12,14 @@ Book.add({
       intro: 'The timeline is on top. Below it is what happens right now: what each GPU does, what it stores, and which packets move between the GPUs.',
       say: ([s]) => `GPipe first runs all ${s.m} forward passes, and only then the backward passes. Follow microbatch 1: it goes down in steps from GPU 1 to <bdi>GPU ${s.p}</bdi>, and comes back up in reverse.`,
     });
+    // לפי זיו (28.12.2026): הפיגר של המאמר משוחזר, וכל שלבי הבועה במילים
+    api.html(el, '<h3>Figure 3 of the paper, redrawn</h3>');
+    paperFig(el, api, { kind: 'gpipe', figure: 3, caption: 'GPipe with 4 devices and 8 microbatches. The backward pass takes twice as long as the forward pass. After the flush the next batch, microbatches 9 to 16, begins.' });
+    api.html(el, `<div class="key"><h3>The bubble, part by part</h3><p>Follow one GPU, GPU k, in a pipeline of p GPUs. It waits in three places:</p><ol>
+      <li><b>At the start, while the pipeline fills:</b> GPU k waits k − 1 forward slots until the first microbatch reaches it.</li>
+      <li><b>In the middle, while the batch turns around:</b> after its last forward pass, GPU k waits while the last microbatch goes on to GPU p and comes back. That is p − k forward slots and p − k backward slots.</li>
+      <li><b>At the end, while the pipeline drains:</b> after its last backward pass, GPU k waits k − 1 backward slots until GPU 1 finishes. Then comes the flush.</li></ol>
+      <p>Add the three parts: every GPU waits p − 1 forward slots and p − 1 backward slots, the same total in a different place. This is t<sub>pb</sub> = (p − 1)·(t<sub>f</sub> + t<sub>b</sub>). GPU 1 waits only in the middle. GPU p waits only at the start and at the end.</p></div>`);
     api.html(el, `<details class="notes"><summary>For presenters: what to say</summary><ul><li>Start with the weights (3 min): input 1, then input 5. Ask on which GPU the gap is largest, and why. The first GPU waits the longest for its backward pass, so more updates happen in between. Then switch to the flush and compare the number of slots.</li><li>Move to GPipe (3 min). Time runs to the right, and each row is a GPU. Blue is forward, green is backward, and grey is waiting.</li><li>Press “Step” and follow microbatch 1 all the way.</li><li>The grey at the start, in the middle and at the end is the bubble. The class already saw its beginning at home (2 min).</li><li>Show that the length of the backward pass changes the total time, but not the bubble fraction (1 min).</li><li>Discuss giving up the flush (2 min).</li></ul></details>
       <details><summary>The original drawing: Figure 3 in the paper</summary><figure class="narrow"><img src="../assets/figures/fig3.png" alt="Figure 3: the GPipe schedule"><figcaption>Figure 3, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
     Talk.discuss(el, api, { q: 'We could give up the flush, and then there would be no bubble. Would you?', a: ['For', 'All GPUs work all the time and training is faster. Some methods do this, such as PipeDream.'], b: ['Against', 'The forward and backward passes of the same input may see different weights. The paper chooses to keep training exact and pay with the bubble.'] });
@@ -34,8 +42,10 @@ Book.add({
       say.innerHTML = `More microbatches make the bubble smaller. But in GPipe all ${m} microbatches go forward before the backward pass starts, so we must store the activations of <b>all ${m}</b> at once.`;
     };
     api.choice(ctl, { legend: 'microbatches (m)', value: m, options: ms.map(v => ({ v, t: String(v) })), onChange: v => { m = v; draw(); } });
-    sim.append(ctl, rows, f, say); el.append(sim); draw();
-    api.html(el, '<p class="note">The percentage is the bubble relative to the working time, as the paper defines it, and not out of the total time. In the formula, t_f and t_b are the times of the forward and backward pass of one microbatch. t_pb is the bubble, and t_id is the working time.</p><details class="notes"><summary>For presenters: what to say</summary><p>Start from p = 4, m = 8: three waiting slots for every eight working slots. Then increase m, ask what the price is, and arrive at memory. This leads to 1F1B.</p></details>');
+    // לפי זיו (28.12.2026): מעל הנוסחה, מה כל איבר אומר
+    const key = api.make('p', 'terms', '<b>In the formula:</b> p = pipeline stages (GPUs in the pipeline). m = microbatches in the batch. t_f and t_b = the time of the forward and the backward pass of one microbatch. t_pb = the time spent in the bubble. t_id = the ideal working time of the batch.');
+    sim.append(ctl, rows, key, f, say); el.append(sim); draw();
+    api.html(el, '<p class="note">The percentage is the bubble relative to the working time, as the paper defines it, and not out of the total time.</p><details class="notes"><summary>For presenters: what to say</summary><p>Start from p = 4, m = 8: three waiting slots for every eight working slots. Then increase m, ask what the price is, and arrive at memory. This leads to 1F1B.</p></details>');
     Talk.discuss(el, api, { q: 'If a large m makes the bubble smaller, why not choose a huge m?', a: ['What we gain', 'The bubble approaches zero, because p − 1 slots are spread over much more work.'], b: ['What we pay', 'GPipe stores the activations of all m microbatches. And with a fixed batch, each microbatch becomes small and less efficient.'] });
     Talk.then(el, api, 'We want a large m without paying in memory. Can we change only the order of the work?');
   },
@@ -54,6 +64,9 @@ Book.add({
     api.html(el, `<div class="tw"><table><tr><th>Compare</th><th>GPipe</th><th>1F1B</th></tr><tr><td>Order of work</td><td>All forward passes, then all backward passes</td><td>Warm-up, then alternating</td></tr><tr><td>Stored activations</td><td>Up to m</td><td>Up to p</td></tr><tr><td>Bubble fraction</td><td>(p−1)/m</td><td>The same</td></tr></table></div>
       <details class="notes"><summary>For presenters: what to say</summary><ul><li>Pause around the middle and compare the squares stored on GPU 1.</li><li>The three phases of 1F1B: warm-up, steady state, and finishing the remaining backward passes.</li><li>If you take a break, take it here. Say: “We found how to save memory without changing the bubble. Next we will waste less communication, and then shrink the bubble too.”</li></ul></details>
       <details><summary>The original drawing: the top half of Figure 4</summary><figure><img src="../assets/figures/fig4.png" alt="Figure 4: default and interleaved 1F1B"><figcaption>Figure 4, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
+    api.html(el, '<h3>The top half of Figure 4, redrawn</h3>');
+    paperFig(el, api, { kind: '1f1b', figure: 4, caption: 'Top half: 1F1B with 4 devices and 8 microbatches. The backward pass takes twice as long as the forward pass.' });
+    api.html(el, `<div class="key"><h3>The bubble in 1F1B, part by part</h3><ol><li><b>Warm-up:</b> GPU k first runs p − k forward passes. GPU p waits for the first microbatch, as in GPipe.</li><li><b>Steady state:</b> one forward pass, then one backward pass. Here the GPUs hardly wait.</li><li><b>End:</b> each GPU finishes its remaining backward passes and waits for the others, until the flush.</li></ol><p>The waiting moved to other places, but its total is the same as in GPipe: (p − 1)/m of the working time.</p></div>`);
     Talk.then(el, api, 'We saved memory without touching the bubble. In the next part we waste less communication, and then we shrink the bubble too.');
     return stop;
   },

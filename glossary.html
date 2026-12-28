@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary: home preparation, Megatron-LM</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/sims.css">
+</head>
+<body>
+<!-- אחראי: Claude. מילון המושגים של ההכנה (לפי זיו, 28.12.2026). רק מה שנלמד בבית: בלי נוסחת הבועה, בלי שמות של פעולות תקשורת חוץ מ-all-reduce -->
+<main id="step">
+<h1>Glossary</h1>
+<p class="lead">All the terms of the home preparation, by topic. Each step links here. The class has a longer glossary.</p>
+<p><a href="#basics">Training basics</a> · <a href="#hardware">GPUs and servers</a> · <a href="#dp">Data parallelism</a> · <a href="#pp">Pipeline parallelism</a> · <a href="#tp">Tensor parallelism</a> · <a href="#together">All three together</a></p>
+
+<h2 id="basics">Training basics</h2>
+<dl class="dl">
+<dt>weights (parameters)</dt><dd>The numbers the model learns. GPT-3 has 175 billion of them.</dd>
+<dt>layer</dt><dd>One part of the model. The input goes through the layers one after another.</dd>
+<dt>transformer block</dt><dd>The layer that language models repeat many times: attention, then an MLP.</dd>
+<dt>attention</dt><dd>The part of the block where each word takes information from the other words. It is made of heads that work side by side.</dd>
+<dt>MLP</dt><dd>The second part of the block: two matrix multiplications, A and then B, with GeLU between them.</dd>
+<dt>GeLU</dt><dd>A function that is not linear. It is applied to every number on its own.</dd>
+<dt>forward pass</dt><dd>Computing the output of the model from the input.</dd>
+<dt>backward pass</dt><dd>Going back through the layers to compute the gradients.</dd>
+<dt>gradient</dt><dd>For each weight: in which direction to change it, and by how much, to make the error smaller.</dd>
+<dt>optimizer, update</dt><dd>The step that changes the weights using the gradients. It happens once per batch.</dd>
+<dt>activations</dt><dd>Intermediate results of the forward pass. They are kept until the backward pass needs them.</dd>
+<dt>example</dt><dd>One input to train on, for example one sentence.</dd>
+<dt>batch</dt><dd>The examples of one training step. The weights are updated once per batch.</dd>
+<dt>microbatch</dt><dd>A small part of a batch. A pipeline sends the batch through in microbatches.</dd>
+</dl>
+
+<h2 id="hardware">GPUs and servers</h2>
+<dl class="dl">
+<dt>GPU (worker, device)</dt><dd>One processor that runs part of the training. In the paper each GPU has 80 GB of memory.</dd>
+<dt>server (node)</dt><dd>One computer with several GPUs. In the paper each server has 8 GPUs.</dd>
+<dt>links</dt><dd>GPUs inside one server talk over fast links. GPUs in different servers talk over a slower network.</dd>
+<dt>communication</dt><dd>Data that GPUs send to each other. While they wait for it, they do not compute.</dd>
+</dl>
+
+<h2 id="dp">Data parallelism (DP)</h2>
+<dl class="dl">
+<dt>data parallelism</dt><dd>Split the examples. Every GPU holds a full copy of the model and gets different examples of the batch.</dd>
+<dt>full model (copy)</dt><dd>All the layers and all the weights of the model, on one GPU.</dd>
+<dt>all-reduce</dt><dd>All the GPUs in a group send their numbers, and each one gets back the same result, for example the average. In DP it averages the gradients once per batch.</dd>
+</dl>
+
+<h2 id="pp">Pipeline parallelism (PP)</h2>
+<dl class="dl">
+<dt>pipeline parallelism</dt><dd>Split the layers. The first GPU holds the first layers, the next GPU holds the next layers, and so on.</dd>
+<dt>pipeline stage</dt><dd>A run of layers that sits on one GPU, or on a group of GPUs.</dd>
+<dt>microbatches in a pipeline</dt><dd>The batch flows through the stages in small pieces, like an assembly line. Each GPU passes its output to the next one.</dd>
+<dt>bubble</dt><dd>Time when GPUs in a pipeline wait. It happens at the start and at the end of every batch.</dd>
+</dl>
+
+<h2 id="tp">Tensor parallelism (TP)</h2>
+<dl class="dl">
+<dt>tensor parallelism</dt><dd>Split each layer from the inside. Every GPU holds a part of the weights of every layer, and all of them work on the same examples.</dd>
+<dt>cut by columns, cut by rows</dt><dd>Two ways to split a weight matrix. In the MLP, A is cut by columns and B by rows, so GeLU can run on each part alone.</dd>
+<dt>partial result</dt><dd>What one GPU computes from its part of a layer. The parts are added together at the end of attention and at the end of the MLP.</dd>
+</dl>
+
+<h2 id="together">All three together</h2>
+<dl class="dl">
+<dt>PTD-P</dt><dd>The name the paper gives to using pipeline, tensor and data parallelism together.</dd>
+</dl>
+</main>
+</body>
+</html>

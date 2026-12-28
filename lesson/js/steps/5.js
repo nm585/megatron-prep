@@ -131,8 +131,7 @@
       }).catch(() => {
         sim.textContent = 'The simulation did not load. You can continue with the figures from the paper.';
       });
-      api.html(el, `<p class="formula" dir="ltr">m = B / (b · d)<br>T ≈ (m + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))</p>
-      <p class="note">B is the batch size, b is the microbatch size, and d is the number of model copies. Here d = 1.</p>
+      api.html(el, `<p class="terms"><b>In the formula:</b> B = the batch size. b = the microbatch size. d = the number of model copies, here 1. m = the microbatches in each pipeline. p = pipeline stages. T = the time of one batch. t<sub>f</sub>(b) and t<sub>b</sub>(b) = the time of the forward and the backward pass of one microbatch of size b.</p><p class="formula" dir="ltr">m = B / (b · d)<br>T ≈ (m + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))</p>
       <figure class="narrow">
       <img src="../assets/figures/fig8.png" alt="Figure 8: for both batch sizes, normalized throughput peaks at a microbatch size of 4">
       <figcaption>Figure 8 in the paper · estimated pipeline throughput</figcaption>

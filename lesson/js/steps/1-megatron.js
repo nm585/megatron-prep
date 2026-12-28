@@ -9,6 +9,12 @@ Book.add({
       legend: 'Yellow = where each method runs. Green and red = why: PP sends little, TP talks in every layer. Blue = the rule the paper gives.',
     });
     api.html(el, '<p class="note">Two names to know: <b>NVLink</b> is the fast link between GPUs inside one server. <b>InfiniBand</b> is the network between servers, and it is slower.</p>');
+    // לפי זיו (28.12.2026): להסביר איפה קורה ה-all-reduce ואיפה התקשורת בין ה-GPUs. הסימולטור עצמו נעול, אז ההסבר בא לפניו
+    api.html(el, `<h3>Where the GPUs talk</h3><div class="tw"><table><tr><th>Group</th><th>What moves</th><th>When</th><th>Over which link</th></tr>
+      <tr><td style="color:var(--tp);font-weight:600">TP group</td><td>An <b>all-reduce</b> adds the partial results of one layer</td><td>2 times in the forward pass and 2 in the backward pass of every layer, for every microbatch</td><td>NVLink, inside one server</td></tr>
+      <tr><td style="color:var(--pp);font-weight:600">Pipeline</td><td>One GPU <b>sends</b> to the next: activations forward, gradients back</td><td>Once per microbatch in each direction, only between neighbouring stages</td><td>InfiniBand, between servers</td></tr>
+      <tr><td style="color:var(--dp);font-weight:600">DP group</td><td>An <b>all-reduce</b> averages the gradients of the same weights</td><td>Once per batch, after the last backward pass</td><td>Between servers</td></tr></table></div>
+      <p>In the simulator below, these are the three kinds of lines. Click a GPU at the end to see its own three groups.</p>`);
     const stop = partitionSim(el, api);
     Talk.discuss(el, api, { q: 'Follow one GPU. Which of its three groups does it talk to the most, and which one could sit far away?', a: ['The most', 'Its TP group: it combines results in every layer, for every microbatch. So this group stays inside one server.'], b: ['Far away', 'Its DP group: it talks once per batch. The pipeline is in between, one message per microbatch.'] });
     Talk.then(el, api, 'We have the full picture. Now we look at the price of each part of it.');

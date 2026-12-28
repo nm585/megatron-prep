@@ -114,6 +114,9 @@
     where(i);
     $('bar').replaceChildren(...steps.flatMap((x, j) => { if (!shown(x)) return []; const b = make('button', j === i ? 'now' : store.get('seen', []).includes(x.id) ? 'done' : '', '<i></i>'), n = steps.filter(shown).indexOf(x) + 1; b.type = 'button'; b.title = x.title; b.setAttribute('aria-label', `Step ${n}: ${x.title}`); if (j === i) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (!(held && j > cur)) go(j); }; return [b]; }));
     el.replaceChildren(make('h2', '', s.title));
+    // לפי זיו (28.12.2026): קישור מכל צעד למילון המושגים של האתר, לנושא של הצעד אם יש לו ציר
+    const gloss = document.documentElement.dataset.glossary;
+    if (gloss) el.append(make('p', 'gloss', `<a href="${gloss}${s.axis ? '#' + s.axis : ''}" target="_blank" rel="noopener">Glossary: all the terms</a>`));
     cleanup = s.render(el, api);
     // באתר עם data-read-gate: אישור קריאה בסוף כל צעד שיש אחריו צעד. צעד עם gate: 'own' שם את האישור בעצמו
     if ('readGate' in document.documentElement.dataset && s.gate !== 'own' && ahead() >= 0) {

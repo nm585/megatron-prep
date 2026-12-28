@@ -25,6 +25,7 @@ Book.add({
       html: '<p>As d becomes larger, n − d becomes smaller, and thus the <mark class="g">pipeline bubble becomes smaller</mark>. […] It might not be possible to increase d all the way to n for all models, since a model’s full training memory footprint might be <mark class="r">larger than the memory capacity of a single accelerator</mark>.</p>',
       legend: 'Green = why we want more copies. Red = what stops us.',
     });
+    paperFig6(el, api);
     return dpPpSim(el, api);
   },
 });

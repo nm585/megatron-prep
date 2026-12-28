@@ -3,8 +3,8 @@ window.trainTimeSim = function (el, api) {
   const sim = make('section', 'sim', `
     <h3>Estimate training time</h3>
     <p>Choose a model. The GPU count is the one the paper uses for it. Equation (4) in Section 5.1 divides the estimated work by the aggregate throughput.</p>
-    <p class="formula" dir="ltr">Time ≈ 8TP / (nX)</p>
-    <p class="note">T is the number of tokens, P is the number of parameters, n is the GPU count, and X is the measured throughput per GPU.</p>`);
+    <p class="terms"><b>In the formula:</b> T = the number of tokens. P = the number of parameters. n = the number of GPUs. X = the measured throughput of each GPU.</p>
+    <p class="formula" dir="ltr">Time ≈ 8TP / (nX)</p>`);
   const controls = make('div', 'ctl');
   const facts = make('div', 'facts');
   const note = make('p', 'say');

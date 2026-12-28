@@ -55,3 +55,4 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 .soon{background:var(--soft);border-radius:14px;aspect-ratio:16/9;max-height:420px;width:100%;display:grid;place-content:center;text-align:center;padding:20px;color:var(--mut)}
 @media(max-width:600px){body{font-size:16px}.sim{padding:14px 12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gloss{margin:-8px 0 16px;font-size:15px}
