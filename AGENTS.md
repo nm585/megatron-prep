@@ -29,13 +29,14 @@ Book.add({
   title: '…', minutes: 4,
   optional: 6,                  // optional step: its own minutes, together with minutes: 0. Not counted in the total
   hidden: true,                 // optional: skipped until the presenter clicks the time text in the step before it, then Next
+  gate: 'own',                  // optional: the step places its own read confirmation (api.readOk). Sites with data-read-gate add one at the end of every other step
   axis: 'dp',                   // optional: 'dp' | 'pp' | 'tp', sets --axis and --axis-s
   answers: [{ id: 'dp', label: '…' }],   // free-text answers that step 9 collects
   render(el, api) { /* append into el */ return () => { /* stop timers */ }; },
 });
 ```
 
-`api` offers: `html(el, html)`, `video(el, {src,title,minutes})`, `quote(el, QUOTES.dp)`, `quiz(el, {id,q,options:[{t,ok,why}]})`, `ask(el, {id,label})`, `choice(el, {legend,options:[{v,t}],value,onChange})`, `player(el, {count,draw,ms})`, `hold(id)` (blocks Next until the returned function is called; saved as `read:<id>`), `store.get/set/clear`, `make(tag,cls,html)`.
+`api` offers: `html(el, html)`, `video(el, {src,title,minutes})`, `quote(el, QUOTES.dp)`, `quiz(el, {id,q,options:[{t,ok,why}]})`, `ask(el, {id,label})`, `choice(el, {legend,options:[{v,t}],value,onChange})`, `player(el, {count,draw,ms})`, `hold(id)` (blocks Next until the returned function is called; saved as `read:<id>`), `readOk(where, id, text)` (read confirmation that releases the hold), `store.get/set/clear`, `make(tag,cls,html)`.
 
 Storage keys: `ans:<id>` for free text, `quiz:<id>` for the chosen option.
 
