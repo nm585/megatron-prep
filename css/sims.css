@@ -93,6 +93,11 @@
 .exb{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 6px;border:1.5px solid color-mix(in srgb,var(--dp) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--dp) 10%,var(--bg))}
 .exb>i{font:600 14px/1 Rubik,Arial,sans-serif;font-style:italic;color:var(--dp);min-width:28px}.exb .mx i{background:var(--bg)}
 .exl{display:grid;gap:5px;justify-items:start}
+.eqm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0}.eqm .op{font:600 20px/1 Rubik,Arial,sans-serif;color:var(--mut)}.eqm .lab{display:block;margin-bottom:3px;font-size:13px}
+.lmx{display:inline-grid;gap:3px;padding:4px;border:1.5px solid color-mix(in srgb,var(--dp) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--dp) 10%,var(--bg))}
+.lmx i{display:grid;place-items:center;min-width:30px;min-height:30px;padding:0 4px;font-style:normal;font-size:14.5px;border-radius:5px;background:var(--bg)}.lmx i.exn{font:600 13.5px/1 Rubik,Arial,sans-serif;font-style:italic;color:var(--dp);background:none;min-width:30px}
+.lmx i.yv{cursor:pointer;min-width:44px;min-height:44px}.lmx i.yv:hover,.lmx i.yv.on{outline:2.5px solid var(--dp);outline-offset:-1px}
+.gpu .calc{font-size:14px;margin:6px 0 0;color:var(--mut)}.gpu .calc b{color:var(--dp)}
 /* DP: כרטיס רחב מספיק למטריצה 2×2 עם עשרוניות, בכל מספר של GPUs (לפי נבו, 29.12.2026) */
 .gpus.dpg{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}.dpg .gpu .mw{flex-wrap:nowrap;white-space:nowrap}.dpg .gpu .model .mx.wide i{min-width:38px}
 .gpu .xy{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:start}.gpu .xm .lab{margin-bottom:3px}
