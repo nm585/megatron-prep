@@ -19,7 +19,7 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
   const strip = M('div', 'strip');
   // לפי נבו (29.12.2026): הציור המסתעף של שני הראשים עבר לשלב TP (Views.headsTP), עם ראש לכל GPU
   // לפי נבו (29.12.2026): גם הבלוק עם ראש אחד על המסלול לרוחב, כמו שני הראשים
-  sim.classList.add('wide'); net.replaceWith(strip); strip.before(Views.slideHint()); big.hidden = true;
+  sim.classList.add('wide'); net.replaceWith(strip); strip.before(Views.slideHint(strip, () => Date.now() - auto < 900)); big.hidden = true;
   // קופסה = מטריצה בסצנה. id קבוע בין תמונות, כדי שהיא תזוז ולא תקפוץ. from: מאיפה היא מגיעה בפעם הראשונה
   const box = (id, V, x, y, o = {}) => ({ id, V, x, y, cw: C, ch: RH, kind: 'act', name: id, ...o });
   const wt = (id, V, x, y, o = {}) => box(id, V, x, y, { kind: 'wt', ch: WH, ...o });

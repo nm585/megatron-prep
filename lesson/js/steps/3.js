@@ -1,10 +1,8 @@
 // אחראי: Claude. יחידה 3: הבועה, GPipe ו-1F1B.
 Book.add({
-  id: 'bubble', part: 'Part 2: The bubble', title: 'Where the bubble comes from', minutes: 11, axis: 'pp',
+  id: 'bubble', part: 'Part 2: The bubble', title: 'Where the bubble comes from', minutes: 6, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u3a);
-    api.html(el, '<h3>Why the GPUs have to stop</h3><p>First we try without stopping: the weights change after every microbatch. Follow microbatch 5 on every device, and then turn on the flush: a full stop at the end of every batch.</p>');
-    versionsSim(el, api);
     api.html(el, '<h3>What the waiting looks like</h3>');
     api.html(el, '<p>At home you saw a pipeline with only the forward pass. Now we add the backward pass. All the microbatches must finish both before the weights are updated. This stop is called a flush, and it is the red line in the drawing.</p>');
     const stop = timelineSim(el, api, {
@@ -20,9 +18,8 @@ Book.add({
       <li><b>In the middle, while the batch turns around:</b> after its last forward pass, GPU k waits while the last microbatch goes on to GPU p and comes back. That is p − k forward slots and p − k backward slots.</li>
       <li><b>At the end, while the pipeline drains:</b> after its last backward pass, GPU k waits k − 1 backward slots until GPU 1 finishes. Then comes the flush.</li></ol>
       <p>Add the three parts: every GPU waits p − 1 forward slots and p − 1 backward slots, the same total in a different place. This is t<sub>pb</sub> = (p − 1)·(t<sub>f</sub> + t<sub>b</sub>). GPU 1 waits only in the middle. GPU p waits only at the start and at the end.</p></div>`);
-    api.html(el, `<details class="notes"><summary>For presenters: what to say</summary><ul><li>Start with the weights (3 min): microbatch 1, then microbatch 5. Ask on which device the gap is largest, and why. The first GPU waits the longest for its backward pass, so more updates happen in between. Then switch to the flush and compare the number of slots.</li><li>Move to GPipe (3 min). Time runs to the right, and each row is a GPU. Blue is forward, green is backward, and grey is waiting.</li><li>Press “Step” and follow microbatch 1 all the way.</li><li>The grey at the start, in the middle and at the end is the bubble. The class already saw its beginning at home (2 min).</li><li>Show that the length of the backward pass changes the total time, but not the bubble fraction (1 min).</li><li>Discuss giving up the flush (2 min).</li></ul></details>
+    api.html(el, `<details class="notes"><summary>For presenters: what to say</summary><ul><li>Start with GPipe (3 min). Time runs to the right, and each row is a GPU. Blue is forward, green is backward, and grey is waiting.</li><li>Press “Step” and follow microbatch 1 all the way.</li><li>The grey at the start, in the middle and at the end is the bubble. The class already saw its beginning at home (2 min).</li><li>Show that the length of the backward pass changes the total time, but not the bubble fraction (1 min).</li></ul></details>
       <details><summary>The original drawing: Figure 3 in the paper</summary><figure class="narrow"><img src="../assets/figures/fig3.png" alt="Figure 3: the GPipe schedule"><figcaption>Figure 3, p. 3 · Narayanan et al., SC ’21</figcaption></figure></details>`);
-    Talk.discuss(el, api, { q: 'We could give up the flush, and then there would be no bubble. Would you?', a: ['For', 'All GPUs work all the time and training is faster. Some methods do this, such as PipeDream.'], b: ['Against', 'The forward and backward passes of the same input may see different weights. The paper chooses to keep training exact and pay with the bubble.'] });
     Talk.then(el, api, 'We accept the bubble as the price of exact training. Now we ask how much it costs.');
     return stop;
   },
@@ -51,7 +48,7 @@ Book.add({
   },
 });
 Book.add({
-  id: '1f1b', part: 'Part 2: The bubble', title: '1F1B: the same bubble, much less memory', minutes: 10, axis: 'pp',
+  id: '1f1b', part: 'Part 2: The bubble', title: '1F1B: the same bubble, much less memory', minutes: 15, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u3c);
     api.html(el, '<p>Instead of waiting for all forward passes to finish, start a backward pass as soon as possible, and then alternate: one forward, one backward. Every backward pass that finishes frees memory.</p>');
@@ -67,6 +64,11 @@ Book.add({
     api.html(el, '<h3>Figure 4 of the paper, redrawn: today the top half</h3>');
     paperFig4(el, api, { focus: 'top', caption: 'Top: the default 1F1B schedule with 4 devices and 8 microbatches, and the next batch after the flush. Bottom, for later: the interleaved schedule with 2 chunks on each device. The backward pass takes twice as long as the forward pass.' });
     api.html(el, `<div class="key"><h3>The bubble in 1F1B, part by part</h3><ol><li><b>Warm-up:</b> GPU k first runs p − k forward passes. GPU p waits for the first microbatch, as in GPipe.</li><li><b>Steady state:</b> one forward pass, then one backward pass. Here the GPUs hardly wait.</li><li><b>End:</b> each GPU finishes its remaining backward passes and waits for the others, until the flush.</li></ol><p>The waiting moved to other places, but its total is the same as in GPipe: (p − 1)/m of the working time.</p></div>`);
+    // לפי נבו (29.12.2026): הסימולטור של גרסאות המשקלים בנוי על פיגר 4, ולכן הוא בא אחרי פיגר 3 ואחרי הציור של פיגר 4
+    api.html(el, `<h3>Why the GPUs have to stop</h3><p>Every schedule so far ends with a flush. Why not skip it? Try the schedule of Figure 4 without stopping: the weights change after every microbatch. Follow microbatch 5 on every device, and then turn on the flush.</p>
+      <details class="notes"><summary>For presenters: what to say</summary><ul><li>The weights, about 3 minutes: microbatch 1, then microbatch 5. Ask on which device the gap is largest, and why. The first GPU waits the longest for its backward pass, so more updates happen in between. Then switch to the flush and compare the time.</li><li>Discuss giving up the flush, about 2 minutes.</li></ul></details>`);
+    versionsSim(el, api);
+    Talk.discuss(el, api, { q: 'We could give up the flush, and then there would be no bubble. Would you?', a: ['For', 'All GPUs work all the time and training is faster. Some methods do this, such as PipeDream.'], b: ['Against', 'The forward and backward passes of the same input may see different weights. The paper chooses to keep training exact and pay with the bubble.'] });
     Talk.then(el, api, 'We saved memory without touching the bubble. In the next part we waste less communication, and then we shrink the bubble too.');
     return stop;
   },
