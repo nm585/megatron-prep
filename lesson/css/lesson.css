@@ -70,3 +70,13 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 /* פיגרי הצינור מהמאמר, מצוירים מחדש (paper-figs.js) */
 .pfig{margin:18px auto;max-width:1000px}.pfig svg{display:block;width:100%;height:auto;min-width:640px}.pfig{overflow-x:auto}.pfig .idle{fill:var(--soft)}.pfig rect.F.k0{fill:var(--fw)}.pfig rect.F.k1{fill:var(--fw2)}.pfig rect.B.k0{fill:var(--bw)}.pfig rect.B.k1{fill:var(--bw2)}.pfig text{font:500 15px Rubik,Arial;fill:var(--ink)}.pfig text.n.k0{fill:var(--on)}.pfig .dev{font-weight:600}.pfig .flush{stroke:var(--bad,#c0392b);stroke-width:3;stroke-dasharray:6 4}.pfig .ax{fill:none;stroke:var(--mut);stroke-width:2}.pfig .lgd i.idle{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.pfig figcaption{font-size:14.5px;color:var(--mut);margin-top:6px}
 .pfig.f6 svg{min-width:0;max-width:760px;margin:auto}.pfig .grid{stroke:var(--line);stroke-width:1}.pfig .tk{font-size:14px;fill:var(--mut)}.pfig .ax-t{font-size:15px;fill:var(--ink)}.pfig .ser .line{fill:none;stroke-width:2.5}.pfig .ser.s0,.pfig .ser.s1{stroke:var(--ink);fill:var(--ink)}.pfig .ser.s2,.pfig .ser.s3{stroke:var(--mut);fill:var(--mut)}.pfig .ser.s1 :not(.line),.pfig .ser.s3 :not(.line){fill:var(--bg);stroke-width:2}.pfig .lgd span{display:inline-flex;align-items:center;gap:6px}
+/* מה זז בין ה-GPUs: כרטיס לכל GPU עם מה שיש לו, ומה שהגיע עכשיו מודגש */
+.xg-where{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:var(--soft);border-inline-start:4px solid var(--mut)}.xg-where[data-axis="pp"]{border-color:var(--pp)}.xg-where[data-axis="tp"]{border-color:var(--tp)}
+.xg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0;direction:ltr}
+.xgpu{all:unset;box-sizing:border-box;display:grid;gap:8px;align-content:start;min-height:44px;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}.xgpu.on{border:2.5px solid var(--ink)}.xgpu:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.xg.stages .xgpu:nth-child(-n+2){background:color-mix(in srgb,var(--pp) 9%,var(--bg))}
+.xh{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.xh b{font:600 16px/1.2 Rubik,Arial,sans-serif}.xh span{font-size:13.5px;color:var(--mut)}
+.xin{font-size:14px;font-weight:600;color:var(--ink)}.xin.pp{color:var(--pp)}.xin.tp{color:var(--tp)}
+.xit{display:block}.xit .lab{margin-bottom:3px}
+.xgpu .mx i.nil{background:transparent;border:1.5px dashed var(--line)}.xgpu .mx i.new{background:var(--ink);color:var(--bg);animation:xnew .9s ease-out}
+@keyframes xnew{from{transform:scale(1.25)}to{transform:none}}@media(prefers-reduced-motion:reduce){.xgpu .mx i.new{animation:none}}
