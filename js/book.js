@@ -21,7 +21,7 @@
       el.append(v, make('p', 'note', `${title} · about ${minutes} min · in Hebrew`));
     },
 
-    quote(el, q) { el.append(make('section', 'quote', `<header>${q.src.replace(/§[\d.]+/, '<bdi dir="ltr">$&</bdi>')}</header><div class="en" lang="en">${q.html}</div><footer>${q.legend}</footer>`)); },
+    quote(el, q) { el.append(make('section', 'quote', `<header>${q.src.replace(/§[\d.]+/, '<bdi dir="ltr">$&</bdi>')}</header><div class="en" lang="en" translate="no">${q.html}</div><footer>${q.legend}</footer>`)); },
 
     // options: [{ t, ok, why }]
     quiz(el, { id, q, options }) {
