@@ -15,6 +15,12 @@ Book.add({
       { t: 'Part of the weights of every layer, and the same examples as the other GPUs.', ok: true, why: 'All the GPUs work on the same examples at the same time. Each one computes its part of every layer, and then they add their parts.' },
       { t: 'A full copy of the model, and different examples.', why: 'That is data parallelism. In TP the weights of each layer are cut between the GPUs.' },
       { t: 'Some of the layers, and the output of the GPU before it.', why: 'That is pipeline parallelism. In TP every GPU has a part of every layer.' }] });
+    // לפי נבו (29.12.2026): הערה באדום בסוף, שיש דוגמה בעמוד הבא, עם קישור שקופץ ישר לסימולטור
+    const nx = api.make('div', 'nextex', '<p><b>Example on the next page.</b> Two simulators show TP step by step on two GPUs: first (b) attention, then (a) the MLP, as in Figure 5. Follow the word “sat” on both GPUs at once, and see the one point where they add their parts: g, the all-reduce.</p><p><a class="go" href="#tp-try">Go to the attention simulator →</a></p>');
+    // אם הצעד עוד מחכה לאישור קריאה, הקישור לא עוקף אותו: מראים איפה לסמן
+    const go = nx.querySelector('a'), msg = api.make('p', 'note'); msg.setAttribute('aria-live', 'polite'); nx.append(msg);
+    go.onclick = e => { if (document.getElementById('next')?.disabled) { e.preventDefault(); msg.textContent = 'First tick “I read this page to the end” below. Then this button takes you there.'; return; } window.tpJump = true; };
+    el.append(nx);
   },
 });
 // לפי נבו (29.12.2026): פיגר 5 ומתחתיו פיגר 2, עם חצים מ-(b) ומ-(a) אל המקום שלהם בתוך שכבה של פיגר 2, ותוויות על פיגר 2. הקואורדינטות של התמונות נמדדו מהקבצים (fig5 580×684, fig2 1185×274)
@@ -46,13 +52,14 @@ Book.add({
       <li>PP gives each group of GPUs some of the layers. This is a <b>pipeline stage</b> (“Pipeline MP partition”). In the figure, each stage has one layer.</li>
       <li>Inside each stage, TP cuts every block of every layer between the GPUs of the group. The top half goes to one GPU and the bottom half to the other (“Tensor MP partition #1 and #2”).</li></ol></div>`);
     api.html(el, '<p>The two simulators follow the order inside a layer: first (b) attention, then (a) the MLP. In every step you see both GPUs at once, so you can follow what each one holds and what it computes.</p>');
-    api.html(el, '<h3>(b) Attention on two GPUs</h3>');
+    api.html(el, '<h3 id="tp-att" tabindex="-1">(b) Attention on two GPUs</h3>');
     api.quote(el, TPQ().att);
     api.html(el, '<p>W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> are cut by columns, so each GPU computes <b>whole heads</b>. W<sub>O</sub> is cut by rows, and one all-reduce adds the parts.</p>');
     const stop2 = Views.block(el, api, { tp: 'att' });
     api.html(el, '<h3>(a) The MLP on two GPUs</h3>');
     api.quote(el, TPQ().mlp);
     const stop = Views.block(el, api, { tp: 'mlp' });
+    if (window.tpJump) { window.tpJump = false; const h = el.querySelector('#tp-att'); setTimeout(() => { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }, 60); }
     return () => { stop(); stop2(); };
   },
 });
