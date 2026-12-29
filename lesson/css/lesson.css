@@ -82,3 +82,5 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 @keyframes xnew{from{transform:scale(1.25)}to{transform:none}}@media(prefers-reduced-motion:reduce){.xgpu .mx i.new{animation:none}}
 /* כמו בפיגרים של המאמר: תווית על קו ה-flush, והאזור שבו המכשירים מחכים */
 .tl .lanes{margin-top:24px}.flab{position:absolute;left:calc(66px + (100% - 66px)*var(--end));transform:translateX(-50%);top:-22px;font:600 12.5px/1.2 Rubik,Arial,sans-serif;color:var(--bad);white-space:nowrap;background:var(--bg);padding:1px 4px;border-radius:4px;pointer-events:none}.flab.dn{top:auto;bottom:30px}
+/* scatter/gather על מסלול השלבים (Views.strip): השרטוט נכנס בחלונית */
+.scat .strip .net svg{min-width:0}@media(max-width:900px){.scat .strip .net svg{min-width:560px}}

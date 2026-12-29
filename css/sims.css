@@ -38,7 +38,7 @@
 .blk .net{overflow-x:auto;margin:10px 0}.blk .net svg{display:block;width:100%;min-width:880px;height:auto;margin:auto;overflow:visible}.blk .net{overflow-y:hidden}
 .blk text{direction:ltr;font:500 16px Rubik,Arial;fill:var(--ink);text-anchor:middle;pointer-events:none}.blk text.s{font-size:14px}.blk .sb{font-size:.72em}.blk text.op{font-size:15px;fill:var(--mut)}.blk text.hd{font-weight:600;font-size:17px}.blk text.sg{font-size:30px}.blk text.nm{font-weight:600;font-size:15px}.blk text.wd{text-anchor:end;font-size:15px;fill:var(--mut)}.blk text.wd.on{fill:var(--ink);font-weight:700}.blk text.ch{font-size:14px;fill:var(--mut)}
 .blk .frame{fill:none;stroke:var(--line);stroke-width:2}.blk .frame.on{stroke:var(--hi)}.blk .part{fill:var(--soft);stroke:var(--line);stroke-width:1.5}
-.blk .arr,.blk .arr2,.blk .wire2{fill:none;stroke:var(--mut);stroke-width:2}.blk .arr{marker-end:url(#bk)}.blk .arr2{marker-end:url(#bc)}
+.blk .arr,.blk .arr2,.blk .wire2{fill:none;stroke:var(--mut);stroke-width:2}.blk .arr{marker-end:url(#bt)}.blk .arr2{marker-end:url(#bc)}
 .blk .stn{cursor:pointer}.blk .stn rect{fill:var(--bg);stroke:var(--mut);stroke-width:1.5}.blk .stn.w rect{fill:var(--soft);stroke:var(--ink);stroke-width:2}.blk .stn:hover rect{stroke:var(--ink);stroke-width:3}.blk .stn.on rect{fill:var(--hi);stroke:var(--hi)}.blk .stn.on text{fill:var(--on)}.blk .stn:focus-visible{outline:none}.blk .stn:focus-visible rect{stroke:var(--ink);stroke-width:4}
 .blk .bx{transition:transform .8s ease,opacity .6s ease}.blk .act .c rect{fill:color-mix(in srgb,var(--hi) 13%,var(--bg))}.blk .act .row rect{fill:color-mix(in srgb,var(--hi) 32%,var(--bg))}.blk .wt .c rect{fill:var(--soft);stroke:var(--line);stroke-width:1}.blk .act .c rect.fill{fill:var(--hi);opacity:.4}
 .blk .c[data-r]{cursor:pointer}.blk .c[data-r]:hover rect{stroke:var(--hi);stroke-width:2}.blk .c:focus-visible{outline:none}.blk .c:focus-visible rect{stroke:var(--ink);stroke-width:3}.blk .c.lit text{font-weight:700}.blk .c[data-r].lit rect{fill:var(--hi)}.blk .c[data-r].lit text{fill:var(--on)}
@@ -67,19 +67,21 @@
 .gpu .val{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .pool{display:grid;gap:8px}.pool-t{font:600 15px/1.2 Rubik,Arial,sans-serif}
 .tpb .eq{align-items:center}.tpb .op{font:600 18px/1 Rubik,Arial,sans-serif;color:var(--mut)}.tpb h4{margin:18px 0 4px}.tpb .join{margin:6px 0 0;font-weight:600;color:var(--tp)}
-/* שני הראשים בציור אחד, בסגנון השקף של המרצה */
-.blk .tree svg{min-width:1250px}.blk .tree text{font-size:16px}.blk .tree text.tt{font-size:13.5px;fill:var(--mut)}.blk .tree text.th{font-weight:600;font-size:15px;text-anchor:start}.blk .tree text.tl{font-size:13.5px;fill:var(--mut)}.blk .tree text.tw{text-anchor:end;font-size:13.5px}.blk .tree text.top{font-size:22px;fill:var(--mut)}
-.blk .tree .tc{fill:color-mix(in srgb,var(--hi) 13%,var(--bg));stroke:var(--line);stroke-width:1}.blk .tree .tc.h0{fill:color-mix(in srgb,var(--hi) 34%,var(--bg))}.blk .tree .tc.h1{fill:color-mix(in srgb,var(--hi) 8%,var(--bg));stroke:var(--hi)}.blk .tree .tc.w{fill:var(--soft)}
-.blk .tree .ta{fill:none;stroke:var(--ink);stroke-width:1.6;marker-end:url(#bk)}.blk .tree .tbox{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}.blk .tree .tlane{fill:none;stroke:var(--line);stroke-width:1.5}
-/* שני הראשים: כל השלבים על מסלול אחד לרוחב, שניים בכל פעם */
-@media (min-width:1100px){.sim.blk.wide{width:min(calc(100vw - 48px),1560px);margin-left:calc((100% - min(calc(100vw - 48px),1560px))/2);max-width:none}}
-.blk .strip{display:flex;gap:34px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:10px 0}
-.blk .strip .pane{position:relative;flex:0 0 calc(50% - 17px);scroll-snap-align:start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--bg);opacity:.72}
-.blk .strip .pane.on{border:2.5px solid var(--hi);opacity:1;cursor:default}.blk .strip .pane:hover{opacity:1}
-.blk .strip .pane:not(:last-child)::after{content:'→';position:absolute;right:-28px;top:50%;transform:translateY(-50%);font:600 22px/1 Rubik,Arial,sans-serif;color:var(--mut)}
-.blk .strip .pt{margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:15px}.blk .strip .pt b{color:var(--hi)}
-.blk .strip .net{margin:0;overflow:visible}.blk .strip .net svg{min-width:0;width:100%}
-@media (max-width:900px){.blk .strip .pane{flex-basis:92%}.blk .strip .net svg{min-width:560px}.blk .strip .net{overflow-x:auto}}
+/* שני הראשים בציור אחד, בסגנון השקף של המרצה. בשלב TP: ראש לכל GPU (Views.headsTP) */
+.tree .tc.g0{fill:color-mix(in srgb,var(--tp) 40%,var(--bg))}.tree .tc.g1{fill:color-mix(in srgb,var(--tp) 12%,var(--bg));stroke:var(--tp)}.tree .tlane.g0,.tree .tlane.g1{stroke:var(--tp)}.tree text.tl.j{fill:var(--tp);font-weight:600}
+.tree svg{min-width:1250px}.tree text{font-size:16px}.tree text.tt{font-size:13.5px;fill:var(--mut)}.tree text.th{font-weight:600;font-size:15px;text-anchor:start}.tree text.tl{font-size:13.5px;fill:var(--mut)}.tree text.tw{text-anchor:end;font-size:13.5px}.tree text.top{font-size:22px;fill:var(--mut)}
+.tree .tc{fill:color-mix(in srgb,var(--hi) 13%,var(--bg));stroke:var(--line);stroke-width:1}.tree .tc.h0{fill:color-mix(in srgb,var(--hi) 34%,var(--bg))}.tree .tc.h1{fill:color-mix(in srgb,var(--hi) 8%,var(--bg));stroke:var(--hi)}.tree .tc.w{fill:var(--soft)}
+.tree .ta{fill:none;stroke:var(--ink);stroke-width:1.6;marker-end:url(#bt)}.tree .tbox{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}.tree .tlane{fill:none;stroke:var(--line);stroke-width:1.5}
+/* מסלול שלבים לרוחב (Views.strip): כל השלבים בשורה אחת, שניים בכל פעם, והפעיל הוא הימני. לפי נבו, 29.12.2026 */
+@media (min-width:1100px){.sim.wide{width:min(calc(100vw - 48px),1560px);margin-left:calc((100% - min(calc(100vw - 48px),1560px))/2);max-width:none}}
+.strip{--sh:var(--hi,var(--axis,var(--ink)));display:flex;gap:34px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:10px 0}
+.strip .pane{position:relative;flex:0 0 calc(50% - 17px);min-width:0;scroll-snap-align:start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--bg);opacity:.72}
+.strip .pane.on{border:2.5px solid var(--sh);opacity:1;cursor:default}.strip .pane:hover{opacity:1}
+.strip .pane:not(:last-child)::after{content:'→';position:absolute;right:-28px;top:50%;transform:translateY(-50%);font:600 22px/1 Rubik,Arial,sans-serif;color:var(--mut)}
+.strip .pt{margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:15px}.strip .pt b{color:var(--sh)}
+.strip .net{margin:0;overflow:visible}.strip .net svg{min-width:0;width:100%}
+.strip .pv{overflow-x:auto}.strip .pv .eq{margin:6px 0}.strip .pv .tpg{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+@media (max-width:900px){.strip .pane{flex-basis:92%}.strip .net svg{min-width:560px}.strip .net{overflow-x:auto}}
 /* DP: כל דוגמה היא שורה של 2 מספרים, וכל GPU מקבל מטריצה X משלו */
 .pool .exs{display:flex;flex-wrap:wrap;gap:6px 10px;direction:ltr}.pool .exs span{display:inline-flex;align-items:center;gap:4px}.pool .exs span>i{font-style:normal;font-size:13px;color:var(--mut);min-width:18px;text-align:right}
 .gpu .xy{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:start}.gpu .xm .lab{margin-bottom:3px}
