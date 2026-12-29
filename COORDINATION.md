@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: שלב TP בהכנה נבנה מחדש לפי נבו ("ממוקד, מסודר, רק מה שצריך"): Views.block עם tp: 'mlp' ו-tp: 'att', באותו סגנון כמו הבלוק בשלב 2 (מפה עם ענפים GPU 1 ו-GPU 2 ותחנת All-reduce, מסלול לרוחב, בחירת GPU). ירדו מההכנה tpBasic, Views.tp ו-headsTP (הפונקציות נשארו; tpBasic משמש בשיעור).
 - 29.12.2026, Claude: "Try it: one transformer block" בהכנה עבר למסלול לרוחב, כמו סימולטור שני הראשים (block.js בלי התנאי multi על המסלול).
 - 29.12.2026, Claude: "slide me →" באמצע מעל כל מסלול שלבים (Views.slideHint, גם בסימולטור שני הראשים). scatter/gather בשיעור: על הציור InfiniBand: send/recv ו-NVLink: all-reduce / all-gather, ומתחת לכל סימולטור מקרא קישוריות כמו בשלב 5.
 - 29.12.2026, Claude: סימולטור הכפל ב-scatter/gather: עם 2 GPUs המסגרת של y צמודה ל-B, והכיתוב שמתחתיה לא נחתך.
