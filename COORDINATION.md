@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו, כל ציורי הצינור כמו במאמר עד הסוף: ב-`lesson/js/timeline.js` (GPipe, 1F1B, interleaved) ציר הזמן ארוך פי 47/33 וה-batch הבא (microbatches 9 ואילך) מופיע אחרי ה-flush, עם התוויות Pipeline flush ו-Devices idle, ‏Device במקום GPU, ‏Forward Pass/Backward Pass, ואפור לבועה. ב-`lesson/js/paper-figs.js` אותו ציר של 47 יחידות כמו בפיגרים 3 ו-4.
 - 29.12.2026, Claude: לפי נבו, הסימולטור "what moves between the GPUs" (שיעור, צעד 6) נבנה מחדש: `lesson/js/collectives.js` עם הלוגיקה החדשה `lesson/js/sims/exchange.js` (ובדיקה). כרטיס לכל GPU עם מטריצות ומספרים, לפני ואחרי, מה הגיע ומאיזה GPU, ואיפה Megatron משתמש בכל פעולה. `sims/collectives.js` של Codex לא שונה ועדיין נבדק.
 - 29.12.2026, Claude: לפי נבו: (1) השרטוט של TP מהשקף של המרצה (X של 4×2 כפול W של 2×2, לפי עמודות ולפי שורות) כ-`Views.tpBasic` ב-`js/views/tp.js`, בהכנה בשלב TP ובשיעור בשלב "Back from home: split each layer from the inside" עם שמות הפעולות. בהכנה רק all-reduce בשם. המספרים מ-`TP.colLinear`/`TP.rowLinear`. (2) הוסרו השאלות הפתוחות מההכנה (dp, pp, tp). (3) בדף ההגשה (של Codex) שדה שם אחד. (4) ב-PP שמונה גוונים ל-8 microbatches. (5) המטריצות של DP עכשיו בסגנון התאים של TP: ב-#77 הכלל `.mx` החדש דרס את המטריצות של TP, תוקן.
 - 29.12.2026, Claude: סימולטור DP (משותף להכנה ולשיעור): לפי דרישת המרצה, מטריצת משקלים 2×2 במקום משקל אחד (`DP.stepM` ב-`js/sims/dp.js`, עם בדיקה), וכותרת "The batch: 16 examples" על שורת הדוגמאות.
