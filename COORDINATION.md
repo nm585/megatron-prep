@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו, בשקף scatter-gather בכיתה (רק בכיתה) פיגר 2 השלם, לפני הסימולטור, עם מסגרת אדומה על החץ בין Pipeline MP partition #1 ל-#2 והכיתוב "Scatter/gather happens here (§4.1)".
 - 29.12.2026, Claude: לפי נבו, השלב tp-try נקרא עכשיו "A transformer block with tensor parallelism" (ובכיתה recap-tp: "Back from home: a transformer block with tensor parallelism"). ההערות האדומות בראש שני הסימולטורים ירדו. בשלב tp, ההערה האדומה עם הכפתור הוחלפה בשורה פשוטה על העמוד הבא, ו-tpJump הוסר.
 - 29.12.2026, Claude: לפי נבו, ההערה בראש שני סימולטורי TP (.tpnote ב-css/sims.css) באדום (var(--bad)), בבית ובכיתה.
 - 29.12.2026, Claude: תיקון ב-scatter-view.js: החלפת דרך בונה מחדש גם את המקרא של הקישורים (קודם נשאר המקרא של הדרך הקודמת).
