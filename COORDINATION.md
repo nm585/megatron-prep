@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: "slide me →" באמצע מעל כל מסלול שלבים (Views.slideHint, גם בסימולטור שני הראשים). scatter/gather בשיעור: על הציור InfiniBand: send/recv ו-NVLink: all-reduce / all-gather, ומתחת לכל סימולטור מקרא קישוריות כמו בשלב 5.
 - 29.12.2026, Claude: סימולטור הכפל ב-scatter/gather: עם 2 GPUs המסגרת של y צמודה ל-B, והכיתוב שמתחתיה לא נחתך.
 - 29.12.2026, Claude: שלב scatter/gather בשיעור: בחירה "GPUs in each server (t)" בין 2 (ברירת מחדל, כמו בפיגר 9) ל-4, בשני הסימולטורים הפשוטים, במעמיק ובסימולטור הכפל. בחירה באחד מעדכנת את כולם (steps/4.js).
 - 29.12.2026, Claude: נבו פתח את הנעילה של סימולטור צעד 5 לשינוי הזה, ואחריו היא נסגרה שוב (ערך חדש ב-`tests/step5-lock.test.js`). מה השתנה ב-`lesson/js/partition-view.js`: המשוואה n = p · t · d בסדר ובסימון של המאמר, והבחירות בסדר p, t, d. השמות של המאמר: pipeline model parallelism, tensor model parallelism, data parallelism, pipeline stage, data-parallel copy. ריחוף או לחיצה על קו מראים את סוג התקשורת (point-to-point בין שלבים, all-reduce בקבוצת TP, all-reduce בין העתקים), ומקרא קבוע מתחת לציור. סגנונות חדשים ב-`lesson/css/lesson.css` (`.lnh`, `.ctip`, `.commk`). סדר החיתוכים בתמונות לא השתנה (TP, PP, DP).

@@ -3,6 +3,8 @@
 // count: מספר השלבים (או פונקציה שמחזירה אותו, כשהוא משתנה). head(j): הכותרת של שלב j. body(j): הציור של שלב j, בלי תנועה.
 // pick(j): המשתמש בחר בשלב j. show(i, live): מציג את שלב i. live הוא אלמנט חי (עם תנועה ולחיצות) שנכנס לשלב הפעיל במקום body(i).
 window.Views = window.Views || {};
+// לפי נבו (29.12.2026): "slide me" עם חץ, באמצע מעל המסלול, כדי שיהיה ברור שאפשר לגלול הצידה
+Views.slideHint = () => { const p = document.createElement('p'); p.className = 'slide'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = 'slide me <span>→</span>'; return p; };
 Views.strip = function ({ count, head, body, pick }) {
   const el = document.createElement('div'), n = () => typeof count === 'function' ? count() : count;
   el.className = 'strip';
@@ -15,6 +17,7 @@ Views.strip = function ({ count, head, body, pick }) {
   }
   function show(i, live) {
     if (panes.length !== n()) make();
+    if (el.parentNode && !el.previousElementSibling?.classList.contains('slide')) el.before(Views.slideHint());
     at = i;
     panes.forEach((d, j) => {
       d.classList.toggle('on', j === i); d.classList.toggle('done', j < i);

@@ -8,7 +8,9 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
   // לפי נבו (29.12.2026): כל התמונות על מסלול אחד לרוחב (Views.strip). התמונה הפעילה היא net עם התנועה והלחיצות, והאחרות מצוירות בלי תנועה
   let base = '', items = [];
   const strip = Views.strip({ count: () => SEQ[mode].length, head: j => `<span>${NAMES[SEQ[mode][j]]}</span>`, body: j => `<div class="net">${still(SEQ[mode][j])}</div>`, pick: j => pl.go(j) });
-  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, say, ph, strip.el, facts, info); if (mode) sim.append(sum); el.append(sim);
+  // לפי נבו (29.12.2026): הקישוריות של כל דרך, באותו סגנון כמו המקרא של שלב 5
+  const links = M('div', 'commk');
+  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, say, ph, strip.el, facts, links, info); if (mode) sim.append(sum); el.append(sim);
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 40 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
@@ -34,6 +36,10 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
     const w = pw() - 4, h = rh - 14, piece = c => `<rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 12}" y="${h / 2 - 12}" width="24" height="24" rx="6"/><text class="gt" x="${w / 2}" y="${h / 2 + 5}">${c + 1}</text>`;
     let o = ''; XS.forEach((x, s) => { o += `<rect class="stg" x="${x}" y="2" width="${SW}" height="${H - 4}" rx="12"/><text class="stn" x="${x + SW / 2}" y="26">Server ${s + 1}: ${s ? 'first layer of stage 2' : 'last layer of stage 1'}</text>`; for (let r = 0; r < t; r++) o += `<rect class="til" x="${x + 8}" y="${top(r)}" width="${SW - 16}" height="${rh}" rx="7"/>`; each((r, c) => { const q = pos(s, r, c); o += `<rect class="slot" x="${q.x}" y="${q.y}" width="${w}" height="${h}" rx="3"/><text class="slot-n" x="${q.x + w / 2}" y="${q.y + h / 2 + 5}">${c + 1}</text>`; }); });
     items = []; each((r, c) => { items.push(`<rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/>`); }); for (let k = 0; k < 2; k++) each((r, c) => { items.push(piece(c)); });
+    const ln = (c, name, text) => `<p><i style="border-top-color:var(${c})"></i><b>${name}.</b> ${text}</p>`;
+    links.innerHTML = mode
+      ? ln('--tp', 'All-reduce, NVLink', `Inside server 1, the ${t} GPUs add their partial sums and share the result.`) + ln('--pp', 'Send/recv, InfiniBand', `Each GPU sends only <b>1/${t}</b> of the output, one piece, to the GPU in its place in server 2. This is point-to-point, not a collective.`) + ln('--tp', 'All-gather, NVLink', `Inside server 2, the ${t} GPUs share their pieces, and each one has the full output again.`)
+      : ln('--tp', 'All-reduce, NVLink', `Inside server 1, the ${t} GPUs add their partial sums and share the result.`) + ln('--pp', 'Send/recv, InfiniBand', `Each GPU sends the <b>full output</b> to the GPU in its place in server 2. So the same data crosses the slow link ${t} times.`);
     base = o; const ps = items.map(q => `<g class="i">${q}</g>`).join('');
     net.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="group" aria-label="Two servers with ${t} GPUs each">${o}<g class="under"></g><g class="cutT">${ps}</g><g class="fx"></g></svg>`;
     svg = net.firstChild; move?.stop(); move = Scene.mover([...svg.querySelectorAll('.i')]); under = svg.querySelector('.under'); fx = svg.querySelector('.fx');
@@ -41,7 +47,9 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
     sum.innerHTML = `<b>What it saves in a whole batch:</b> with ${P} stages and ${m} microbatches, this transfer happens ${n} times in every copy, forward and backward. That is <b>${gb(Scatter.plan(t, false))} GB</b> over InfiniBand without the trick, and <b>${gb(Scatter.plan(t, true))} GB</b> with it.`;
   }
   function wireHtml(ph) {
-    const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand</text>`;
+    const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand${hot ? ': send/recv' : ''}</text>`;
+    // לפי נבו (29.12.2026): שם הקישור ושם התקשורת על הציור, כמו במקרא של שלב 5
+    if (ph === 1 || ph === 2 || ph === 6) o += `<text class="stn" style="fill:var(--tp)" x="500" y="${H - 18}">NVLink: ${ph === 6 ? 'all-gather' : 'all-reduce'}</text>`;
     for (let r = 0; r < t; r++) { const on = end(ph) && r === sel[1]; o += hot || on ? `<path class="ln pp" d="M392 ${mid(r)}H606"/><circle class="dt pp" cx="606" cy="${mid(r)}" r="5.5"/>` : `<path class="lk" d="M392 ${mid(r)}H608"/>`; }
     return o;
   }
