@@ -1,9 +1,22 @@
 // אחראי: Claude. לפי זיו (28.12.2026): לשחזר את פיגרי הצינור מהמאמר (3 ו-4), כחול קדימה וירוק אחורה.
 // הציור מחושב ב-Schedule.run עם אותם נתונים כמו בפיגרים: 4 GPUs, 8 microbatches, ואחורה לוקח פי 2 מקדימה.
 window.paperFig = function (el, api, { kind, v = 1, figure, caption }) {
+  const p = 4, g = sched({ kind, v, top: 10 });
+  let o = g.o;
+  const fy = g.bottom + 4;
+  o += kind === 'gpipe' ? `<text class="lbl" x="${g.flushX}" y="${fy + 44}" text-anchor="middle">Devices idle</text>` : '';
+  o += timeAxis(g.x0, fy + 56);
+  const fig = api.make('figure', 'pfig', `<svg viewBox="0 0 1000 ${fy + 72}" role="img" aria-label="${caption}">${o}</svg>
+    <figcaption>Figure ${figure} of the paper, redrawn from the simulator. ${caption}</figcaption>
+    ${legend(v > 1)}`);
+  el.append(fig);
+};
+const legend = two => `<div class="lgd"><span><i class="F"></i>Forward Pass</span><span><i class="B"></i>Backward Pass</span>${two ? '<span><i class="F k1"></i><i class="B k1"></i>Second chunk</span>' : ''}<span><i class="idle"></i>gray: the pipeline bubble, the device is idle</span></div>`;
+const timeAxis = (x0, y) => `<text class="lbl" x="${x0}" y="${y + 6}">Time</text><path class="ax" d="M${x0 + 52} ${y}H${x0 + 190}"/><path class="ax" d="M${x0 + 182} ${y - 7}L${x0 + 192} ${y}L${x0 + 182} ${y + 7}"/>`;
+// לוח זמנים אחד כמו בפיגר: 4 devices, 8 microbatches, ואחרי ה-flush ה-batch הבא (9 עד 16). במאמר ציר הזמן מגיע ל-47 יחידות בכל שלושת התזמונים.
+function sched({ kind, v = 1, top }) {
   const p = 4, m = 8, s = Schedule.run({ kind, p, m, v }), next = Schedule.run({ kind, p, m, v });
-  // לפי נבו (29.12.2026): כל הציור כמו במאמר, גם ה-batch הבא אחרי ה-flush. במאמר ציר הזמן מגיע ל-47 יחידות בכל שלושת התזמונים.
-  const end = 47, L = 92, W = 1000, unit = (W - L - 12) / end, H = 46, G = 6, top = 10;
+  const end = 47, L = 92, W = 1000, unit = (W - L - 12) / end, H = 46, G = 6;
   const x = t => L + t * unit, y = i => top + i * (H + G);
   let o = '';
   for (let i = 0; i < p; i++) o += `<text class="dev" x="${L - 10}" y="${y(i) + H / 2 + 5}" text-anchor="end">Device ${i + 1}</text><rect class="idle" x="${x(0)}" y="${y(i)}" width="${x(end) - x(0)}" height="${H}"/>`;
@@ -11,13 +24,20 @@ window.paperFig = function (el, api, { kind, v = 1, figure, caption }) {
     return `<rect class="${j.type} k${j.chunk % 2}" x="${x(j.start + shift) + .5}" y="${y(j.gpu)}" width="${Math.max(0, cut - 1)}" height="${H}"/>${cut > 14 ? `<text class="n ${j.type} k${j.chunk % 2}" x="${x(j.start + shift) + cut / 2}" y="${y(j.gpu) + H / 2 + 5}" text-anchor="middle">${j.micro + 1 + add}</text>` : ''}`; };
   s.jobs.forEach(j => { o += box(j, 0, 0); });
   next.jobs.forEach(j => { o += box(j, s.total, m); });
-  const fy = y(p) + 4;
-  o += `<path class="flush" d="M${x(s.total)} ${top - 6}V${fy + 4}"/><text class="lbl" x="${x(s.total)}" y="${fy + 22}" text-anchor="middle">Pipeline flush</text>${kind === 'gpipe' ? `<text class="lbl" x="${x(s.total)}" y="${fy + 44}" text-anchor="middle">Devices idle</text>` : ''}`;
-  o += `<text class="lbl" x="${x(0)}" y="${fy + 62}">Time</text><path class="ax" d="M${x(0) + 52} ${fy + 56}H${x(0) + 190}"/><path class="ax" d="M${x(0) + 182} ${fy + 49}L${x(0) + 192} ${fy + 56}L${x(0) + 182} ${fy + 63}"/>`;
-  const fig = api.make('figure', 'pfig', `<svg viewBox="0 0 ${W} ${fy + 72}" role="img" aria-label="${caption}">${o}</svg>
-    <figcaption>Figure ${figure} of the paper, redrawn from the simulator. ${caption}</figcaption>
-    <div class="lgd"><span><i class="F"></i>Forward Pass</span><span><i class="B"></i>Backward Pass</span>${v > 1 ? '<span><i class="F k1"></i><i class="B k1"></i>Second chunk</span>' : ''}<span><i class="idle"></i>gray: the pipeline bubble, the device is idle</span></div>`);
-  el.append(fig);
+  const bottom = y(p);
+  o += `<path class="flush" d="M${x(s.total)} ${top - 6}V${bottom + 8}"/><text class="lbl" x="${x(s.total)}" y="${bottom + 26}" text-anchor="middle">Pipeline flush</text>`;
+  return { o, bottom: bottom + 4, flushX: x(s.total), x0: x(0) };
+}
+// לפי נבו (29.12.2026, דרישת המרצה): פיגר 4 תמיד שלם, שני החצאים והחץ ביניהם כמו במאמר. focus מדגיש את החצי שהשלב מדבר עליו
+window.paperFig4 = function (el, api, { focus, caption }) {
+  const a = sched({ kind: '1f1b', top: 10 }), mid = a.bottom + 36, b = sched({ kind: '1f1b', v: 2, top: mid + 74 });
+  const dim = half => focus && focus !== half ? ' style="opacity:.4"' : '';
+  let o = `<g${dim('top')}>${a.o}</g>`;
+  o += `<g class="arr4"><path d="M${a.x0 + 300} ${mid}V${mid + 46}" class="ax"/><path d="M${a.x0 + 290} ${mid + 36}L${a.x0 + 300} ${mid + 50}L${a.x0 + 310} ${mid + 36}" class="ax"/><text class="lbl" x="${a.x0 + 322}" y="${mid + 30}">Assign multiple stages to each device</text></g>`;
+  o += `<g${dim('bottom')}>${b.o}</g>` + timeAxis(b.x0, b.bottom + 56);
+  el.append(api.make('figure', 'pfig', `<svg viewBox="0 0 1000 ${b.bottom + 72}" role="img" aria-label="${caption}">${o}</svg>
+    <figcaption>Figure 4 of the paper, redrawn from the simulator, both halves as in the paper. ${caption}</figcaption>
+    ${legend(true)}`));
 };
 // פיגר 6 מחדש: גודל הבועה (n − d)/b′ מול d, לפי §3.3.1. אותן ארבע סדרות כמו במאמר.
 window.paperFig6 = function (el, api) {

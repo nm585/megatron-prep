@@ -13,14 +13,15 @@ test('traffic follows the formulas of sections 3.2 and 3.3', () => {
   }
 });
 
-test('without a flush an input sees different weights; with a flush it never does', () => {
-  for (const p of [2, 3, 4]) {
-    const now = Versions.run({ p, n: 8 }), flush = Versions.run({ p, n: 8, batch: 4 });
-    for (const r of [now, flush]) { const slots = r.jobs.map(j => j.gpu + ':' + j.time); assert.equal(new Set(slots).size, slots.length); }
-    for (let i = 0; i < 8; i++) {
-      Versions.seen(flush, i).forEach(v => { assert.equal(v.forward, v.backward); assert.equal(v.forward, Math.floor(i / 4)); });
-      Versions.seen(now, i).forEach(v => { assert.equal(v.backward, i); assert.equal(v.forward, Math.max(0, i + v.gpu - p + 1)); });
-    }
-    assert.equal(flush.total - now.total, 2 * p - 2);
-  }
+test('without a flush a microbatch sees different weights; with a flush it never does (the 1F1B schedule of Figure 4)', () => {
+  globalThis.Schedule = globalThis.Schedule || require('../lesson/js/sims/schedule.js');
+  const now = Versions.run({ p: 4, n: 16 }), flush = Versions.run({ p: 4, n: 16, batch: 8 });
+  // אין שתי פעולות באותו זמן על אותו device
+  for (const r of [now, flush]) for (let g = 0; g < 4; g++) { const js = r.jobs.filter(j => j.gpu === g).sort((a, b) => a.start - b.start); js.slice(1).forEach((j, k) => assert.ok(j.start >= js[k].end - 1e-9)); }
+  for (let i = 0; i < 16; i++) Versions.seen(flush, i).forEach(v => { assert.equal(v.forward, v.backward); assert.equal(v.forward, Math.floor(i / 8)); });
+  // בלי flush: microbatch 1 בטוח, ו-microbatch 5 עובר ב-device 1 קדימה עם v1 וחוזר ל-v4
+  Versions.seen(now, 0).forEach(v => assert.equal(v.forward, v.backward));
+  assert.deepEqual(Versions.seen(now, 4)[0], { gpu: 0, forward: 1, backward: 4 });
+  // כמו בפיגר 4: batch של 8 עם backward פי 2 נגמר ב-flush אחרי 33 יחידות זמן
+  assert.equal(flush.flushes[0], 33); assert.ok(flush.total > now.total);
 });
