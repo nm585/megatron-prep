@@ -75,7 +75,7 @@ window.presentMode = function (el, api) {
     toggle.setAttribute('aria-pressed', String(enabled));
     jumps.hidden = !enabled;
     reset();
-    if (enabled) status.textContent = 'Use the arrow keys to move between the parts of this step.';
+    if (enabled) status.textContent = 'Presentation mode: only the quotes from the paper, the simulators and the figures. Use the arrow keys to move between them.';
   };
 
   window.addEventListener('keydown', onKey, true);

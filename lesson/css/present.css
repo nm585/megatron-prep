@@ -34,3 +34,12 @@
 .present-mode #step details.notes {
   display: none;
 }
+
+/* לפי נבו (29.12.2026): במצב הצגה הצעד מצומצם: הכותרת, הציטוטים מהמאמר, הסימולטורים והפיגרים של המאמר.
+   כל השאר (הסברים, דיון, הערות למציג, נוסחאות, טבלאות) מוסתר. בלי מצב הצגה הצעד מלא כמו קודם. */
+.present-mode #step > :not(h2, .quote, .sim, figure, .opts):not(:has(.sim, .quote)) {
+  display: none;
+}
+.present-mode #step > details {
+  display: none;
+}
