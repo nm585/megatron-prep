@@ -2,7 +2,8 @@
 // הציור מחושב ב-Schedule.run עם אותם נתונים כמו בפיגרים: 4 GPUs, 8 microbatches, ואחורה לוקח פי 2 מקדימה.
 window.paperFig = function (el, api, { kind, v = 1, figure, caption }) {
   const p = 4, m = 8, s = Schedule.run({ kind, p, m, v }), next = Schedule.run({ kind, p, m, v });
-  const more = 4, end = s.total + more, L = 92, W = 1000, unit = (W - L - 12) / end, H = 46, G = 6, top = 10;
+  // לפי נבו (29.12.2026): כל הציור כמו במאמר, גם ה-batch הבא אחרי ה-flush. במאמר ציר הזמן מגיע ל-47 יחידות בכל שלושת התזמונים.
+  const end = 47, L = 92, W = 1000, unit = (W - L - 12) / end, H = 46, G = 6, top = 10;
   const x = t => L + t * unit, y = i => top + i * (H + G);
   let o = '';
   for (let i = 0; i < p; i++) o += `<text class="dev" x="${L - 10}" y="${y(i) + H / 2 + 5}" text-anchor="end">Device ${i + 1}</text><rect class="idle" x="${x(0)}" y="${y(i)}" width="${x(end) - x(0)}" height="${H}"/>`;
@@ -11,11 +12,11 @@ window.paperFig = function (el, api, { kind, v = 1, figure, caption }) {
   s.jobs.forEach(j => { o += box(j, 0, 0); });
   next.jobs.forEach(j => { o += box(j, s.total, m); });
   const fy = y(p) + 4;
-  o += `<path class="flush" d="M${x(s.total)} ${top - 6}V${fy + 4}"/><text class="lbl" x="${x(s.total)}" y="${fy + 22}" text-anchor="middle">Pipeline flush</text>`;
-  o += `<path class="ax" d="M${x(0)} ${fy + 40}H${x(end) - 8}"/><path class="ax" d="M${x(end) - 16} ${fy + 33}L${x(end) - 6} ${fy + 40}L${x(end) - 16} ${fy + 47}"/><text class="lbl" x="${x(0)}" y="${fy + 62}">Time</text>`;
+  o += `<path class="flush" d="M${x(s.total)} ${top - 6}V${fy + 4}"/><text class="lbl" x="${x(s.total)}" y="${fy + 22}" text-anchor="middle">Pipeline flush</text>${kind === 'gpipe' ? `<text class="lbl" x="${x(s.total)}" y="${fy + 44}" text-anchor="middle">Devices idle</text>` : ''}`;
+  o += `<text class="lbl" x="${x(0)}" y="${fy + 62}">Time</text><path class="ax" d="M${x(0) + 52} ${fy + 56}H${x(0) + 190}"/><path class="ax" d="M${x(0) + 182} ${fy + 49}L${x(0) + 192} ${fy + 56}L${x(0) + 182} ${fy + 63}"/>`;
   const fig = api.make('figure', 'pfig', `<svg viewBox="0 0 ${W} ${fy + 72}" role="img" aria-label="${caption}">${o}</svg>
     <figcaption>Figure ${figure} of the paper, redrawn from the simulator. ${caption}</figcaption>
-    <div class="lgd"><span><i class="F"></i>Forward pass</span><span><i class="B"></i>Backward pass</span>${v > 1 ? '<span><i class="F k1"></i><i class="B k1"></i>Second chunk</span>' : ''}<span><i class="idle"></i>Bubble: the device is idle</span></div>`);
+    <div class="lgd"><span><i class="F"></i>Forward Pass</span><span><i class="B"></i>Backward Pass</span>${v > 1 ? '<span><i class="F k1"></i><i class="B k1"></i>Second chunk</span>' : ''}<span><i class="idle"></i>gray: the pipeline bubble, the device is idle</span></div>`);
   el.append(fig);
 };
 // פיגר 6 מחדש: גודל הבועה (n − d)/b′ מול d, לפי §3.3.1. אותן ארבע סדרות כמו במאמר.
