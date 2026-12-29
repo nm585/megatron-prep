@@ -26,10 +26,11 @@ window.partialSim = function (el, api, follow, { t = 2, onT } = {}) { // follow(
   }
 
 
+  const fx0 = () => Math.max(2, BX - 30 - (n * 58 + 8)); // המסגרת של y צמודה ל-B, גם כשיש רק 2 ערכים
   // 0 הכפל המקורי | 1 עמודה כפול שורה | 2 מחלקים בין ה-GPUs | 3 כל GPU כופל | 4 מחברים
   function layout(k) {
     const o = [];
-    all.forEach(r => o.push(k === 0 ? { x: 8 + r * 58, y: TOP + n * RH / 2 - CH / 2, o: 1 } : { x: k === 1 ? 190 : 200, y: ry(r), o: 1 }));
+    all.forEach(r => o.push(k === 0 ? { x: fx0() + 6 + r * 58, y: TOP + n * RH / 2 - CH / 2, o: 1 } : { x: k === 1 ? 190 : 200, y: ry(r), o: 1 }));
     all.forEach(r => all.forEach(c => o.push({ x: cx(c), y: ry(r), o: k < 3 ? 1 : 0 })));
     all.forEach(r => all.forEach(c => o.push({ x: cx(c), y: ry(r), o: k < 3 ? 0 : 1, ...(k === 3 ? { wait: c * 200, ms: 400 } : {}) })));
     all.forEach(r => all.forEach(c => o.push(k === 4 ? { x: cx(c), y: OUT, o: 0, from: { x: cx(c), y: ry(r), o: 1 }, wait: c * TURN, ms: TURN * .9 } : { x: cx(c), y: ry(r), o: 0, ms: 1 })));
@@ -37,10 +38,10 @@ window.partialSim = function (el, api, follow, { t = 2, onT } = {}) { // follow(
     return o;
   }
   function overlay(k) {
-    const lab = (x, yy, t) => `<text class="lb b" x="${x}" y="${yy}">${t}</text>`, mid = BX + n * CW / 2 - 3, FW = n * 58 + 8, yc = 2 + FW / 2;
+    const lab = (x, yy, t) => `<text class="lb b" x="${x}" y="${yy}">${t}</text>`, mid = BX + n * CW / 2 - 3, FW = n * 58 + 8, FX = fx0(), yc = FX + FW / 2;
     let u = ''; if (k > 1) all.forEach(r => { u += `<rect class="til" x="4" y="${TOP + r * RH + 3}" width="632" height="${RH - 6}" rx="9"/>`; });
     u += lab(mid, 28, k < 3 ? 'B: rows ↓, columns →' : 'Partial results') + lab(k ? 224 : yc, k ? 28 : TOP + n * RH / 2 - CH / 2 - 14, k ? 'y' : 'y: a row →') + lab(BX - 40, OUT + 40, k === 2 || k === 3 ? '' : 'z =');
-    if (k === 0) u += `<rect class="fr" x="2" y="${TOP + n * RH / 2 - CH / 2 - 6}" width="${FW}" height="${CH + 12}" rx="8"/>${lab(yc, TOP + n * RH / 2 + CH / 2 + 34, 'row y × column ' + (sel + 1))}`;
+    if (k === 0) u += `<rect class="fr" x="${FX}" y="${TOP + n * RH / 2 - CH / 2 - 6}" width="${FW}" height="${CH + 12}" rx="8"/>${lab(yc, TOP + n * RH / 2 + CH / 2 + 34, 'row y × column ' + (sel + 1))}`;
     if (k === 0) u += `<text class="sg" x="${BX - 20}" y="${TOP + n * RH / 2 + 9}">×</text>`;
     if (k === 1 || k === 2) all.forEach(r => { u += `<text class="sg" x="${k === 1 ? 257 : 263}" y="${ry(r) + 41}">×</text>`; });
     if (k === 2 || k === 3) all.forEach(c => { u += `<rect class="slot" x="${cx(c)}" y="${OUT}" width="${w}" height="${CH}" rx="6"/>`; });
