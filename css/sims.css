@@ -79,7 +79,7 @@
 .slide span{display:inline-block;margin-left:4px;font-size:24px;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.slide span{animation:none}}
-.strip{--sh:var(--hi,var(--axis,var(--ink)));display:flex;gap:34px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:10px 0}
+.strip{--sh:var(--hi,var(--axis,var(--ink)));display:flex;align-items:flex-start;gap:34px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:10px 0}
 .strip .pane{position:relative;flex:0 0 calc(50% - 17px);min-width:0;scroll-snap-align:start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--bg);opacity:.72}
 .strip .pane.on{border:2.5px solid var(--sh);opacity:1;cursor:default}.strip .pane:hover{opacity:1}
 .strip .pane:not(:last-child)::after{content:'→';position:absolute;right:-28px;top:50%;transform:translateY(-50%);font:600 22px/1 Rubik,Arial,sans-serif;color:var(--mut)}
