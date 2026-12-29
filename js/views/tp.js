@@ -59,3 +59,29 @@ Views.tp = function (el, api, opts = {}) { // opts.fixed: בשיעור מספר 
   build();
   return () => pl.stop();
 };
+
+// לפי זיו ונבו (29.12.2026): השרטוט מהשקף של המרצה. X כפול W, חתוך בין 2 GPUs פעם לפי עמודות ופעם לפי שורות.
+// opts.names: בשיעור כותבים את שמות פעולות התקשורת. בבית רק all-reduce (גבול ההוראה ב-AGENTS.md).
+Views.tpBasic = function (el, api, opts = {}) {
+  const N = !!opts.names, L = s => `<bdi>${s}</bdi>`;
+  const mx = (name, M, cls = '', cell) => `<div><span class="lab">${name}</span><div class="mx ${cls}" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((r, i) => r.map((v, j) => `<i class="${cell ? cell(i, j) : ''}">${v}</i>`).join('')).join('')}</div></div>`;
+  const shape = M => `<bdi>${M.length}×${M[0].length}</bdi>`, op = s => `<span class="op">${s}</span>`;
+  const card = (k, p, names) => `<div class="gpu"><b><bdi>GPU ${k + 1}</bdi></b><div class="eq">${mx(names[0] + ' · ' + shape(p.X), p.X, 'g' + k)}${op('×')}${mx(names[1] + ' · ' + shape(p.W), p.W, 'g' + k)}${op('=')}${mx(names[2] + ' · ' + shape(p.Y), p.Y, 'g' + k)}</div></div>`;
+  const X = TP.CX, W = TP.CW, Y = TP.mul(X, W), c = TP.colLinear(), r = TP.rowLinear();
+  const whole = `<div class="eq">${mx(L('X') + ' · ' + shape(X), X)}${op('×')}${mx(L('W') + ' · ' + shape(W), W)}${op('=')}${mx(L('Y') + ' · ' + shape(Y), Y)}</div>`;
+  const sec = api.make('section', 'sim tpb', `<h3>Two ways to cut one matrix multiplication</h3>
+    <p class="note">The same small example twice: ${L('X')} times ${L('W')}, cut between 2 GPUs. The darker colour is GPU 1, the lighter one is GPU 2.</p>
+    <p>On one GPU:</p>${whole}
+    <h4>1. Cut ${L('W')} by columns</h4>
+    <p>${N ? 'Broadcast' : 'Copy'}: each GPU gets the <b>whole input</b> ${L('X')} and one column of ${L('W')}. Each GPU computes one full column of ${L('Y')}.</p>
+    <div class="tpg">${c.parts.map((p, k) => card(k, p, [L('X') + ', all of it', L('W') + `<sub>${k}</sub>`, L('Y') + `<sub>${k}</sub>`])).join('')}</div>
+    <p class="join">${N ? 'All-gather' : 'Put the parts side by side'}: column ${L('Y₀')} next to column ${L('Y₁')}.</p>
+    <div class="eq">${mx(L('Y') + ' · ' + shape(c.Y), c.Y, '', (i, j) => 'c' + j)}</div>
+    <h4>2. Cut ${L('W')} by rows</h4>
+    <p>${N ? 'Scatter' : 'Split the input'}: each GPU gets one row of ${L('W')} and only the <b>matching column</b> of ${L('X')}. Each GPU computes a full-size ${L('Y')}, but it is only a <b>partial sum</b>.</p>
+    <div class="tpg">${r.parts.map((p, k) => card(k, p, [L('X') + `<sub>${k}</sub>`, L('W') + `<sub>${k}</sub>`, L('Y') + `<sub>${k}</sub>`])).join('')}</div>
+    <p class="join">All-reduce: add ${L('Y₀')} + ${L('Y₁')}, number by number. Every GPU gets the sum.</p>
+    <div class="eq">${mx(L('Y') + ' · ' + shape(r.Y), r.Y)}</div>
+    <p class="note">Both ways give exactly the same ${L('Y')} as one GPU. In the MLP below, ${L('A')} is cut by columns and ${L('B')} by rows, one after the other. So the columns from the first cut go straight into the second cut, and the GPUs talk only once, at the end.</p>`);
+  el.append(sec);
+};

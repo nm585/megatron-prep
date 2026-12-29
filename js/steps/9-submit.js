@@ -1,4 +1,4 @@
-// אחראי: Codex
+// אחראי: Codex. 29.12.2026, Claude לפי נבו: שדה שם אחד, ובלי רשימת תשובות חסרות כשאין שאלות פתוחות
 Book.add({
   id: 'submit', title: 'Submit', minutes: 2,
   render(el, api) {
@@ -7,8 +7,8 @@ Book.add({
       (step.answers || []).map(answer => ({ ...answer, step })));
     const readAnswer = field => store.get('ans:' + field.id, '').trim();
 
-    const names = make('fieldset', 'ask', '<legend>Your names</legend>');
-    const nameInputs = ['First student', 'Second student'].map((label, index) => {
+    const names = make('fieldset', 'ask', '<legend>Your name</legend>');
+    const nameInputs = ['Name'].map((label, index) => {
       const id = 'submit-name-' + index;
       const input = make('input');
       input.id = id;
@@ -21,7 +21,7 @@ Book.add({
       names.append(caption, input);
       return input;
     });
-    el.append(names, make('p', 'note', 'Your names and answers are saved in this browser. You can copy them and paste them where you submit.'));
+    el.append(names, make('p', 'note', fields.length ? 'Your name and answers are saved in this browser. You can copy them and paste them where you submit.' : 'Your name is saved in this browser. You can copy it and paste it where you submit.'));
 
     const missing = make('section', 'ask');
     const actions = make('div', 'play');
@@ -50,7 +50,7 @@ Book.add({
     function submissionText() {
       const studentNames = nameInputs.map(input => input.value.trim()).filter(Boolean);
       return [
-        'Names: ' + studentNames.join(', '),
+        'Name: ' + studentNames.join(', '),
         ...fields.map(field => field.label + '\n' + (readAnswer(field) || 'Not answered yet')),
       ].join('\n\n');
     }
@@ -58,8 +58,9 @@ Book.add({
     function showMissing() {
       const unanswered = fields.filter(field => !readAnswer(field));
       missing.replaceChildren();
+      missing.hidden = fields.length === 0;
       if (unanswered.length === 0) {
-        missing.append(make('p', '', fields.length ? 'All questions are answered.' : 'There are no free-text questions right now.'));
+        missing.append(make('p', '', 'All questions are answered.'));
         return;
       }
       const list = make('ul');
@@ -89,11 +90,11 @@ Book.add({
       }
     }, 'main');
 
-    const confirm = make('section', 'ask', '<p>Delete both names and all free-text answers from this browser?</p>');
+    const confirm = make('section', 'ask', `<p>${fields.length ? 'Delete your name and all free-text answers from this browser?' : 'Delete your name from this browser?'}</p>`);
     confirm.hidden = true;
     const confirmActions = make('div', 'play');
     confirm.append(confirmActions);
-    const erase = button(actions, 'Delete names and answers', () => {
+    const erase = button(actions, fields.length ? 'Delete my name and answers' : 'Delete my name', () => {
       confirm.hidden = false;
       erase.setAttribute('aria-expanded', 'true');
       cancel.focus();
@@ -118,7 +119,7 @@ Book.add({
       manual.value = '';
       fallback.hidden = true;
       showMissing();
-      status.textContent = 'Names and answers deleted.';
+      status.textContent = fields.length ? 'Name and answers deleted.' : 'Name deleted.';
       closeConfirm();
     });
     showMissing();

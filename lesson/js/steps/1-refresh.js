@@ -10,7 +10,7 @@
     tp: () => { const r = TP.single(), w = TP.A.flat().length + TP.B.flat().length; return box('Both matrices on one GPU, the same token.', [[`<bdi>${w}</bdi>`, `weights in memory, out of ${w}`], ['None', 'communication inside the block'], [`<bdi>${r.Z[0].map(v => v.toFixed(2).replace('-', '−')).join(', ')}</bdi>`, 'the output Z']], 'TP cuts the weights per GPU and gives the same Z. The price: the GPUs must add their results in every block.'); },
   };
   const add = (axis, id, title, q, talk, notes) => Book.add({ id, part, title, minutes: 3, axis, render(el, api) {
-    api.html(el, `<p>${q}</p>`); const row = api.make('div', 'vs1'), main = api.make('div'), side = api.make('aside', 'one', one[axis]()); row.append(main, side); el.append(row); const stop = Views[axis](main, api, { fixed: true });
+    api.html(el, `<p>${q}</p>`); if (axis === 'tp') Views.tpBasic(el, api, { names: true }); const row = api.make('div', 'vs1'), main = api.make('div'), side = api.make('aside', 'one', one[axis]()); row.append(main, side); el.append(row); const stop = Views[axis](main, api, { fixed: true });
     Talk.discuss(el, api, talk);
     Talk.notes(el, api, notes);
     const box = api.make('details', 'more', '<summary>Optional: read the paragraph from home again</summary>'); api.quote(box, QUOTES[axis]); el.append(box); return stop;

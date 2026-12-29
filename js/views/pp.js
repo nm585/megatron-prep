@@ -2,7 +2,7 @@
 window.Views = window.Views || {};
 Views.pp = function (el, api) {
   const sim = api.make('section', 'sim', '<h3>Try it: cut the model into stages</h3><p class="note">The model has 12 layers, L1 to L12, and the batch has 8 examples. Each frame is one GPU and the layers it holds. Click a layer to cut after it, and click again to undo. Up to four GPUs.</p>');
-  const layers = api.make('div', 'layers'), ctl = api.make('div', 'ctl'), lanes = api.make('div', 'lanes'), lgd = api.make('div', 'lgd', '<span><i class="m0"></i><i class="m1"></i><i class="m2"></i><i class="m3"></i>Working. Each box is one microbatch, M1, M2 and so on, in its own shade</span><span><i style="background:repeating-linear-gradient(135deg,var(--mut) 0 3px,transparent 3px 7px)"></i>Waiting</span><span>Time runs to the right</span>');
+  const layers = api.make('div', 'layers'), ctl = api.make('div', 'ctl'), lanes = api.make('div', 'lanes'), lgd = api.make('div', 'lgd', '<span>' + [0, 1, 2, 3, 4, 5, 6, 7].map(k => `<i class="m${k}"></i>`).join('') + 'Working. Each box is one microbatch, M1, M2 and so on, in its own shade</span><span><i style="background:repeating-linear-gradient(135deg,var(--mut) 0 3px,transparent 3px 7px)"></i>Waiting</span><span>Time runs to the right</span>');
   const play = api.make('div', 'play'), btn = api.make('button', 'main', 'Play'), stepB = api.make('button', '', 'Step'), range = api.make('input'), say = api.make('p', 'say'), facts = api.make('div', 'facts');
   btn.type = stepB.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'pp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulation'); play.append(btn, stepB, range); say.setAttribute('aria-live', 'polite');
   sim.append(layers, ctl, lanes, lgd, play, say, facts); el.append(sim);
@@ -41,7 +41,7 @@ Views.pp = function (el, api) {
   function build() {
     stop(); s = PP.schedule({ cuts, micro, batch: 8 }); full = s.total; const n = s.stages.length;
     drawLayers();
-    lanes.innerHTML = s.stages.map((x, g) => `<div class="lane"><b>GPU ${g + 1}</b><div class="track"><div class="past"></div>${s.jobs.filter(j => j.stage === g).map(j => `<i class="m${j.micro % 4}" data-a="${j.start}" data-b="${j.end}" style="left:${j.start / full * 100}%">M${j.micro + 1}</i>`).join('')}</div></div>`).join('');
+    lanes.innerHTML = s.stages.map((x, g) => `<div class="lane"><b>GPU ${g + 1}</b><div class="track"><div class="past"></div>${s.jobs.filter(j => j.stage === g).map(j => `<i class="m${j.micro % 8}" data-a="${j.start}" data-b="${j.end}" style="left:${j.start / full * 100}%">M${j.micro + 1}</i>`).join('')}</div></div>`).join('');
     const sizes = s.stages.map(x => x.size), big = Math.max(...sizes), uneven = new Set(sizes).size > 1;
     result.say = n === 1 ? 'With no cut, one GPU holds all the layers and works alone.'
       : micro === 1 ? 'The batch moves as one block, so only one GPU works at any moment. We saved memory, but no time.'
