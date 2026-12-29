@@ -5,7 +5,7 @@ window.timelineSim = function (el, api, { title, intro, compare, controls = ['p'
   const sim = M('section', 'sim tl', `<h3>${title}</h3><p class="note">${intro}</p>`), ctl = M('div', 'ctl'), panels = M('div'), play = M('div', 'play');
   const btn = M('button', 'main', 'Play'), one = M('button', '', 'Step'), range = M('input'), text = M('p', 'say');
   btn.type = one.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'time-' + compare.join('-'); range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulator');
-  text.setAttribute('aria-live', 'polite'); play.append(btn, one, range);
+  text.setAttribute('aria-live', 'polite'); play.append(btn, api.again(() => { stop(); now = 0; draw(); }), one, range);
   const lgd = M('div', 'lgd', '<span><i class="F"></i>Forward Pass</span><span><i class="B"></i>Backward Pass</span><span><i class="idle"></i>gray: the pipeline bubble, the device is idle</span><span>The number is the microbatch. A device is a GPU. Time runs to the right. After the pipeline flush the next batch starts, as in the paper’s figures.</span>');
   sim.append(ctl, play, lgd, panels, text); el.append(sim);
   const NAME = { gpipe: 'GPipe', '1f1b': '1F1B', inter: 'interleaved 1F1B' };

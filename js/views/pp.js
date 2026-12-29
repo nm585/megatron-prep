@@ -4,7 +4,7 @@ Views.pp = function (el, api) {
   const sim = api.make('section', 'sim', '<h3>Try it: cut the model into stages</h3><p class="note">The model has 12 layers, L1 to L12, and the batch has 8 examples. Each frame is one GPU and the layers it holds. Click a layer to cut after it, and click again to undo. Up to four GPUs.</p>');
   const layers = api.make('div', 'layers'), ctl = api.make('div', 'ctl'), lanes = api.make('div', 'lanes'), lgd = api.make('div', 'lgd', '<span>' + [0, 1, 2, 3, 4, 5, 6, 7].map(k => `<i class="m${k}"></i>`).join('') + 'Working. Each box is one microbatch, M1, M2 and so on, in its own shade</span><span><i style="background:repeating-linear-gradient(135deg,var(--mut) 0 3px,transparent 3px 7px)"></i>Waiting</span><span>Time runs to the right</span>');
   const play = api.make('div', 'play'), btn = api.make('button', 'main', 'Play'), stepB = api.make('button', '', 'Step'), range = api.make('input'), say = api.make('p', 'say'), facts = api.make('div', 'facts');
-  btn.type = stepB.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'pp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulation'); play.append(btn, stepB, range); say.setAttribute('aria-live', 'polite');
+  btn.type = stepB.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'pp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulation'); play.append(btn, api.again(() => { cuts = PP.even(12, 4); build(); }), stepB, range); say.setAttribute('aria-live', 'polite');
   sim.append(layers, ctl, lanes, lgd, play, say, facts); el.append(sim);
   let cuts = [3, 6, 9], micro = 4, s, raf = 0, full = 0, result = { say: '', facts: '' }; // התוצאה נחשפת רק בסוף ההרצה, לא בזמן הבחירה
   const num = v => `<bdi>${v}</bdi>`;
@@ -52,9 +52,7 @@ Views.pp = function (el, api) {
     at(0);
   }
   api.choice(ctl, { legend: 'Number of microbatches', value: micro, options: [1, 2, 4, 8].map(v => ({ v, t: String(v) })), onChange: v => { micro = v; build(); } });
-  // לפי זיו: רק חלוקה שווה ל-4, בלי 2 ו-3
-  const eq = api.make('fieldset', '', '<legend>Start again</legend>'), row = api.make('div', 'row'), even = api.make('button', '', 'Even cut into 4 GPUs');
-  even.type = 'button'; even.onclick = () => { cuts = PP.even(12, 4); build(); }; row.append(even); eq.append(row); ctl.append(eq);
+  // לפי נבו (29.12.2026): במקום הכפתור "Even cut into 4 GPUs", החץ המעוגל ליד Play מחזיר להתחלה: חלוקה שווה ל-4 וזמן 0
   build();
   return stop;
 };

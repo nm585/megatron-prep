@@ -69,7 +69,7 @@
 .tpb .eq{align-items:center}.tpb .op{font:600 18px/1 Rubik,Arial,sans-serif;color:var(--mut)}.tpb h4{margin:18px 0 4px}.tpb .join{margin:6px 0 0;font-weight:600;color:var(--tp)}
 /* שני הראשים בציור אחד, בסגנון השקף של המרצה. בשלב TP: ראש לכל GPU (Views.headsTP) */
 .tree .tc.g0{fill:color-mix(in srgb,var(--tp) 40%,var(--bg))}.tree .tc.g1{fill:color-mix(in srgb,var(--tp) 12%,var(--bg));stroke:var(--tp)}.tree .tlane.g0,.tree .tlane.g1{stroke:var(--tp)}.tree text.tl.j{fill:var(--tp);font-weight:600}
-.tree svg{min-width:1250px}.tree text{font-size:16px}.tree text.tt{font-size:13.5px;fill:var(--mut)}.tree text.th{font-weight:600;font-size:15px;text-anchor:start}.tree text.tl{font-size:13.5px;fill:var(--mut)}.tree text.tw{text-anchor:end;font-size:13.5px}.tree text.top{font-size:22px;fill:var(--mut)}
+.tree svg{min-width:1250px}.tree.wide2 svg{min-width:1500px}.tree text{font-size:16px}.tree text.tt{font-size:13.5px;fill:var(--mut)}.tree text.th{font-weight:600;font-size:15px;text-anchor:start}.tree text.tl{font-size:13.5px;fill:var(--mut)}.tree text.tw{text-anchor:end;font-size:13.5px}.tree text.top{font-size:22px;fill:var(--mut)}
 .tree .tc{fill:color-mix(in srgb,var(--hi) 13%,var(--bg));stroke:var(--line);stroke-width:1}.tree .tc.h0{fill:color-mix(in srgb,var(--hi) 34%,var(--bg))}.tree .tc.h1{fill:color-mix(in srgb,var(--hi) 8%,var(--bg));stroke:var(--hi)}.tree .tc.w{fill:var(--soft)}
 .tree .ta{fill:none;stroke:var(--ink);stroke-width:1.6;marker-end:url(#bt)}.tree .tbox{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}.tree .tlane{fill:none;stroke:var(--line);stroke-width:1.5}
 /* מסלול שלבים לרוחב (Views.strip): כל השלבים בשורה אחת, שניים בכל פעם, והפעיל הוא הימני. לפי נבו, 29.12.2026 */
