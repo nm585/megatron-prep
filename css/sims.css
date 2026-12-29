@@ -103,3 +103,6 @@
 /* DP: כרטיס רחב מספיק למטריצה 2×2 עם עשרוניות, בכל מספר של GPUs (לפי נבו, 29.12.2026) */
 .gpus.dpg{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}.dpg .gpu .mw{flex-wrap:nowrap;white-space:nowrap}.dpg .gpu .model .mx.wide i{min-width:38px}
 .gpu .xy{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:start}.gpu .xm .lab{margin-bottom:3px}
+
+/* פיגר 5 ופיגר 2 יחד (שלב tp-try) */
+.f52{margin:0}.f52 svg{width:100%;height:auto;display:block}.f52 text{font:600 24px/1 Rubik,Arial,sans-serif;fill:var(--ink);text-anchor:middle}.f52 text.pp{fill:var(--pp)}.f52 text.tp{fill:var(--tp)}.f52 .br,.f52 .ar{fill:none;stroke:var(--ink);stroke-width:3}.f52 .ol{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:8 6}.f52 image{image-rendering:auto}
