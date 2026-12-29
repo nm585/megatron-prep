@@ -18,7 +18,7 @@ Book.add({
   },
 });
 Book.add({
-  id: 'tp-try', title: 'Tensor parallelism on two GPUs: the MLP and attention', minutes: 8, axis: 'tp',
+  id: 'tp-try', title: 'Splitting the MLP and attention', minutes: 8, axis: 'tp',
   render(el, api) {
     // לפי נבו (29.12.2026): הפסקה מהמאמר משמאל ופיגר 5 צמוד אליה מימין, ואז הסימולטור
     const top = api.make('div', 'side2', '<div class="said"></div><div class="fig"><img src="assets/figures/fig5.png" alt="Figure 5 of the paper: splitting the MLP and attention between two GPUs"><p class="note">Figure 5, p. 5: (a) is the MLP, (b) is attention. Source: Narayanan et al., SC ’21</p></div>');
