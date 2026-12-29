@@ -69,7 +69,7 @@ Book.add({
       <details class="notes"><summary>For presenters: what to say</summary><ul><li>The weights, about 3 minutes: microbatch 1, then microbatch 5. Ask on which device the gap is largest, and why. The first GPU waits the longest for its backward pass, so more updates happen in between. Then switch to the flush and compare the time.</li><li>Discuss giving up the flush, about 2 minutes.</li></ul></details>`);
     versionsSim(el, api);
     Talk.discuss(el, api, { q: 'We could give up the flush, and then there would be no bubble. Would you?', a: ['For', 'All GPUs work all the time and training is faster. Some methods do this, such as PipeDream.'], b: ['Against', 'The forward and backward passes of the same input may see different weights. The paper chooses to keep training exact and pay with the bubble.'] });
-    Talk.then(el, api, 'We saved memory without touching the bubble. In the next part we waste less communication, and then we shrink the bubble too.');
+    Talk.then(el, api, 'We saved memory without touching the bubble. In the next part we first shrink the bubble, and then we waste less communication.');
     return stop;
   },
 });

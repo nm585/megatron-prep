@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו, בכיתה interleaving הוא השקף הראשון אחרי מפת האופטימיזציות (לפני recap-tp ו-scatter-gather). סדר הכרטיסים במפה, משפט "The order", הערות המציג ומשפטי המעבר תוקנו בהתאם. בנוסף תוקן סימולטור הגרסאות בשלב 1f1b: svg.lab קיבל min-width של 860px מהכלל הכללי של .vers ודחק את הציור. עכשיו הרוחב והגובה באים מהמאפיינים.
 - 29.12.2026, Claude: לפי נבו, בשקף scatter-gather בכיתה (רק בכיתה) פיגר 2 השלם, לפני הסימולטור, עם מסגרת אדומה על החץ בין Pipeline MP partition #1 ל-#2 והכיתוב "Scatter/gather happens here (§4.1)".
 - 29.12.2026, Claude: לפי נבו, השלב tp-try נקרא עכשיו "A transformer block with tensor parallelism" (ובכיתה recap-tp: "Back from home: a transformer block with tensor parallelism"). ההערות האדומות בראש שני הסימולטורים ירדו. בשלב tp, ההערה האדומה עם הכפתור הוחלפה בשורה פשוטה על העמוד הבא, ו-tpJump הוסר.
 - 29.12.2026, Claude: לפי נבו, ההערה בראש שני סימולטורי TP (.tpnote ב-css/sims.css) באדום (var(--bad)), בבית ובכיתה.
