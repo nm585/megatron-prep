@@ -15,7 +15,8 @@ Views.block = function (el, api, { heads = 1 } = {}) {
   // לפי נבו (29.12.2026): כל השלבים על מסלול אחד לרוחב. רואים שני שלבים זה ליד זה, והפעיל הוא הימני. Next או גלילה הצידה מזיזים את החלון
   const strip = M('div', 'strip');
   // לפי נבו (29.12.2026): הציור המסתעף של שני הראשים עבר לשלב TP (Views.headsTP), עם ראש לכל GPU
-  if (multi) { sim.classList.add('wide'); net.replaceWith(strip); strip.before(Views.slideHint()); big.hidden = true; }
+  // לפי נבו (29.12.2026): גם הבלוק עם ראש אחד על המסלול לרוחב, כמו שני הראשים
+  sim.classList.add('wide'); net.replaceWith(strip); strip.before(Views.slideHint()); big.hidden = true;
   // קופסה = מטריצה בסצנה. id קבוע בין תמונות, כדי שהיא תזוז ולא תקפוץ. from: מאיפה היא מגיעה בפעם הראשונה
   const box = (id, V, x, y, o = {}) => ({ id, V, x, y, cw: C, ch: RH, kind: 'act', name: id, ...o });
   const wt = (id, V, x, y, o = {}) => box(id, V, x, y, { kind: 'wt', ch: WH, ...o });
@@ -189,7 +190,7 @@ Views.block = function (el, api, { heads = 1 } = {}) {
     if (moved && act && net.scrollWidth > net.clientWidth) { const k = net.scrollWidth / vw; net.scrollLeft = (act.x + (sel.c + .5) * act.cw) * k - net.clientWidth * .7; }
     if (moved && !act) net.scrollLeft = 0;
     if (foc && !net.contains(document.activeElement)) net.querySelector(`[data-b="${sel.box}"] [tabindex]`)?.focus({ preventScroll: true });
-    if (multi && panes.length && !moved) paintStrip();
+    if (panes.length && !moved) paintStrip();
   }
   function draw(i) {
     const moved = i !== at; halt(); at = i; pic = pics[i]; drawMap(); hd.hidden = !pic.head;
@@ -197,7 +198,7 @@ Views.block = function (el, api, { heads = 1 } = {}) {
     facts.innerHTML = pic.facts.map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
     big.innerHTML = `<bdi dir="ltr">${typeof pic.eq === 'function' ? pic.eq() : pic.eq}</bdi>`;
     if (moved && pic.sweep && !matchMedia('(prefers-reduced-motion: reduce)').matches) run();
-    scene(moved); journey(); if (multi) slide();
+    scene(moved); journey(); slide();
   }
   // המסלול: כל תמונה בחלונית משלה. החלונית הפעילה היא net עצמה, עם כל האינטראקציה. האחרות מצוירות בלי תנועה, ולחיצה עליהן עוברת אליהן
   let panes = [], auto = 0, idle = 0;
