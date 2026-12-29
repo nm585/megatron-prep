@@ -16,7 +16,8 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
   const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
   // שני מצבים עם אותו קו התחלה: תמיד מתמונה 1, ואותן שלוש תמונות של all-reduce. נפרדים רק בשליחה. SEQ הוא סדר התמונות בכל מצב.
   // לפי §4.1 במאמר הפעולות באות זו אחר זו: ה-all-reduce מסתיים, אחריו השליחה, ורק אחריה ה-all-gather
-  const NAMES = ['Partial sums', 'Add', 'Share', 'Send everything', 'Split', 'Send one piece', 'All-gather'];
+  // לפי נבו (29.12.2026): השמות האמיתיים של התקשורת. ה-all-reduce מוצג בשני חלקים: reduce-scatter ואז all-gather
+  const NAMES = ['Partial sums', 'Reduce-scatter', 'All-gather', 'Send/recv: everything', 'Scatter', 'Send/recv: one piece', 'All-gather'];
   const end = ph => ph === SEQ[mode].at(-1);
   // 0 כל הריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 scatter | 5 שולחים חתיכה | 6 all-gather
   function layout(ph) { // t×t הסכומים החלקיים, t×t הריבועים בשרת 1, ואחריהם t×t הריבועים שעוברים לשרת 2
@@ -38,8 +39,8 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
     items = []; each((r, c) => { items.push(`<rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/>`); }); for (let k = 0; k < 2; k++) each((r, c) => { items.push(piece(c)); });
     const ln = (c, name, text) => `<p><i style="border-top-color:var(${c})"></i><b>${name}.</b> ${text}</p>`;
     links.innerHTML = mode
-      ? ln('--tp', 'All-reduce, NVLink', `Inside server 1, the ${t} GPUs add their partial sums and share the result.`) + ln('--pp', 'Send/recv, InfiniBand', `Each GPU sends only <b>1/${t}</b> of the output, one piece, to the GPU in its place in server 2. This is point-to-point, not a collective.`) + ln('--tp', 'All-gather, NVLink', `Inside server 2, the ${t} GPUs share their pieces, and each one has the full output again.`)
-      : ln('--tp', 'All-reduce, NVLink', `Inside server 1, the ${t} GPUs add their partial sums and share the result.`) + ln('--pp', 'Send/recv, InfiniBand', `Each GPU sends the <b>full output</b> to the GPU in its place in server 2. So the same data crosses the slow link ${t} times.`);
+      ? ln('--tp', 'All-reduce = reduce-scatter + all-gather, NVLink', `Inside server 1, the ${t} GPUs add their partial sums (reduce-scatter), and then share the result (all-gather).`) + ln('--pp', 'Send/recv, InfiniBand', `Each GPU sends only <b>1/${t}</b> of the output, one piece, to the GPU in its place in server 2. This is point-to-point, not a collective.`) + ln('--tp', 'All-gather, NVLink', `Inside server 2, the ${t} GPUs share their pieces, and each one has the full output again.`)
+      : ln('--tp', 'All-reduce = reduce-scatter + all-gather, NVLink', `Inside server 1, the ${t} GPUs add their partial sums (reduce-scatter), and then share the result (all-gather).`) + ln('--pp', 'Send/recv, InfiniBand', `Each GPU sends the <b>full output</b> to the GPU in its place in server 2. So the same data crosses the slow link ${t} times.`);
     base = o; const ps = items.map(q => `<g class="i">${q}</g>`).join('');
     net.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="group" aria-label="Two servers with ${t} GPUs each">${o}<g class="under"></g><g class="cutT">${ps}</g><g class="fx"></g></svg>`;
     svg = net.firstChild; move?.stop(); move = Scene.mover([...svg.querySelectorAll('.i')]); under = svg.querySelector('.under'); fx = svg.querySelector('.fx');
@@ -49,7 +50,7 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
   function wireHtml(ph) {
     const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand${hot ? ': send/recv' : ''}</text>`;
     // לפי נבו (29.12.2026): שם הקישור ושם התקשורת על הציור, כמו במקרא של שלב 5
-    if (ph === 1 || ph === 2 || ph === 6) o += `<text class="stn" style="fill:var(--tp)" x="500" y="${H - 18}">NVLink: ${ph === 6 ? 'all-gather' : 'all-reduce'}</text>`;
+    if (ph === 1 || ph === 2 || ph === 6) o += `<text class="stn" style="fill:var(--tp)" x="500" y="${H - 18}">NVLink: ${ph === 1 ? 'reduce-scatter' : 'all-gather'}</text>`;
     for (let r = 0; r < t; r++) { const on = end(ph) && r === sel[1]; o += hot || on ? `<path class="ln pp" d="M392 ${mid(r)}H606"/><circle class="dt pp" cx="606" cy="${mid(r)}" r="5.5"/>` : `<path class="lk" d="M392 ${mid(r)}H608"/>`; }
     return o;
   }
@@ -103,11 +104,11 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `One output = ${MB.toFixed(1)} MB`}</bdi>`;
     say.innerHTML = [
       `<b style="color:var(--tp)">TP, before the exchange.</b> The output has ${t} pieces, and every GPU already has all of them. But each GPU used only its part of the weights, so its pieces are <b>pale: only partial sums</b>.`,
-      `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
-      `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
-      `<b style="color:var(--pp)">PP, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or go on to the efficient way below.`,
-      `<b style="color:var(--tp)">Scatter.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
-      `<b style="color:var(--pp)">PP, the efficient way.</b> Each GPU sends one piece. The slow link finishes in 1/${t} of the time.`,
+      `<b style="color:var(--tp)">Reduce-scatter, over NVLink: the first half of the all-reduce.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
+      `<b style="color:var(--tp)">All-gather, over NVLink: the second half of the all-reduce.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
+      `<b style="color:var(--pp)">Send/recv over InfiniBand, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or go on to the efficient way below.`,
+      `<b style="color:var(--tp)">Scatter: split.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
+      `<b style="color:var(--pp)">Send/recv over InfiniBand, the efficient way.</b> Each GPU sends one piece, point to point. The slow link finishes in 1/${t} of the time.`,
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. This starts only after the pieces arrive. Now each GPU has the full input, <b>exactly as in the regular way</b>, and the slow link carried ${t} times less data. Click a GPU to follow its piece.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; who();
   }

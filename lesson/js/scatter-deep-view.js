@@ -13,7 +13,8 @@ window.scatterDeepSim = function (el, api, other, onT) {
   const gpu = (s, r) => s * t + r + 1, top = r => 60 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   // שני מצבים עם אותו קו התחלה: תמיד מתמונה 1, ואותן שלוש תמונות: הכפל בכל GPU, ואז ה-all-reduce. נפרדים רק בשליחה. SEQ הוא סדר התמונות בכל מצב.
   // לפי §4.1 במאמר הפעולות באות זו אחר זו: ה-all-reduce מסתיים, אחריו השליחה, ורק אחריה ה-all-gather
-  const NAMES = ['Multiply', 'Add', 'Share', 'Send everything', 'Split', 'Send one piece', 'All-gather', 'Next layer: Q, K, V'];
+  // לפי נבו (29.12.2026): השמות האמיתיים של התקשורת
+  const NAMES = ['Partial sums', 'Reduce-scatter', 'All-gather', 'Send/recv: everything', 'Scatter', 'Send/recv: one piece', 'All-gather', 'Next layer: Q, K, V'];
   const end = ph => ph === SEQ[mode].at(-1);
   // 0 הכפל בכל GPU, ריבועים חיוורים | 1 כל GPU משלים ריבוע אחד | 2 משתפים את הריבועים השלמים | 3 שולחים הכול | 4 scatter | 5 שולחים חתיכה | 6 all-gather | 7 (NEXT) הפלט נכנס למטריצה של השכבה הבאה, בשני המצבים
   function layout(ph) { // t×t הסכומים החלקיים, t×t הריבועים בשרת 1, ואחריהם t×t הריבועים שעוברים לשרת 2
@@ -98,7 +99,7 @@ window.scatterDeepSim = function (el, api, other, onT) {
   function wireHtml(ph) {
     const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand${hot ? ': send/recv' : ''}</text>`;
     // לפי נבו (29.12.2026): שם הקישור ושם התקשורת על הציור, כמו במקרא של שלב 5
-    if (ph === 1 || ph === 2 || ph === 6) o += `<text class="stn" style="fill:var(--tp)" x="500" y="${H - 18}">NVLink: ${ph === 6 ? 'all-gather' : 'all-reduce'}</text>`;
+    if (ph === 1 || ph === 2 || ph === 6) o += `<text class="stn" style="fill:var(--tp)" x="500" y="${H - 18}">NVLink: ${ph === 1 ? 'reduce-scatter' : 'all-gather'}</text>`;
     for (let r = 0; r < t; r++) { const on = (ph === 3 || ph === 6) && r === row(ph); o += hot || on ? `<path class="ln pp" d="M392 ${mid(r)}H606"/><circle class="dt pp" cx="606" cy="${mid(r)}" r="5.5"/>` : `<path class="lk" d="M392 ${mid(r)}H608"/>`; }
     return o;
   }
@@ -129,8 +130,8 @@ window.scatterDeepSim = function (el, api, other, onT) {
     const c = c0, r = sel[1], P = ex.P.map(row => row[c]), z = ex.z[c], owner = `GPU ${c + 1}`, seen = SEQ[mode].slice(0, SEQ[mode].indexOf(at) + 1), card = (axis, b, a, d) => `<div data-axis="${axis}"><b>${b}</b><span>${a}</span><span>${d}</span></div>`;
     const cards = {
       0: () => card('tp', 'Multiply', `<bdi>GPU ${r + 1}: ${ex.y[r]} × ${ex.B[r][c]} = ${P[r]}</bdi>`, `This is only a part. The other GPUs have the other parts of piece ${c + 1}.`),
-      1: () => card('tp', 'Add', `<bdi>${P.join(' + ')} = ${z}</bdi>`, `One part from every GPU. The sum is in ${owner}.`),
-      2: () => card('tp', 'Share', `${owner} sends ${z} to the others`, `Now all ${t} GPUs of server 1 hold ${z}.`),
+      1: () => card('tp', 'Reduce-scatter', `<bdi>${P.join(' + ')} = ${z}</bdi>`, `One part from every GPU. The sum is in ${owner}.`),
+      2: () => card('tp', 'All-gather', `${owner} sends ${z} to the others`, `Now all ${t} GPUs of server 1 hold ${z}.`),
       3: () => card('pp', 'Send', `${z} crosses ${t} times`, `Every GPU sends it to its partner. One time would be enough.`),
       4: () => card('tp', 'Split', `${owner} will send ${z}`, `The other GPUs also hold ${z}, but they send other pieces.`),
       5: () => card('pp', 'Send', `${z} crosses one time`, `From ${owner} to GPU ${gpu(1, c)}.`),
@@ -159,11 +160,11 @@ window.scatterDeepSim = function (el, api, other, onT) {
     equation(moved && !hold);
     say.innerHTML = [
       `<b style="color:var(--tp)">Every GPU multiplies alone.</b> The matrices above show the usual rule: the <b>row</b> y times a <b>column</b> of B gives one number of the output. But the GPU holds only one number of the row y, and one row of B (coloured). So it computes one part of the sum in every column. The output has ${t} pieces, and every GPU gets a number for <b>all of them</b>. But the numbers are only parts of the sum, so the pieces are <b>pale</b>. Click other numbers to see where they come from.`,
-      `<b style="color:var(--tp)">All-reduce, over NVLink: add.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
-      `<b style="color:var(--tp)">All-reduce, over NVLink: share.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
-      `<b style="color:var(--pp)">PP, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Switch to the efficient way to see the solution.`,
-      `<b style="color:var(--tp)">Scatter.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
-      `<b style="color:var(--pp)">PP, the efficient way.</b> Each GPU sends one piece. The slow link finishes in 1/${t} of the time.`,
+      `<b style="color:var(--tp)">Reduce-scatter, over NVLink: the first half of the all-reduce.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
+      `<b style="color:var(--tp)">All-gather, over NVLink: the second half of the all-reduce.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
+      `<b style="color:var(--pp)">Send/recv over InfiniBand, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Switch to the efficient way to see the solution.`,
+      `<b style="color:var(--tp)">Scatter: split.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
+      `<b style="color:var(--pp)">Send/recv over InfiniBand, the efficient way.</b> Each GPU sends one piece, point to point. The slow link finishes in 1/${t} of the time.`,
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. This starts only after the pieces arrive. Now each GPU has the full input, <b>exactly as in the regular way</b>, and the slow link carried ${t} times less data. Click a number to follow another piece.`,
       `<b style="color:var(--tp)">The result becomes the new input X.</b> The next layer starts with attention. The <b>same row X</b> is multiplied by <b>three matrices</b>, and the results are Q, K and V. All three matrices are split by <b>columns</b>: each GPU has one column of each. A row must meet a full column, so every GPU needs all of X. In picture 1 every result was only a part. Here every result is <b>finished</b>, so there is nothing to add. The picture skips the normalization and the residual connection.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; if (ph === 0 || ph === NEXT) dims(); who();

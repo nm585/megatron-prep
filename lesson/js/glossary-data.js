@@ -325,9 +325,10 @@ globalThis.GLOSSARY = {
    "items": [
     {
      "term": "point-to-point",
-     "html": "One GPU sends to one other GPU. PP uses it between neighbouring stages.",
+     "html": "One GPU sends to one other GPU. It is not a collective: only two GPUs take part. In the libraries it is called send/recv. PP uses it between neighbouring stages.",
      "also": [
-      "point-to-point communication"
+      "point-to-point communication",
+      "send/recv"
      ]
     },
     {
@@ -343,8 +344,16 @@ globalThis.GLOSSARY = {
      "html": "A common way to run an all-reduce: the GPUs stand in a circle, and each one passes pieces to its neighbour."
     },
     {
+     "term": "reduce-scatter",
+     "html": "Every GPU has a partial sum of every piece. At the end, each GPU has the full sum of one piece. It is the first half of an all-reduce."
+    },
+    {
      "term": "all-gather",
-     "html": "Every GPU has one piece, and at the end every GPU has all the pieces."
+     "html": "Every GPU has one piece, and at the end every GPU has all the pieces. It is the second half of an all-reduce."
+    },
+    {
+     "term": "scatter",
+     "html": "Split a tensor into equal pieces, one for each GPU. In the scatter/gather optimization each GPU keeps its own piece of the output, and nothing is sent in this step."
     },
     {
      "term": "scatter/gather optimization",
