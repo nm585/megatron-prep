@@ -43,3 +43,9 @@
 .present-mode #step > details {
   display: none;
 }
+
+/* לפי נבו (29.12.2026): בשקף החזרה על TP (היחיד בכיתה עם הפיגר המאוחד .f52), במצב הצגה רק הפיגר והפסקאות מהמאמר: בלי תיבת ההסבר ובלי הסימולטורים */
+.present-mode #step:has(.f52) > .sim,
+.present-mode #step:has(.f52) .side2 .key {
+  display: none;
+}
