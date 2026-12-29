@@ -31,11 +31,14 @@ window.timelineSim = function (el, api, { title, intro, compare, controls = ['p'
   const WIN = 47 / 33, both = s => [...s.jobs, ...s.jobs.map(j => ({ ...j, start: j.start + s.total, end: j.end + s.total, micro: j.micro + s.m }))].filter(j => j.start < span);
   const pct = x => x / span * 100 + '%', n1 = x => +x.toFixed(2);
 
+  // לפי נבו (29.12.2026): ב-interleaved, ליד כל Device מספרי ה-chunks שלו (בסדר המודל), ומקרא של הגוונים לפי Device 1
+  const wideL = compare.includes('inter'), chunks = (s, i) => Array.from({ length: s.v }, (_, c) => c * s.p + i + 1);
+  const key = s => `<div class="chk"><b>Example: Device 1</b><b>Forward</b><b>Backward</b>${chunks(s, 0).map((n, c) => `<span>chunk ${n}</span><span><i class="F k${c % 2}"></i></span><span><i class="B k${c % 2}"></i></span>`).join('')}</div>`;
   function panel(s, name) {
-    const wide = Math.max(200, (panels.clientWidth || 1000) - 66), box = M('div', 'panel'), W = 1000, H = 54, top = Math.max(...S.map(x => x.peak[0]));
+    const wide = Math.max(200, (panels.clientWidth || 1000) - (wideL ? 104 : 66)), box = M('div', 'panel'), W = 1000, H = 54, top = Math.max(...S.map(x => x.peak[0]));
     const y = v => H - 4 - v / top * (H - 14); let d = `M0 ${y(0)}`; [0, s.total].forEach(o => s.stash[0].forEach(([t, v]) => { if (t + o < span) d += `H${(t + o) / span * W}V${y(v)}`; }));
     box.innerHTML = `<h4><bdi>${NAME[name]}${name === 'inter' ? `, v = ${s.v}` : ''}</bdi></h4>
-      <div class="lanes">${Array.from({ length: s.p }, (_, i) => `<div class="lane"><b>Device ${i + 1}</b><div class="track" style="--w:100%">${both(s).filter(j => j.gpu === i).map(j => `<i class="${j.type} k${j.chunk % 2}" style="left:${pct(j.start)};width:${pct(Math.min(j.end, span) - j.start)}">${(j.end - j.start) / span * wide > 15 ? j.micro + 1 : ''}</i>`).join('')}</div></div>`).join('')}
+      ${name === 'inter' ? key(s) : ''}<div class="lanes${wideL ? ' wide' : ''}">${Array.from({ length: s.p }, (_, i) => `<div class="lane"><b>Device ${i + 1}${name === 'inter' ? `<small>chunks ${chunks(s, i).join(', ')}</small>` : ''}</b><div class="track" style="--w:100%">${both(s).filter(j => j.gpu === i).map(j => `<i class="${j.type} k${j.chunk % 2}" style="left:${pct(j.start)};width:${pct(Math.min(j.end, span) - j.start)}">${(j.end - j.start) / span * wide > 15 ? j.micro + 1 : ''}</i>`).join('')}</div></div>`).join('')}
       <div class="lane"><span>Memory<br>GPU 1</span><svg class="area" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Activations stored on GPU 1 over time, peak ${s.peak[0]}"><path d="${d}H${W}V${H - 4}H0Z"/></svg></div>
       <div class="veil"></div><div class="cur"></div><div class="flush" title="Pipeline flush"></div><span class="flab">Pipeline flush</span><span class="flab dn">Devices idle</span></div>
       <div class="net" dir="ltr"></div>
