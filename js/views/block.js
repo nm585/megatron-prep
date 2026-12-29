@@ -178,7 +178,7 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
   let groups, bys;
   if (tp) {
     const lanes = tp === 'att' ? [[96, k => q3(k + 1), 'its columns of W Q, W K and W V', 'tqkv'], [70, () => 'Scores', 'scores', 'score'], [76, () => 'Softmax', 'softmax: shares', 'soft'], [80, () => 'Dropout', 'dropout', 'tdrop'], [56, () => '× V', 'collect the values', 'value'], [112, () => wo + '<tspan dy="-4"> rows (B)</tspan>', 'its rows of W O, called B in Figure 5', 'two']]
-      : [[92, k => `A<tspan class="sb" dy="4">${k + 1}</tspan><tspan dy="-4"> columns</tspan>`, 'its columns of A', 'tA'], [70, () => 'GeLU', 'GeLU on its part', 'tgelu'], [92, k => `B<tspan class="sb" dy="4">${k + 1}</tspan><tspan dy="-4"> rows</tspan>`, 'its rows of B', 'tB']];
+      : [[104, k => `A<tspan class="sb" dy="4">${k + 1}</tspan><tspan dy="-4"> columns</tspan>`, 'its columns of A', 'tA'], [70, () => 'GeLU', 'GeLU on its part', 'tgelu'], [92, k => `B<tspan class="sb" dy="4">${k + 1}</tspan><tspan dy="-4"> rows</tspan>`, 'its rows of B', 'tB']];
     const X = add(40, 'X', '', []), a = add(54, 'Norm', '', []); add(76, 'f: copy', 'f: copy X to both GPUs. In the backward pass, f is an all-reduce', [tp === 'att' ? 'tcopy' : 'mcopy']);
     const x0 = mx; let x1 = 0;
     [0, 1].forEach(k => { let x = x0 + 40; WI.push({ x1: x0, y1: my, x2: x, y2: lane(k), h: k }); lanes.forEach(([w, t, nm, key], i) => { if (i) WI.push({ x1: x, y1: lane(k), x2: x + 14, y2: lane(k), h: k }), x += 14; st(x, w, t(k), `GPU ${k + 1}: ${nm}`, [key], { y: lane(k), h: k }); x += w; }); x1 = x; });
