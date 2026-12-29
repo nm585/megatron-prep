@@ -1,6 +1,6 @@
 // אחראי: Claude. המבנה המלא של בלוק טרנספורמר. לפני הסרטון על שלוש החלוקות, כדי שיהיה ברור מה חותכים.
 Book.add({
-  id: 'block', title: 'Inside one transformer block', minutes: 10,
+  id: 'block', title: 'Inside one transformer block', minutes: 8,
   render(el, api) {
     const W = q => `W<sub>${q}</sub>`;
     api.html(el, `<p>A large language model is one structure that repeats many times: the <b>transformer block</b>. The paper also calls it a transformer layer. If you know one block, you know almost the whole model. It is also the thing that we will cut later, so it is worth knowing its parts by name.</p>
@@ -8,8 +8,6 @@ Book.add({
       <li><b>Attention</b>: the words exchange information. It has four weight matrices: ${W('Q')}, ${W('K')}, ${W('V')}, and the output matrix ${W('O')}.</li>
       <li><b>MLP (multilayer perceptron)</b>: every word is processed alone. It has two weight matrices: <b>A</b>, and after it <b>B</b>.</li></ol></div>`);
     const stop = Views.block(el, api);
-    api.html(el, `<h3>Now with several heads</h3><p>In the simulation above, every word asked one question. Real models ask many questions at the same time. They divide the columns of Q, K and V into groups, and each group is called a <b>head</b>. Everything outside attention stays the same. GPT-3 has 96 heads.</p>`);
-    const stop2 = Views.block(el, api, { heads: 2 });
     api.html(el, `<h3>The parts, in one place</h3><dl class="dl">
       <dt>${W('Q')}, ${W('K')}, ${W('V')}</dt><dd>Turn every word into a query, a key and a value. Shape: h × h each.</dd>
       <dt>Attention</dt><dd>Compares queries with keys, turns the scores into shares, and collects the values.</dd>
@@ -23,6 +21,6 @@ Book.add({
       { t: 'In the MLP, when A makes the row longer.', why: 'A works on every row alone. The row of “sat” never meets the row of “cat” there.' },
       { t: 'In attention, when the values are collected by the shares.', ok: true, why: 'This is the only place where rows of different words are mixed. In all the other steps every word is alone.' },
       { t: 'In the residual connection, when the input is added.', why: 'There each word is added only to itself: the same row in both tables.' }] });
-    return () => { stop(); stop2(); };
+    return stop;
   },
 });
