@@ -92,3 +92,5 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 .commk{margin:10px 0 4px}.commk p{display:block;margin:4px 0;font-size:15px;max-width:none;padding-left:36px;text-indent:-36px}.commk i{display:inline-block;width:26px;margin-right:10px;border-top:4px solid var(--axis);vertical-align:middle}.commk b{color:var(--axis)}
 /* לפי נבו (29.12.2026): המפה של סימולטור ה-scatter/gather, בסגנון המפה של הבלוק. NVLink בטורקיז, InfiniBand בכתום */
 .smap .stn.tpk rect{stroke:var(--tp);stroke-width:2.5}.smap .stn.ppk rect{stroke:var(--pp);stroke-width:2.5}.smap .stn.on rect{fill:var(--hi);stroke:var(--hi)}.smap .stn.off{opacity:.5}
+/* לפי נבו (29.12.2026): בכיתה הבלוק החתוך נכנס לעמודה של 3/4 בלי לחתוך את B */
+@media(min-width:901px){.vs1 .blk .net svg{min-width:0}}
