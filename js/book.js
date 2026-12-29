@@ -72,12 +72,16 @@
     },
 
     // נגן צעדים: draw(i) מצייר את שלב i, מ-0 עד count-1. מחזיר { go, stop }.
+    // לפי נבו (29.12.2026): כפתור חזרה להתחלה, חץ מעוגל ליד Play, אחיד בכל הסימולטורים
+    again(fn) { const b = make('button', 'again', '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 3.5v4.4h4.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'); b.type = 'button'; b.title = 'Start again'; b.setAttribute('aria-label', 'Start again'); b.onclick = fn; return b; },
     player(el, { count, draw, ms = 2600 }) {
       const box = make('div', 'play'), n = make('span'); let i = 0, t = 0;
       const btn = (txt, fn, cls) => { const b = make('button', cls, txt); b.type = 'button'; b.onclick = fn; box.append(b); return b; };
       const stop = () => { clearInterval(t); t = 0; play.textContent = 'Play'; };
       const go = k => { i = Math.max(0, Math.min(count - 1, k)); draw(i); n.textContent = `${i + 1} of ${count}`; prev.disabled = i === 0; next.disabled = i === count - 1; };
       const play = btn('Play', () => { if (t) return stop(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go(i === count - 1 ? 0 : i + 1); if (i === count - 1) go(0); play.textContent = 'Pause'; t = setInterval(() => { go(i + 1); if (i === count - 1) stop(); }, ms); }, 'main');
+      // הסימולטור הנעול של צעד 5 (part בלי scat) לא מקבל את הכפתור עד שנבו יפתח אותו
+      if (!el.closest('.part:not(.scat)')) box.append(api.again(() => { stop(); go(0); }));
       const prev = btn('Back', () => { stop(); go(i - 1); }), next = btn('Next', () => { stop(); go(i + 1); });
       box.append(n); el.append(box); go(0);
       return { go: k => { stop(); go(k); }, stop, get at() { return i; } };
@@ -136,7 +140,7 @@
     const G = globalThis.GLOSSARY; if (!G) return null;
     const all = G.sections.flatMap(sec => sec.items.map(it => ({ ...it, sec: sec.id })));
     // מילים כלליות מדי לא מסומנות בטקסט, אבל הן במילון
-    const SKIP = new Set(['example', 'update', 'links', 'copy', 'layer', 'communication', 'optimizer']);
+    const SKIP = new Set(['example', 'update', 'links', 'copy', 'layer', 'communication', 'optimizer', 'key', 'value', 'query', 'head']);
     const byKey = new Map();
     all.forEach(it => [...it.term.split(/[,()]|\s\/\s/), ...(it.also || [])].map(k => k.trim()).filter(k => k.length >= 3 && !/[=·′]/.test(k) && !SKIP.has(k.toLowerCase())).forEach(k => { if (!byKey.has(k.toLowerCase())) byKey.set(k.toLowerCase(), it); }));
     const keys = [...byKey.keys()].sort((a, b) => b.length - a.length), esc = k => k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

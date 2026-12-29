@@ -69,3 +69,4 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 #dict .x{min-width:44px;padding:0;font-size:26px;line-height:1;border:0}
 #dict .db{padding:10px 20px 24px}#dict .toc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}#dict .toc button{min-height:44px;padding:6px 12px;font-size:14.5px}
 #dict h3{margin:22px 0 6px;font-size:19px;scroll-margin-top:70px}#dict h3:focus{outline:none}
+.again{min-width:44px;padding:0 10px;display:inline-grid;place-items:center}.again svg{display:block}

@@ -3,7 +3,7 @@ window.ptdpSim = function (el, api) {
   const M = api.make, cfg = { p: 4, t: 2, d: 2 }, on = { tp: true, pp: true, dp: true };
   const sim = M('section', 'sim ptdp', '<h3>Simulator: one training step in PTD-P</h3><p class="note">Pick a layout, press play, and click a GPU to see what it holds. Each orange column is a stage that sits in one server.</p>');
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), play = M('div', 'play'), btn = M('button', 'main', 'Play'), range = M('input'), cnt = M('div', 'traffic'), info = M('div', 'key');
-  btn.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'ptdp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulator'); play.append(btn, range); info.setAttribute('aria-live', 'polite');
+  btn.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'ptdp-time'; range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulator'); play.append(btn, api.again(() => { stop(); now = 0; paint(); }), range); info.setAttribute('aria-live', 'polite');
   sim.append(ctl, eq, play, net, say, cnt, info); el.append(sim);
   let c, now = 0, raf = 0, sel = [0, 0, 0], shown = '';
   const SW = 190, GAP = 46, NH = 46, NG = 8, HEAD = 34, PADY = 44;
