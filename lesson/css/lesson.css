@@ -85,7 +85,7 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 /* scatter/gather על מסלול השלבים (Views.strip): השרטוט נכנס בחלונית */
 .scat .strip .net svg{min-width:0}@media(max-width:900px){.scat .strip .net svg{min-width:560px}}
 /* הגרסאות לפי פיגר 4 המלא: בגודל אמיתי, וגוללים הצידה */
-.vers .net{overflow:visible}.vers .vrow{display:flex;align-items:flex-start}.vers .vsc{flex:1;min-width:0;overflow-x:auto;padding-right:4px}.vers .net svg.lab{flex:0 0 auto}.vers .net svg.full{max-width:none;min-width:0;width:auto;height:auto}.vers .net .in{font-size:15px}.vers .net .ver{font-size:11.5px}
+.vers .net{overflow:visible}.vers .vrow{display:flex;align-items:flex-start}.vers .vsc{flex:1;min-width:0;overflow-x:auto;padding-right:4px}.vers .net svg.lab{flex:0 0 auto;min-width:0;max-width:none}.vers .net svg.full{max-width:none;min-width:0}.vers .net .in{font-size:15px}.vers .net .ver{font-size:11.5px}
 /* צעד 5 (נבו פתח את הנעילה לזה, 29.12.2026): סוג התקשורת בריחוף או בלחיצה על קו, ומקרא קבוע */
 .sim.part{position:relative}.part .lnh{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:help}
 .ctip{position:absolute;z-index:6;background:var(--bg);color:var(--ink);border:1.5px solid var(--axis);border-radius:10px;padding:8px 11px;font-size:14.5px;line-height:1.4;box-shadow:0 6px 20px rgb(0 0 0/.16);pointer-events:none}.ctip[hidden]{display:none}.ctip b{display:block;color:var(--axis);margin-bottom:2px}
