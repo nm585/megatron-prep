@@ -117,7 +117,7 @@ window.scatterSim = function (el, api, { mode = 0 } = {}) {
   const paintT = api.choice(pw2, { legend: 'GPUs in each server (t)', value: t, options: [{ v: 2, t: '2, as in Figure 9' }, { v: 4, t: '4' }], onChange: v => setT(v) });
   function setT(v) { if (v === t) return; const go = pl.at; t = v; paintT(t); build(); at = -1; pl.go(go); }
   // החלפת דרך: אותה תמונה אם היא משותפת לשתי הדרכים, ואחרת התמונה הראשונה שבה הדרכים נפרדות
-  function setMode(v, ph) { if (v === mode && ph === undefined) return; const cur = at; mode = v; paintMode(mode); const want = ph ?? (cur >= 0 && SEQ[mode].includes(cur) ? cur : SEQ[mode][Math.min(pl.at, SHARED)]); at = -1; start(SEQ[mode].indexOf(want)); }
+  function setMode(v, ph) { if (v === mode && ph === undefined) return; const cur = at; mode = v; paintMode(mode); const want = ph ?? (cur >= 0 && SEQ[mode].includes(cur) ? cur : SEQ[mode][Math.min(pl.at, SHARED)]); build(); at = -1; start(SEQ[mode].indexOf(want)); }
   // המפה, כמו במפה של הבלוק: שלוש תחנות משותפות בתוך מסגרת ה-all-reduce, ואז שני מסלולים, אחד לכל דרך. תחנה של NVLink בטורקיז, ושל InfiniBand בכתום
   const MH = 226, my = 141, lane = k => 100 + k * 82, ST = [], WI = [];
   const st = (x, w, t, name, o = {}) => { ST.push({ x, w, y: my, t, name, ...o }); return x + w; };
