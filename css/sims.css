@@ -80,3 +80,6 @@
 .blk .strip .pt{margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:15px}.blk .strip .pt b{color:var(--hi)}
 .blk .strip .net{margin:0;overflow:visible}.blk .strip .net svg{min-width:0;width:100%}
 @media (max-width:900px){.blk .strip .pane{flex-basis:92%}.blk .strip .net svg{min-width:560px}.blk .strip .net{overflow-x:auto}}
+/* DP: כל דוגמה היא שורה של 2 מספרים, וכל GPU מקבל מטריצה X משלו */
+.pool .exs{display:flex;flex-wrap:wrap;gap:6px 10px;direction:ltr}.pool .exs span{display:inline-flex;align-items:center;gap:4px}.pool .exs span>i{font-style:normal;font-size:13px;color:var(--mut);min-width:18px;text-align:right}
+.gpu .xy{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:start}.gpu .xm .lab{margin-bottom:3px}

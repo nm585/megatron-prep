@@ -99,3 +99,11 @@ test('TP basics: the slide example, cut by columns and by rows, gives X·W', () 
   assert.deepEqual(c.parts.map(p => p.Y), [[[20], [80], [140], [200]], [[40], [180], [320], [460]]]);
   assert.deepEqual(r.parts.map(p => p.Y), [[[0, 0], [20, 60], [40, 120], [60, 180]], [[20, 40], [60, 120], [100, 200], [140, 280]]]);
 });
+
+test('DP with a weight matrix: each GPU computes Y = X·W on its own rows, and G is the mean of xᵀ(xW − y)', () => {
+  const r = DP.stepM([DP.W0, DP.W0]);
+  assert.deepEqual(r.X[0], DP.MDATA.slice(0, 8).map(s => s.x));
+  assert.deepEqual(r.Y[0], r.X[0]); // W0 is the identity, so Y = X
+  const s = DP.MDATA[0], e = [s.x[0] - s.y[0], s.x[1] - s.y[1]];
+  assert.deepEqual(DP.mgrad(DP.W0, s), [[s.x[0] * e[0], s.x[0] * e[1]], [s.x[1] * e[0], s.x[1] * e[1]]]);
+});

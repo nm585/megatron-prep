@@ -19,14 +19,14 @@
   }
 
   // לפי דרישת המרצה (29.12.2026): בהדמיה מטריצת משקלים 2×2 ולא משקל אחד, כדי שיהיה ברור שכל GPU מחזיק את כל המשקלים.
-  // שכבה לינארית אחת: y = W·x, עם x ו-y וקטורים באורך 2. שגיאה ריבועית, ולכן הגרדיאנט הוא (W·x − y)·xᵀ.
+  // שכבה לינארית אחת, כמו בשקף של המרצה: Y = X·W. כל דוגמה היא שורה x של 2 מספרים, ו-y = x·W. שגיאה ריבועית, ולכן הגרדיאנט הוא xᵀ·(x·W − y).
   const XM = [[1, 2], [2, 1], [1, 0], [0, 1], [2, 2], [1, 1], [2, 0], [0, 2], [1, 2], [2, 1], [1, 1], [2, 2], [0, 1], [1, 0], [2, 1], [1, 2]];
   const WT = [[2, 1], [0, 3]];
   const NM = [[0.2, -0.2], [-0.2, 0.4], [0, 0.2], [0.4, 0], [-0.2, -0.2], [0.2, 0.2], [0, -0.4], [0.2, 0], [-0.4, 0.2], [0, 0.2], [0.2, -0.2], [0, 0.4], [-0.2, 0], [0.2, 0.2], [0, -0.2], [0.4, 0]];
-  const mul = (W, x) => W.map(r => r[0] * x[0] + r[1] * x[1]);
+  const mul = (W, x) => W[0].map((_, j) => x[0] * W[0][j] + x[1] * W[1][j]); // שורה x כפול W
   const MDATA = XM.map((x, i) => ({ id: i + 1, x, y: mul(WT, x).map((v, k) => v + NM[i][k]) }));
   const W0 = [[1, 0], [0, 1]];
-  const mgrad = (W, s) => { const e = mul(W, s.x).map((v, k) => v - s.y[k]); return e.map(ek => s.x.map(xj => ek * xj)); };
+  const mgrad = (W, s) => { const e = mul(W, s.x).map((v, k) => v - s.y[k]); return s.x.map(xi => e.map(ej => xi * ej)); };
   const mmean = ms => ms[0].map((r, i) => r.map((_, j) => mean(ms.map(m => m[i][j]))));
   function stepM(weights, { sync = true, lr = 0.1, data = MDATA } = {}) {
     const n = weights.length, size = data.length / n;
@@ -34,7 +34,7 @@
     const shards = weights.map((_, g) => data.slice(g * size, (g + 1) * size));
     const local = shards.map((sh, g) => mmean(sh.map(s => mgrad(weights[g], s))));
     const avg = mmean(local);
-    return { shards, local, avg, lr, next: weights.map((W, g) => W.map((r, i) => r.map((w, j) => w - lr * (sync ? avg : local[g])[i][j]))) };
+    return { shards, local, avg, lr, X: shards.map(sh => sh.map(s => s.x)), Y: shards.map((sh, g) => sh.map(s => mul(weights[g], s.x))), next: weights.map((W, g) => W.map((r, i) => r.map((w, j) => w - lr * (sync ? avg : local[g])[i][j]))) };
   }
   const DP = { DATA, step, grad, mean, MDATA, W0, stepM, mgrad };
   root.DP = DP; if (typeof module !== 'undefined') module.exports = DP;
