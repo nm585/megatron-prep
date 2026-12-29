@@ -15,7 +15,7 @@ Views.block = function (el, api, { heads = 1 } = {}) {
   // לפי נבו (29.12.2026): כל השלבים על מסלול אחד לרוחב. רואים שני שלבים זה ליד זה, והפעיל הוא הימני. Next או גלילה הצידה מזיזים את החלון
   const strip = M('div', 'strip');
   // לפי נבו (29.12.2026): הציור המסתעף של שני הראשים עבר לשלב TP (Views.headsTP), עם ראש לכל GPU
-  if (multi) { sim.classList.add('wide'); net.replaceWith(strip); big.hidden = true; }
+  if (multi) { sim.classList.add('wide'); net.replaceWith(strip); strip.before(Views.slideHint()); big.hidden = true; }
   // קופסה = מטריצה בסצנה. id קבוע בין תמונות, כדי שהיא תזוז ולא תקפוץ. from: מאיפה היא מגיעה בפעם הראשונה
   const box = (id, V, x, y, o = {}) => ({ id, V, x, y, cw: C, ch: RH, kind: 'act', name: id, ...o });
   const wt = (id, V, x, y, o = {}) => box(id, V, x, y, { kind: 'wt', ch: WH, ...o });

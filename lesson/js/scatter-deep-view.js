@@ -96,7 +96,9 @@ window.scatterDeepSim = function (el, api, other, onT) {
   }
   const row = ph => ph > 3 && ph !== NEXT ? c0 : sel[1]; // אחרי ה-scatter עוקבים אחרי ה-GPU ששולח את החתיכה
   function wireHtml(ph) {
-    const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand</text>`;
+    const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand${hot ? ': send/recv' : ''}</text>`;
+    // לפי נבו (29.12.2026): שם הקישור ושם התקשורת על הציור, כמו במקרא של שלב 5
+    if (ph === 1 || ph === 2 || ph === 6) o += `<text class="stn" style="fill:var(--tp)" x="500" y="${H - 18}">NVLink: ${ph === 6 ? 'all-gather' : 'all-reduce'}</text>`;
     for (let r = 0; r < t; r++) { const on = (ph === 3 || ph === 6) && r === row(ph); o += hot || on ? `<path class="ln pp" d="M392 ${mid(r)}H606"/><circle class="dt pp" cx="606" cy="${mid(r)}" r="5.5"/>` : `<path class="lk" d="M392 ${mid(r)}H608"/>`; }
     return o;
   }
