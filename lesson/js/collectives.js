@@ -30,14 +30,13 @@ window.collectivesSim = function (el, api) {
     grid.className = 'xg' + (mode === 'send' ? ' stages' : '');
     grid.innerHTML = f.items.map((items, g) => {
       const got = f.pairs.find(p => p[1] === g), sent = f.pairs.find(p => p[0] === g && mode === 'send');
-      return `<button type="button" class="xgpu${g === sel ? ' on' : ''}" data-g="${g}" aria-pressed="${g === sel}"><span class="xh"><b>GPU ${g + 1}</b><span>${role(g)}</span></span>${got ? `<span class="xin ${I.axis}">← from GPU ${got[0] + 1}</span>` : sent ? `<span class="xin out ${I.axis}">→ to GPU ${sent[1] + 1}</span>` : ''}${items.length ? items.map(it => `<span class="xit"><span class="lab">${it.label}</span>${mx(it.M, it.fresh)}</span>`).join('') : '<span class="xit"><span class="lab">Nothing yet</span></span>'}</button>`;
+      return `<button type="button" class="xgpu${g === sel ? ' on' : ''}" data-g="${g}" ${g === sel ? 'aria-current="true"' : ''}><span class="xh"><b>GPU ${g + 1}</b><span>${role(g)}</span></span>${got ? `<span class="xin ${I.axis}">← from GPU ${got[0] + 1}</span>` : sent ? `<span class="xin out ${I.axis}">→ to GPU ${sent[1] + 1}</span>` : ''}${items.length ? items.map(it => `<span class="xit"><span class="lab">${it.label}</span>${mx(it.M, it.fresh)}</span>`).join('') : '<span class="xit"><span class="lab">Nothing yet</span></span>'}</button>`;
     }).join('');
     grid.querySelectorAll('button').forEach(b => { b.onclick = () => { sel = +b.dataset.g; draw(at); }; });
     const mine = f.items[sel], got = f.pairs.find(p => p[1] === sel);
     info.innerHTML = `<b>GPU ${sel + 1}:</b> ` + (!mine.length ? 'holds nothing yet.'
       : mode === 'reduce' && got ? `had ${vec(mine[0].M)}, got ${vec(mine[1].M)} from GPU ${got[0] + 1}, and now holds ${vec(mine[2].M)}.`
-      : got ? `got data from GPU ${got[0] + 1}. It now holds ${mine.map(it => `${it.label.toLowerCase()} ${vec(it.M)}`).join(' and ')}.`
-      : `holds ${mine.map(it => `${it.label.toLowerCase()} ${vec(it.M)}`).join(' and ')}.`);
+      : (got ? `got data from GPU ${got[0] + 1}. ` : '') + mine.map(it => `${it.label}: ${vec(it.M)}.`).join(' '));
     const sent = frames.slice(1, i + 1).reduce((s, x) => s + x.pairs.length, 0);
     facts.innerHTML = `<div><b><bdi>${sent}</bdi></b><span>${sent === 1 ? 'transfer' : 'transfers'} so far, each from one GPU to one GPU</span></div>` + (mode === 'send' ? '<div><b>One partner</b><span>each GPU talks only to its partner in the next or previous stage</span></div>'
       : mode === 'reduce' ? '<div><b>2 numbers</b><span>on each GPU at the end: the sum has the same size as each part</span></div>' : '<div><b>4×</b><span>more data on each GPU at the end than at the start</span></div>');
