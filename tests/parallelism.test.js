@@ -78,3 +78,14 @@ test('TP with row sharding must sum partial results before GeLU', () => {
     assert.ok(maxDifference(TP.byRows(count).Z, single.Z) < tolerance);
   }
 });
+
+test('DP with a weight matrix: averaged gradients equal the full-batch gradient', () => {
+  const single = DP.stepM([DP.W0]);
+  for (const count of [1, 2, 4, 8]) {
+    const parallel = DP.stepM(Array(count).fill(DP.W0));
+    assert.deepEqual(parallel.shards.flat(), DP.MDATA);
+    for (const W of parallel.next) W.forEach((row, i) => row.forEach((w, j) => assert.ok(Math.abs(w - single.next[0][i][j]) < tolerance)));
+  }
+  const loose = DP.stepM([DP.W0, DP.W0], { sync: false });
+  assert.notDeepEqual(loose.next[0], loose.next[1]);
+});

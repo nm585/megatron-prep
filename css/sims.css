@@ -61,3 +61,8 @@
 .read-ok{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}.read-ok label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.read-ok input{width:24px;height:24px;flex:none;accent-color:var(--axis)}.read-ok input:disabled+span{color:var(--mut)}.read-ok .note{margin:4px 0 0}
 /* DP: שורת מספרים, וכותרת לכל שלב מעל הציור (לפי זיו, 28.12.2026) */
 .nums{font:500 17px/1.4 Rubik,Arial,sans-serif;margin:10px 0 4px}.phase{margin:14px 0 0;font:600 19px/1.3 Rubik,Arial,sans-serif;color:var(--axis)}.phase+.say{margin-top:4px}
+/* DP: מטריצת המשקלים, וכותרת על ה-batch */
+.mx{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 10px;padding:1px 7px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;font-variant-numeric:tabular-nums;text-align:right;vertical-align:middle;line-height:1.35}
+.gpu .model{flex-direction:column;align-items:flex-start}.gpu .mw{display:flex;align-items:center;gap:6px}
+.gpu .val{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.pool{display:grid;gap:8px}.pool-t{font:600 15px/1.2 Rubik,Arial,sans-serif}
