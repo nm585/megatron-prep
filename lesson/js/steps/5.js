@@ -114,7 +114,7 @@
   };
 
   Book.add({
-    id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size', minutes: 8, axis: 'pp',
+    id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size', minutes: 6, axis: 'pp',
     render(el, api) {
       Talk.read(el, api, {
         src: 'From the paper · §3.4',
@@ -131,11 +131,7 @@
       }).catch(() => {
         sim.textContent = 'The simulation did not load. You can continue with the figures from the paper.';
       });
-      api.html(el, `<p class="terms"><b>In the formula:</b> B = the batch size. b = the microbatch size. d = the number of model copies, here 1. m = the microbatches in each pipeline. p = pipeline stages. T = the time of one batch. t<sub>f</sub>(b) and t<sub>b</sub>(b) = the time of the forward and the backward pass of one microbatch of size b.</p><p class="formula" dir="ltr">m = B / (b · d)<br>T ≈ (m + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))</p>
-      <figure class="narrow">
-      <img src="../assets/figures/fig8.png" alt="Figure 8: for both batch sizes, normalized throughput peaks at a microbatch size of 4">
-      <figcaption>Figure 8 in the paper · estimated pipeline throughput</figcaption>
-      </figure>`);
+      api.html(el, `<p class="terms"><b>In the formula:</b> B = the batch size. b = the microbatch size. d = the number of model copies, here 1. m = the microbatches in each pipeline. p = pipeline stages. T = the time of one batch. t<sub>f</sub>(b) and t<sub>b</sub>(b) = the time of the forward and the backward pass of one microbatch of size b.</p><p class="formula" dir="ltr">m = B / (b · d)<br>T ≈ (m + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))</p>`);
       Talk.discuss(el, api, {
         q: 'Why does a microbatch larger than the best size hurt more when the batch is small?',
         a: ['Compute efficiency', 'The time per example drops as larger multiplications use the GPU better.'],
@@ -143,10 +139,46 @@
       });
       Talk.notes(el, api, [
         'Before the simulator (2 min): ask what gets better and what gets worse when b grows.',
-        'Simulator (3 min): start with B = 128 and go from b = 1 to b = 16. Then do the same with B = 512, and compare how much is lost at b = 16.',
-        'Figure 8 (1 min): the class should recognize the same shape.',
+        'Simulator (2 min): start with B = 128 and go from b = 1 to b = 16. Then do the same with B = 512, and compare how much is lost at b = 16.',
         'Discuss (2 min). With a small batch there are few microbatches, so every one we lose makes the bubble larger.']);
-      Talk.more(el, api, 'the measurements behind the estimate', '<figure class="narrow"><img src="../assets/figures/fig7.png" alt="Figure 7: throughput per GPU rises with the microbatch size"><figcaption>Figure 7 in the paper · throughput per GPU</figcaption></figure>');
+      Talk.then(el, api, 'Next we look at the figures of the paper for the bubble and the microbatch size.');
+    },
+  });
+
+  // לפי נבו (29.12.2026): המרצה ביקש את פיגרים 6, 7 ו-8. התמונות נחתכו מה-PDF של SC '21 (עמ' 6), הכיתובים מועתקים כמו שהם, וכל פיגר עם הקטע מהמאמר שמסביר אותו
+  Book.add({
+    id: 'figs-6-8', part: 'Part 4: Choices and results', title: 'Figures 6, 7 and 8 of the paper', minutes: 2, axis: 'pp',
+    render(el, api) {
+      const row = (n, alt, caption) => {
+        const r = api.make('div', 'side2', `<div class="said"></div><div><figure><img src="../assets/figures/fig${n}.png" alt="${alt}"><figcaption>${caption}</figcaption></figure></div>`);
+        el.append(r);
+        return r.querySelector('.said');
+      };
+      api.html(el, '<p>Three figures from §3 of the paper. Figure 6 shows how the bubble changes with the number of model copies. Figures 7 and 8 show the microbatch size of the last slide.</p>');
+      const f6 = row(6, 'Figure 6: the pipeline bubble size falls as the data-parallel size d grows, for four settings of n and b′',
+        '<b>Figure 6:</b> Fraction of time spent idling due to pipeline flush (pipeline bubble size) versus data-parallel size (d), for different numbers of GPUs (n) and ratio of batch size to microbatch size (b′ = B/b). · p. 6');
+      api.quote(f6, {
+        src: 'From the paper · §3.3.1, p. 5',
+        html: '<p>As d becomes larger, n − d becomes smaller, and thus <mark class="y">the pipeline bubble becomes smaller</mark>. Figure 6 shows the behavior of the pipeline bubble size for various values of d, n, and b′.</p>',
+        legend: 'Yellow = what Figure 6 shows. n = the number of GPUs. d = the number of model copies. b′ = the microbatches in each batch.',
+      });
+      const f7 = row(7, 'Figure 7: achieved teraFLOP/s per GPU rises with the microbatch size, from 1 to 16',
+        '<b>Figure 7:</b> Per-GPU throughput versus microbatch size for a GPT model with a billion parameters (128 attention heads, hidden size of 4096, 4 transformer layers). · p. 6');
+      api.quote(f7, {
+        src: 'From the paper · §3.4, p. 6',
+        html: '<p>For example, we see in Figure 7 that <mark class="g">per-GPU throughput increases by up to 1.3× with a larger microbatch size</mark> on a single GPU.</p>',
+        legend: 'Green = a larger microbatch makes each slot more efficient. This is one GPU, so there is no bubble here.',
+      });
+      const f8 = row(8, 'Figure 8: normalized estimated throughput for batch sizes 128 and 512. Both peak at a microbatch size of 4',
+        '<b>Figure 8:</b> Behavior of normalized estimated throughput (time computed as t = (b′/b + p − 1) · (t<sub>f</sub>(b) + t<sub>b</sub>(b))) with respect to the microbatch size b for the same GPT model from Figure 7. · p. 6');
+      api.quote(f8, {
+        src: 'From the paper · §3.4, p. 6',
+        html: '<p>Figure 8 shows estimated throughput (equation (1) used to estimate processing time) for a GPT model with a billion parameters and (p, t) = (8, 8). <mark class="y">The optimal b for both batch sizes is 4</mark>.</p>',
+        legend: 'Yellow = the best microbatch size in the estimate. After 4 the bubble grows faster than each slot gains.',
+      });
+      Talk.notes(el, api, [
+        'Figure 6 (1 min): more model copies leave fewer stages, so the bubble shrinks. With a larger b′ the bubble is small from the start.',
+        'Figures 7 and 8 (1 min): Figure 7 is the gain of one GPU. Figure 8 adds the bubble, so the curve rises and then falls.']);
       Talk.then(el, api, 'We chose the microbatch size. Next we see how the paper chose p, t and d, and what it measured.');
     },
   });
