@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו, ההערה בראש שני סימולטורי TP (.tpnote ב-css/sims.css) באדום (var(--bad)), בבית ובכיתה.
 - 29.12.2026, Claude: תיקון ב-scatter-view.js: החלפת דרך בונה מחדש גם את המקרא של הקישורים (קודם נשאר המקרא של הדרך הקודמת).
 - 29.12.2026, Claude: לפי נבו, בשלב 1 של סימולטור ה-attention על שני GPUs (tcopy ב-js/views/block.js, משותף לבית ולכיתה) יש עכשיו גם את W_Q, W_K ו-W_V, כל אחת חצויה לפי עמודות עם רווח באמצע: חצי ל-GPU 1 וחצי ל-GPU 2, מאותו td().wc של שלב 2. בכיתה, הבלוק החתוך ב-again-tp נכנס לרוחב העמודה (min-width:0 ב-.vs1 מעל 900px).
 - 29.12.2026, Claude: לפי נבו, ב-scatter-gather סימולטור אחד במקום ארבעה (שתי הדרכים, הכפל והמעמיק). scatter-view.js קיבל בחירת דרך ומפה של תחנות בסגנון הבלוק: Partial sums, Reduce-scatter ו-All-gather בתוך מסגרת ה-all-reduce של שרת 1, ואז שני מסלולים: Send/recv של הפלט המלא, או Scatter, Send/recv של 1/t ו-All-gather בשרת 2. NVLink בטורקיז ו-InfiniBand בכתום (.smap ב-lesson.css). partial-view.js ו-scatter-deep-view.js נמחקו. sims/partial.js נשאר עם הבדיקה שלו.
