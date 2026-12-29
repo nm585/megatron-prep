@@ -117,9 +117,9 @@
     id: 'microbatch', part: 'Part 4: Choices and results', title: 'Microbatch size', minutes: 8, axis: 'pp',
     render(el, api) {
       Talk.read(el, api, {
-        src: 'Section 3.4 of the paper',
-        html: '<p>The microbatch size thus affects both the arithmetic intensity of operations as well as the pipeline bubble size (by affecting m).</p>',
-        legend: 'Notice the two things this choice changes. “Arithmetic intensity” is how much computing the GPU does for every value it reads from memory. Higher is more efficient.',
+        src: 'From the paper · §3.4',
+        html: '<p>Given functions t<sub>f</sub>(b) and t<sub>b</sub>(b) that map the microbatch size to the forward and backward computation times for a single microbatch, the total time spent computing a batch, ignoring communication cost, is (as before, define b′ as B/d):</p><p><mark class="y">(b′/b + p − 1)</mark> · <mark class="g">(t<sub>f</sub>(b) + t<sub>b</sub>(b))</mark>.</p><p>The microbatch size thus affects both the arithmetic intensity of operations as well as the pipeline bubble size (by affecting m).</p>',
+        legend: 'Yellow = the number of slots: b′/b microbatches plus p − 1 slots of bubble. Green = the length of one slot, which depends on b. “Arithmetic intensity” is how much computing the GPU does for every value it reads from memory.',
       });
       api.html(el, `<h3>Try different sizes</h3>
       <p>The pipeline has 8 stages and one model copy. A larger microbatch takes longer per slot and less time per example. It also leaves fewer slots for work, so the bubble takes up more of the total time.</p>

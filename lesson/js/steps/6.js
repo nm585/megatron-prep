@@ -47,9 +47,9 @@
     render(el, api) {
       const { make, html } = api;
       Talk.read(el, api, {
-        src: 'Section 5.1 of the paper',
-        html: '<p>Table 1 shows the model configurations along with the achieved FLOP/s (both per GPU and aggregate over all GPUs).</p>',
-        legend: 'FLOP/s = how many calculations are done in one second. The table lets us follow how the configuration changes with the size of the model.',
+        src: 'From the paper · §5.1',
+        html: '<p>Table 1 shows the model configurations along with the achieved FLOP/s (both per GPU and aggregate over all GPUs). We see super-linear scaling to 3072 A100 GPUs (384 DGX A100 nodes), since <mark class="g">GPU utilization improves as the models get larger (larger matrix multiplications)</mark> without significant increase in the communication time relative to computation time. […] We achieve <mark class="y">52% of peak device throughput for the largest model, and 44% of peak device throughput for the smallest model</mark>.</p>',
+        legend: 'Green = why larger models run faster on each GPU. Yellow = how close each GPU gets to its peak. FLOP/s = how many calculations are done in one second.',
       });
       const explorer = make('section', 'sim', '<h3>Move through the configurations in the table</h3>');
       const controls = make('div', 'play');
