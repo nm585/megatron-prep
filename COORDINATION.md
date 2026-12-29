@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו: ב-scatter/gather בשיעור השלבים בשמות התקשורת: Partial sums, Reduce-scatter, All-gather, Send/recv: everything, Scatter, Send/recv: one piece, All-gather. במילון השיעור נוספו reduce-scatter, scatter ו-send/recv.
 - 29.12.2026, Claude: לפי נבו: בשלב block בהכנה ירד סימולטור שני הראשים (8 דקות במקום 10). הראשים מוסברים עכשיו רק בסימולטור ה-attention של TP, בשורה שאומרת שזה בדיוק החיתוך של TP.
 - 29.12.2026, Claude: לפי נבו: בהכנה שלב חדש tp-try (7 דקות) מיד אחרי tp (5 דקות): שני סימולטורי ה-TP ופיגר 5. בשלב tp נשארו הציטוט, ההסבר, The whole block, cut והחידון.
 - 29.12.2026, Claude: לפי נבו: בסימולטורי ה-TP בהכנה כל שלב מראה את שני ה-GPUs יחד, רצועה לכל GPU (dual ב-block.js), והשורה של המילה דולקת בשתיהן. בחירת ה-GPU ירדה.
