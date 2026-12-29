@@ -172,7 +172,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
     addEventListener('scroll', hide, { passive: true });
     // מסמנים בטקסט של הצעד את ההופעה הראשונה של כל מונח. לא בכותרות, בכפתורים, בשרטוטים ובמטריצות
-    const NO = 'svg,button,a,h1,h2,h3,h4,label,legend,code,input,textarea,select,dialog,.mx,.gl,.dl,.ctl,.facts,.pt,.src,.lab,.lgd,.read-ok,.quiz';
+    const NO = 'svg,button,a,h1,h2,h3,h4,label,legend,code,input,textarea,select,dialog,.mx,.gl,.dl,.ctl,.facts,.pt,.src,.lab,.lgd,.read-ok,.quiz,.commk,.ctip';
     function mark(root) {
       const used = new Set(), texts = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => t.nodeValue.trim() && !t.parentElement.closest(NO) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
       while (w.nextNode()) texts.push(w.currentNode);
