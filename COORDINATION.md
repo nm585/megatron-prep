@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו: חלון המילון (בשני האתרים) הוא רשימת מילים לפי נושא, וההסבר נפתח במקום כשלוחצים על מילה (details בתוך .dterms).
 - 29.12.2026, Claude: לפי נבו: בשלב tp-try בהכנה attention קודם ואחריו ה-MLP, כמו בתוך הבלוק.
 - 29.12.2026, Claude: לפי נבו: בשלב results בשיעור, כל כרטיס "Guess" חושף גם את הקטע מהמאמר מהשקפים הנסתרים של ההכנה (אותו נוסח), הקטע משמאל והפיגר מימין, והכלל מתחת לפיגר.
 - 29.12.2026, Claude: לפי נבו: ב-scatter/gather בשיעור השלבים בשמות התקשורת: Partial sums, Reduce-scatter, All-gather, Send/recv: everything, Scatter, Send/recv: one piece, All-gather. במילון השיעור נוספו reduce-scatter, scatter ו-send/recv.

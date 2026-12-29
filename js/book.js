@@ -149,7 +149,8 @@
     // החלון
     const dlg = make('dialog', '', `<div class="dh"><h2 id="dict-t">${G.title}</h2><button type="button" class="x" aria-label="Close the dictionary">×</button></div>
       <div class="db"><p class="toc">${G.sections.map(sec => `<button type="button" data-s="${sec.id}">${sec.name}</button>`).join('')}</p>
-      ${G.sections.map(sec => `<h3 id="d-${sec.id}" tabindex="-1">${sec.name}</h3><dl class="dl">${sec.items.map(it => `<dt>${it.term}</dt><dd>${it.html}</dd>`).join('')}</dl>`).join('')}</div>`);
+      ${G.sections.map(sec => `<h3 id="d-${sec.id}" tabindex="-1">${sec.name}</h3><div class="dterms">${sec.items.map(it => `<details><summary>${it.term}</summary><div class="dx">${it.html}</div></details>`).join('')}</div>`).join('')}</div>`);
+    // לפי נבו (29.12.2026): החלון הוא רשימת מילים לפי נושא, וההסבר נפתח רק כשלוחצים על המילה
     dlg.id = 'dict'; dlg.setAttribute('aria-labelledby', 'dict-t');
     const to = id => dlg.querySelector('#d-' + id)?.scrollIntoView({ block: 'start' });
     dlg.querySelector('.x').onclick = () => dlg.close();
