@@ -1,9 +1,9 @@
 // אחראי: Claude. סימולטור scatter/gather באותה שפה כמו סימולטור החלוקה (partition-view.js): סצנה אחת, שלב אחרי שלב, ולחיצה על GPU.
 // הסימולטור המעמיק: אותן תמונות כמו בפשוט (scatter-view.js), עם המספרים והמטריצות. other חוזר לפשוט.
-window.scatterDeepSim = function (el, api, other) {
+window.scatterDeepSim = function (el, api, other, onT) {
   const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, NEXT = 7, SEQ = [[0, 1, 2, 3, 7], [0, 1, 2, 4, 5, 6, 7]], XS = [10, 610], SW = 380, PX = 78;
-  let t = 4, mode = 0, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 0], c0 = 0, mat = 0, ex; // sel הוא [שרת, GPU], ו-c0 היא החתיכה שעוקבים אחריה
-  const sim = M('section', 'sim part scat deep wide', `<h3>Go deeper: the numbers in every piece</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. </p><p class="note"><b>With 4 GPUs, the numbers are the same as in the small simulator above.</b> Every piece shows one number, but a real piece has millions. Click any number to follow it.</p>`);
+  let t = 2, mode = 0, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 0], c0 = 0, mat = 0, ex; // sel הוא [שרת, GPU], ו-c0 היא החתיכה שעוקבים אחריה
+  const sim = M('section', 'sim part scat deep wide', `<h3>Go deeper: the numbers in every piece</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. </p><p class="note"><b>The numbers are the same as in the small simulator above.</b> Every piece shows one number, but a real piece has millions. Click any number to follow it.</p>`);
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), mul = M('div', 'mul'), track = M('div'), pickMat = M('div'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
   // לפי נבו (29.12.2026): כל התמונות על מסלול אחד לרוחב (Views.strip). התמונה הפעילה היא net עם התנועה והלחיצות, והאחרות מצוירות בלי תנועה
   let base = '', items = [];
@@ -166,7 +166,9 @@ window.scatterDeepSim = function (el, api, other) {
       `<b style="color:var(--tp)">The result becomes the new input X.</b> The next layer starts with attention. The <b>same row X</b> is multiplied by <b>three matrices</b>, and the results are Q, K and V. All three matrices are split by <b>columns</b>: each GPU has one column of each. A row must meet a full column, so every GPU needs all of X. In picture 1 every result was only a part. Here every result is <b>finished</b>, so there is nothing to add. The picture skips the normalization and the residual connection.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; if (ph === 0 || ph === NEXT) dims(); who();
   }
-  paintT = () => {}; // t קבוע על 4: אין בחירה
+  const pw2 = M('div'); pw2.dataset.axis = 'tp'; ctl.append(pw2); // לפי נבו (29.12.2026): 2 כמו בפיגר 9, או 4
+  paintT = api.choice(pw2, { legend: 'GPUs in each server (t)', value: t, options: [{ v: 2, t: '2, as in Figure 9' }, { v: 4, t: '4' }], onChange: v => { setT(v); onT?.(v); } });
+  function setT(v) { if (v === t) return; const go = pl.at; t = v; paintT(t); build(); at = -1; pl.go(go); }
   const paintMode = api.choice(ctl, { legend: 'How to send the output', value: mode, options: [{ v: 0, t: 'The regular way' }, { v: 1, t: 'The efficient way: scatter/gather' }], onChange: v => { mode = v; start(0); } }); ctl.append(track, pickMat); // כל מצב מתחיל מאותה נקודה, תמונה 1
   const swap = M('button', 'swap'); swap.type = 'button'; swap.onclick = () => other({ t, mode, i: pl.at }); way.after(swap);
   pickMat.dataset.axis = 'tp'; const paintMat = api.choice(pickMat, { legend: 'Matrix to follow', value: 0, options: ['Q', 'K', 'V'].map((v, m) => ({ v: m, t: v })), onChange: m => { mat = m; refresh(); } });
@@ -182,8 +184,9 @@ window.scatterDeepSim = function (el, api, other) {
     pause: () => pl.stop(),
     // הסימולטור השני שולח לכאן את אותו t, אותו מצב ואותה תמונה
     show(v) { t = v.t; mode = v.mode; paintT(t); paintMode(mode); build(); at = -1; start(Math.min(v.i, SEQ[mode].length - 1)); swap.focus({ preventScroll: true }); sim.scrollIntoView({ block: 'start', behavior: Scene.still() ? 'auto' : 'smooth' }); },
+    setT,
     stop: () => { pl.stop(); move.stop(); },
     // הסימולטור הקטן שולח לכאן את ה-GPU שנבחר בו: אותם מספרים, אותה שורה
-    follow(r) { t = 4; paintT(t); build(); sel = [0, r]; start(0); draw(0); mul.scrollIntoView({ block: 'center', behavior: Scene.still() ? 'auto' : 'smooth' }); },
+    follow(r) { sel = [0, r]; build(); start(0); draw(0); mul.scrollIntoView({ block: 'center', behavior: Scene.still() ? 'auto' : 'smooth' }); },
   };
 };
