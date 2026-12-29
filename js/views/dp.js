@@ -7,7 +7,7 @@ Views.dp = function (el, api, opts = {}) { // opts.fixed: בשיעור מספר 
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, nums, head, say, stage, ph, facts); el.append(sim);
   let n = 4, sync = true, pl;
   // לפי דרישת המרצה (29.12.2026): מטריצה במקום משקל אחד, וכותרת על ה-batch
-  const mx = M => `<span class="mx" dir="ltr">${M.flat().map(v => `<bdi>${(Math.abs(v) < 0.005 ? 0 : v).toFixed(2)}</bdi>`).join('')}</span>`, dots = (a, c = '') => `<div class="dots" dir="ltr">${a.map(s => `<i class="${c}">${s.id}</i>`).join('')}</div>`;
+  const mx = M => `<span class="mx wide" style="grid-template-columns:repeat(${M[0].length},auto)">${M.flat().map(v => `<i>${(Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace('-', '−')}</i>`).join('')}</span>`, dots = (a, c = '') => `<div class="dots" dir="ltr">${a.map(s => `<i class="${c}">${s.id}</i>`).join('')}</div>`;
   function build() {
     pl?.stop(); ph.replaceChildren();
     const r = DP.stepM(Array(n).fill(DP.W0), { sync }), many = n > 1;

@@ -89,3 +89,13 @@ test('DP with a weight matrix: averaged gradients equal the full-batch gradient'
   const loose = DP.stepM([DP.W0, DP.W0], { sync: false });
   assert.notDeepEqual(loose.next[0], loose.next[1]);
 });
+
+test('TP basics: the slide example, cut by columns and by rows, gives X·W', () => {
+  const full = TP.mul(TP.CX, TP.CW);
+  assert.deepEqual(full, [[20, 40], [80, 180], [140, 320], [200, 460]]);
+  const c = TP.colLinear(), r = TP.rowLinear();
+  assert.deepEqual(c.Y, full);
+  assert.deepEqual(r.Y, full);
+  assert.deepEqual(c.parts.map(p => p.Y), [[[20], [80], [140], [200]], [[40], [180], [320], [460]]]);
+  assert.deepEqual(r.parts.map(p => p.Y), [[[0, 0], [20, 60], [40, 120], [60, 180]], [[20, 40], [60, 120], [100, 200], [140, 280]]]);
+});

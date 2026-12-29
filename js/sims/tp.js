@@ -30,6 +30,16 @@
     const right = gelu(sum);
     return { parts, sum, right, wrong: parts.map(p => p.Y).reduce(add), Z: mul(right, B) }; // Z: ממשיכים מהסדר הנכון עד הפלט
   }
-  const TP = { X, A, B, mul, add, gelu, single, byColumns, byRows };
+  // הדוגמה מהשקף של המרצה (29.12.2026): X בגודל 4×2 עם 0 עד 7, ו-W בגודל 2×2. חיתוך לפי עמודות ולפי שורות בין 2 GPUs.
+  const CX = [[0, 1], [2, 3], [4, 5], [6, 7]], CW = [[10, 30], [20, 40]];
+  function colLinear(X = CX, W = CW, t = 2) {
+    const parts = split(W[0].length, t).map(([a, b]) => { const Wk = cols(W, a, b); return { X, W: Wk, Y: mul(X, Wk) }; });
+    return { parts, Y: X.map((_, i) => parts.flatMap(p => p.Y[i])) }; // מניחים את החלקים זה ליד זה
+  }
+  function rowLinear(X = CX, W = CW, t = 2) {
+    const parts = split(W.length, t).map(([a, b]) => { const Xk = cols(X, a, b), Wk = W.slice(a, b); return { X: Xk, W: Wk, Y: mul(Xk, Wk) }; });
+    return { parts, Y: parts.map(p => p.Y).reduce(add) }; // מחברים את הסכומים החלקיים
+  }
+  const TP = { X, A, B, mul, add, gelu, single, byColumns, byRows, CX, CW, colLinear, rowLinear };
   root.TP = TP; if (typeof module !== 'undefined') module.exports = TP;
 })(globalThis);
