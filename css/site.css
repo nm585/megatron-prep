@@ -56,3 +56,16 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 @media(max-width:600px){body{font-size:16px}.sim{padding:14px 12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .gloss{margin:-8px 0 16px;font-size:15px}
+/* המילון (לפי נבו, 29.12.2026): כפתור בראש העמוד, חלון עם X, ובועה מעל מונח בטקסט */
+#where .wl{display:flex;align-items:center;gap:12px}
+.dictb{font:600 14.5px/1 Rubik,Arial,sans-serif;min-height:44px;padding:0 14px;margin:-12px 0;border-radius:8px;background:var(--soft,var(--bg))}
+.linkb{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.linkb:hover{color:var(--axis)}
+.gl{text-decoration:underline dotted var(--mut);text-decoration-thickness:2px;text-underline-offset:4px;cursor:help;border-radius:3px}.gl:hover,.gl:focus-visible{background:var(--axis-s,var(--soft));outline:none}
+.gtip{position:absolute;z-index:40;width:max-content;max-width:min(320px,calc(100vw - 16px));background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgb(0 0 0/.18);pointer-events:none}.gtip[hidden]{display:none}.gtip b{display:block;margin-bottom:2px;font-family:Rubik,Arial,sans-serif}
+#dict{width:min(760px,calc(100vw - 24px));max-height:min(84vh,900px);padding:0;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);overflow:auto}
+#dict::backdrop{background:rgb(0 0 0/.45)}
+#dict .dh{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px 8px 20px;border-bottom:1px solid var(--line)}
+#dict .dh h2{margin:0;font:600 22px/1.2 Rubik,Arial,sans-serif}
+#dict .x{min-width:44px;padding:0;font-size:26px;line-height:1;border:0}
+#dict .db{padding:10px 20px 24px}#dict .toc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}#dict .toc button{min-height:44px;padding:6px 12px;font-size:14.5px}
+#dict h3{margin:22px 0 6px;font-size:19px;scroll-margin-top:70px}#dict h3:focus{outline:none}

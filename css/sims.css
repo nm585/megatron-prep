@@ -83,5 +83,11 @@
 .strip .pv{overflow-x:auto}.strip .pv .eq{margin:6px 0}.strip .pv .tpg{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 @media (max-width:900px){.strip .pane{flex-basis:92%}.strip .net svg{min-width:560px}.strip .net{overflow-x:auto}}
 /* DP: כל דוגמה היא שורה של 2 מספרים, וכל GPU מקבל מטריצה X משלו */
-.pool .exs{display:flex;flex-wrap:wrap;gap:6px 10px;direction:ltr}.pool .exs span{display:inline-flex;align-items:center;gap:4px}.pool .exs span>i{font-style:normal;font-size:13px;color:var(--mut);min-width:18px;text-align:right}
+/* כל דוגמה במלבן סגול דהוי משלה, עם x והמספר שלה (לפי נבו, 29.12.2026) */
+.pool .exs{display:flex;flex-wrap:wrap;gap:6px 8px;direction:ltr}
+.exb{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 6px;border:1.5px solid color-mix(in srgb,var(--dp) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--dp) 10%,var(--bg))}
+.exb>i{font:600 14px/1 Rubik,Arial,sans-serif;font-style:italic;color:var(--dp);min-width:28px}.exb .mx i{background:var(--bg)}
+.exl{display:grid;gap:5px;justify-items:start}
+/* DP: כרטיס רחב מספיק למטריצה 2×2 עם עשרוניות, בכל מספר של GPUs (לפי נבו, 29.12.2026) */
+.gpus.dpg{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}.dpg .gpu .mw{flex-wrap:nowrap;white-space:nowrap}.dpg .gpu .model .mx.wide i{min-width:38px}
 .gpu .xy{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:start}.gpu .xm .lab{margin-bottom:3px}

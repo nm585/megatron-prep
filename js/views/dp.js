@@ -7,7 +7,9 @@ Views.dp = function (el, api, opts = {}) { // opts.fixed: בשיעור מספר 
   say.setAttribute('aria-live', 'polite'); sim.append(ctl, nums, head, say, stage, ph, facts); el.append(sim);
   let n = 4, sync = true, pl;
   // לפי דרישת המרצה (29.12.2026): מטריצה במקום משקל אחד, וכותרת על ה-batch
-  const mx = M => { const int = M.flat().every(v => Math.abs(v - Math.round(v)) < 0.005); return `<span class="mx${int ? '' : ' wide'}" style="grid-template-columns:repeat(${M[0].length},auto)">${M.flat().map(v => `<i>${(Math.abs(v) < 0.005 ? 0 : v).toFixed(int ? 0 : 2).replace('-', '−')}</i>`).join('')}</span>`; }, dots = (a, c = '') => `<div class="dots" dir="ltr">${a.map(s => `<i class="${c}">${s.id}</i>`).join('')}</div>`;
+  const mx = M => { const int = M.flat().every(v => Math.abs(v - Math.round(v)) < 0.005); return `<span class="mx${int ? '' : ' wide'}" style="grid-template-columns:repeat(${M[0].length},auto)">${M.flat().map(v => `<i>${(Math.abs(v) < 0.005 ? 0 : v).toFixed(int ? 0 : 2).replace('-', '−')}</i>`).join('')}</span>`; }, ex = (l, id, row) => `<span class="exb" dir="ltr"><i>${l}<sub>${id}</sub></i>${mx([row])}</span>`, // לפי נבו (29.12.2026): כל דוגמה במלבן סגול דהוי משלה, ו-x עם המספר שלה
+    exs = (l, ids, M) => `<div class="exl">${M.map((row, j) => ex(l, ids[j].id, row)).join('')}</div>`,
+    dots = (a, c = '') => `<div class="dots" dir="ltr">${a.map(s => `<i class="${c}">${s.id}</i>`).join('')}</div>`;
   function build() {
     pl?.stop(); ph.replaceChildren();
     const r = DP.stepM(Array(n).fill(DP.W0), { sync }), many = n > 1;
@@ -21,10 +23,10 @@ Views.dp = function (el, api, opts = {}) { // opts.fixed: בשיעור מספר 
     nums.innerHTML = `<bdi dir="ltr">1 batch · 16 examples · ${n} ${many ? 'GPUs' : 'GPU'} · ${16 / n} examples per GPU</bdi>`;
     const draw = i => {
       head.textContent = titles[i];
-      stage.innerHTML = (i === 0 ? `<div class="pool"><b class="pool-t">The batch: 16 examples. Each example is a row x of 2 numbers</b><div class="exs">${DP.MDATA.map(e => `<span><i>${e.id}</i>${mx([e.x])}</span>`).join('')}</div></div>` : '') + `<div class="gpus n${n}">${r.local.map((g, k) => {
+      stage.innerHTML = (i === 0 ? `<div class="pool"><b class="pool-t">The batch: 16 examples. Each example is a row x of 2 numbers</b><div class="exs">${DP.MDATA.map(e => ex('x', e.id, e.x)).join('')}</div></div>` : '') + `<div class="gpus dpg n${n}">${r.local.map((g, k) => {
         const w = i === 4 ? r.next[k] : DP.W0, val = i < 2 ? ['', ''] : i === 2 ? ['', `My gradient G ${mx(g)}`] : i === 3 ? (sync ? ['hot', `Average gradient G ${mx(r.avg)}`] : ['', `My gradient G ${mx(g)}`]) : (sync || !many ? ['hot', 'Weights updated'] : ['bad', 'Copies differ']);
-        const ids = r.shards[k], from = ids[0].id, to = ids.at(-1).id, X = `<div class="xm"><span class="lab">My examples ${from}–${to}: X</span>${mx(r.X[k])}</div>`;
-        return `<div class="gpu"><b><bdi>GPU ${k + 1}</bdi></b><div class="model"><span>Full model: all weights</span><span class="mw">W = ${mx(w)}</span></div>${i === 0 ? '' : i === 2 ? `<div class="xy">${X}<div class="xm"><span class="lab">Y = X · W</span>${mx(r.Y[k])}</div></div>` : X}<div class="val ${val[0]}">${val[1]}</div></div>`;
+        const ids = r.shards[k], from = ids[0].id, to = ids.at(-1).id, X = `<div class="xm"><span class="lab">Examples ${from}–${to}: X</span>${exs('x', ids, r.X[k])}</div>`;
+        return `<div class="gpu"><b><bdi>GPU ${k + 1}</bdi></b><div class="model"><span>Full model: all weights</span><span class="mw">W = ${mx(w)}</span></div>${i === 0 ? '' : i === 2 ? `<div class="xy">${X}<div class="xm"><span class="lab">Y = X · W</span>${exs('y', ids, r.Y[k])}</div></div>` : X}<div class="val ${val[0]}">${val[1]}</div></div>`;
       }).join('')}</div>`;
       say.innerHTML = text[i];
     };
