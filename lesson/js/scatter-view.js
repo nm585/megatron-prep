@@ -2,7 +2,7 @@
 // הסימולטור הפשוט, בלוק אחד לכל דרך: mode 0 הדרך הרגילה, 1 היעילה. onT מעדכן את הבלוק השני כשמשנים את t. other עובר לסימולטור המעמיק (scatter-deep-view.js) באותו מצב ובאותה תמונה.
 window.scatterSim = function (el, api, { mode, other, onT }) {
   const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, SEQ = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6]], XS = [10, 610], SW = 380, PX = 78;
-  let t = 4, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
+  let t = 2, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
   const sim = M('section', 'sim part scat wide', `<h3>${mode ? 'The efficient way: scatter/gather' : 'The regular way: every GPU sends everything'}</h3><p class="note">${mode ? `The same servers and the same output, ${MB.toFixed(1)} MB. The first three pictures are the same as above, and then each GPU sends only one piece.` : `Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. `} Click any GPU to follow it.</p>`);
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
   // לפי נבו (29.12.2026): כל התמונות על מסלול אחד לרוחב (Views.strip). התמונה הפעילה היא net עם התנועה והלחיצות, והאחרות מצוירות בלי תנועה
@@ -103,8 +103,10 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. This starts only after the pieces arrive. Now each GPU has the full input, <b>exactly as in the regular way</b>, and the slow link carried ${t} times less data. Click a GPU to follow its piece.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; who();
   }
-  const paintT = () => {}; // t קבוע על 4: אין בחירה, ולכן אין מה לצבוע
-  function setT(v) { const go = pl.at; t = v; paintT(t); build(); at = -1; pl.go(go); }
+  // לפי נבו (29.12.2026): 2 GPUs בשרת כמו בפיגר 9, או 4. כל הסימולטורים בשלב זזים יחד
+  const pw2 = M('div'); pw2.dataset.axis = 'tp'; ctl.append(pw2);
+  const paintT = api.choice(pw2, { legend: 'GPUs in each server (t)', value: t, options: [{ v: 2, t: '2, as in Figure 9' }, { v: 4, t: '4' }], onChange: v => { setT(v); onT?.(v); } });
+  function setT(v) { if (v === t) return; const go = pl.at; t = v; paintT(t); build(); at = -1; pl.go(go); }
   const swap = M('button', 'swap'); swap.type = 'button'; swap.onclick = () => other({ t, mode, i: pl.at }); way.after(swap);
   let hold = false; // בזמן החלפת מצב: לא מציירים שוב תמונה שכבר על המסך, ולא מריצים שוב את התנועה שהביאה אליה
   function start(i) {
