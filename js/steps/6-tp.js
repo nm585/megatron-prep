@@ -25,11 +25,21 @@ Book.add({
 Book.add({
   id: 'tp-try', title: 'Tensor parallelism on two GPUs: the MLP', minutes: 5, axis: 'tp',
   render(el, api) {
-    api.quote(el, TPQ().mlp);
+    // לפי נבו (29.12.2026): הפסקה מהמאמר משמאל ופיגר 5 צמוד אליה מימין, ואז הסימולטור
+    const top = api.make('div', 'side2', '<div class="said"></div><div class="fig"><img src="assets/figures/fig5.png" alt="Figure 5 of the paper: splitting the MLP and attention between two GPUs"><p class="note">Figure 5, p. 5: (a) is the MLP, (b) is attention. Source: Narayanan et al., SC ’21</p></div>');
+    el.append(top); api.quote(top.querySelector('.said'), TPQ().mlp);
     api.html(el, '<p>After attention comes the MLP of the same block, on the same two GPUs. In every step you see both GPUs at once, so you can follow what each one holds and what it computes.</p>');
     const stop = Views.block(el, api, { tp: 'mlp' });
-    api.html(el, `
-      <div class="fig"><img src="assets/figures/fig5.png" alt="Figure 5 of the paper: splitting the MLP and attention between two GPUs"><p class="note">Figure 5, p. 5: (a) is the MLP, (b) is attention. Source: Narayanan et al., SC ’21</p></div>`);
     return stop;
+  },
+});
+// לפי נבו (29.12.2026): פיגר 2 המלא, איפה ש-TP ו-PP נפגשים. הפסקה מהמאמר משמאל והפיגר מימין
+Book.add({
+  id: 'tp-pp', title: 'TP and PP together: Figure 2 of the paper', minutes: 2,
+  render(el, api) {
+    const top = api.make('div', 'side2', '<div class="said"></div><div class="fig"><img src="assets/figures/fig2.png" alt="Figure 2 of the paper: two transformer layers. Each pipeline stage holds some of the layers, and inside each stage every layer is cut between the GPUs of a tensor group."><p class="note">Figure 2, p. 3 · Narayanan et al., SC ’21</p></div>');
+    el.append(top);
+    api.quote(top.querySelector('.said'), { src: 'From the paper · §2, p. 3', html: '<p>In this section, we discuss the parallelism techniques that facilitate the efficient training of large models that do not fit in the memory of a single GPU. In this work, we combine pipeline model parallelism and tensor model parallelism (combination shown in Figure 2) with data parallelism. We call this PTD-P for short.</p>', legend: 'The caption of Figure 2 in the paper: “Combination of tensor and pipeline model parallelism (MP) used in this work for transformer-based models.”' });
+    api.html(el, '<div class="key"><p>PP gives each group of GPUs some of the layers: a <b>pipeline stage</b>. Inside each stage, TP cuts every layer between the GPUs of the group. In the figure there are two stages, and inside each stage every layer is cut into two parts.</p></div>');
   },
 });

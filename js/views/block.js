@@ -139,7 +139,7 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
       facts: [['1', 'all-reduce in the MLP, in the forward pass'], ['3 × 4', 'numbers that each GPU sends here: the full table'], ['2', 'all-reduces in the whole block: one in attention and one in the MLP']] });
   const ORDER = { att: ['tcopy', 'tqkv', 'score', 'soft', 'value', 'two', 'ar'], mlp: ['mcopy', 'tA', 'tgelu', 'tB', 'mar'] };
   // לפי נבו (29.12.2026): בכל שלב רואים את שני ה-GPUs יחד, באותו רגע: רצועה לכל GPU, והשורה של המילה דולקת בשתיהן
-  const BAND = { tqkv: 368, score: 330, soft: 400, value: 378, two: 368, tA: 368, tgelu: 392, tB: 500 }, sb2 = (a, k) => `${a}<sub>${k}</sub>`;
+  const BAND = { tqkv: 396, score: 356, soft: 420, value: 404, two: 396, tA: 396, tgelu: 420, tB: 524 }, sb2 = (a, k) => `${a}<sub>${k}</sub>`;
   const DUAL = {
     tqkv: ['X × its columns of W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, on both GPUs at once', '<b>Both GPUs at the same time, each with its own columns.</b> W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> are cut by <b>columns</b>. GPU 1 holds columns 1–2 and gets the Q, K and V of head 1. GPU 2 holds columns 3–4 and gets those of head 2. Both use the same row of X, and neither needs the other.'],
     score: [`${sb2('Q', 'k')} × ${sb2('K', 'k')}<sup>T</sup> ÷ √${D} = scores, on each GPU`, '<b>Each GPU scores its own head.</b> Each query is multiplied by each key, inside one head. GPU 1 does head 1 and GPU 2 does head 2, at the same time. Every word sees only itself and the words before it.'],
@@ -202,12 +202,12 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
   }
 
   const boxSvg = (b, why, active) => {
-    const rows = b.V.length, cols = b.V[0].length, w = cols * b.cw, hh = rows * b.ch, small = b.cw < 46 || b.ch < 26, hl = (why?.hl || []).filter(q => q[0] === b.id), on = (r, c) => active ? r === sel.r && c === (sweep < 0 ? sel.c : sweep) : hl.some(q => (q[1] === null || q[1] === r) && (q[2] === null || q[2] === c));
+    const rows = b.V.length, cols = b.V[0].length, w = cols * b.cw, hh = rows * b.ch, small = b.cw < 46 || b.ch < 26, tight = !small && b.cw < 50 && !b.pct && b.V.flat().some(v => n(v).length > 4), /* לפי נבו: גודל אחיד בכל המטריצה */ hl = (why?.hl || []).filter(q => q[0] === b.id), on = (r, c) => active ? r === sel.r && c === (sweep < 0 ? sel.c : sweep) : hl.some(q => (q[1] === null || q[1] === r) && (q[2] === null || q[2] === c));
     let o = '';
     b.V.forEach((row, r) => row.forEach((v, c) => {
       if (b.hit && sweep >= 0 && c > sweep) { o += `<rect class="slot" x="${c * b.cw + 2}" y="${r * b.ch + 2}" width="${b.cw - 4}" height="${b.ch - 4}" rx="5"/>`; return; }
       const off = b.mask && c > r, x = c * b.cw, y = r * b.ch, lit = on(r, c), tab = b.hit && r === sel.r && c === B.focusColumn(sel.c, cols, sweep);
-      o += `<g class="c ${lit ? 'lit' : ''} ${b.kind === 'act' && r === sel.r && b.id !== 'kT' ? 'row' : ''}" ${b.hit ? `data-r="${r}" data-c="${c}" ${tab ? 'tabindex="0" role="button"' : ''} aria-label="${W[r]}, column ${c + 1}: ${off ? 'hidden' : b.pct ? pct(v) : n(v)}. Use the arrow keys to move"` : ''}><rect x="${x + 1}" y="${y + 1}" width="${b.cw - 2}" height="${b.ch - 2}" rx="${b.ch < 26 ? 3 : 6}"/>${b.pct && !lit ? `<rect class="fill" x="${x + 1}" y="${y + 1}" width="${((b.cw - 2) * v).toFixed(1)}" height="${b.ch - 2}" rx="6"/>` : ''}<text class="${small || (b.cw < 50 && !b.pct && n(v).length > 4) ? 's' : ''}" x="${x + b.cw / 2}" y="${y + b.ch / 2 + (small ? 5 : 6)}">${off ? '×' : b.pct ? pct(v) : n(v)}</text></g>`;
+      o += `<g class="c ${lit ? 'lit' : ''} ${b.kind === 'act' && r === sel.r && b.id !== 'kT' ? 'row' : ''}" ${b.hit ? `data-r="${r}" data-c="${c}" ${tab ? 'tabindex="0" role="button"' : ''} aria-label="${W[r]}, column ${c + 1}: ${off ? 'hidden' : b.pct ? pct(v) : n(v)}. Use the arrow keys to move"` : ''}><rect x="${x + 1}" y="${y + 1}" width="${b.cw - 2}" height="${b.ch - 2}" rx="${b.ch < 26 ? 3 : 6}"/>${b.pct && !lit ? `<rect class="fill" x="${x + 1}" y="${y + 1}" width="${((b.cw - 2) * v).toFixed(1)}" height="${b.ch - 2}" rx="6"/>` : ''}<text class="${small || tight ? 's' : ''}" x="${x + b.cw / 2}" y="${y + b.ch / 2 + (small ? 5 : 6)}">${off ? '×' : b.pct ? pct(v) : n(v)}</text></g>`;
     }));
     hl.forEach(q => { const r = q[1], c = q[2]; o += `<rect class="fr" x="${(c ?? 0) * b.cw}" y="${(r ?? 0) * b.ch}" width="${c === null ? w : b.cw}" height="${r === null ? hh : b.ch}" rx="6"/>`; });
     if (b.words) W.forEach((t, r) => { o += `<text class="wd ${r === sel.r ? 'on' : ''}" x="-8" y="${r * b.ch + b.ch / 2 + 5}">${t}</text>`; });
