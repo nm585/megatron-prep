@@ -258,7 +258,7 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
     if (act) { sel.box = act.id; sel.c = Math.min(sel.c, act.V[0].length - 1); }
     const why = act && act.why(sel.r, sweep < 0 ? sel.c : Math.min(sweep, act.V[0].length - 1)), vw = pic.vw || 900, foc = net.contains(document.activeElement);
     // לפי נבו (29.12.2026): בשני GPUs, אותה שורה ואותה עמודה מודגשות בשניהם בבת אחת
-    const [base, kk] = act && pic.dual ? act.id.split('@') : [], twin = kk !== undefined ? hits.find(b => b.id === base + '@' + (1 - kk)) : null;
+    const kk = act && pic.dual ? act.id.split('@')[1] : undefined, side = k => hits.filter(b => b.id.endsWith('@' + k)), twin = kk !== undefined ? side(1 - kk)[side(kk).indexOf(act)] : null; // ה-id כולל את מספר ה-GPU (Zp0@0 מול Zp1@1), ולכן מתאימים לפי המקום ברשימה
     const whyT = twin && twin.why(sel.r, Math.min(sweep < 0 ? sel.c : sweep, twin.V[0].length - 1)), whyAll = whyT ? { ...why, hl: [...why.hl, ...whyT.hl] } : why;
     net.innerHTML = `<svg viewBox="0 0 ${vw} ${pic.vh}" style="max-width:${vw}px" role="group" aria-label="Picture ${at + 1} of ${pics.length}">${(typeof pic.extra === 'function' ? pic.extra() : pic.extra || '')}${wires(boxes, act, why)}${twin ? wires(boxes, twin, whyT) : ''}${boxes.map(b => `<g class="bx ${b.kind}" data-b="${b.id}">${boxSvg(b, whyAll, act === b || twin === b)}</g>`).join('')}</svg>`;
     const now = {}, gs = [...net.querySelectorAll('.bx')], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
