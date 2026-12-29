@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו, ב-scatter-gather סימולטור אחד במקום ארבעה (שתי הדרכים, הכפל והמעמיק). scatter-view.js קיבל בחירת דרך ומפה של תחנות בסגנון הבלוק: Partial sums, Reduce-scatter ו-All-gather בתוך מסגרת ה-all-reduce של שרת 1, ואז שני מסלולים: Send/recv של הפלט המלא, או Scatter, Send/recv של 1/t ו-All-gather בשרת 2. NVLink בטורקיז ו-InfiniBand בכתום (.smap ב-lesson.css). partial-view.js ו-scatter-deep-view.js נמחקו. sims/partial.js נשאר עם הבדיקה שלו.
 - 29.12.2026, Claude: לפי נבו, ציור הכריכה של ההכנה (js/cover.js) בלי מלל בכלל: בלי "Copy 1/2", בלי "Stage 1–4" ובלי השורה שמתחת. התיאור המלא נשאר ב-aria-label.
 - 29.12.2026, Claude: לפי נבו, הכיתה מיושרת להכנה העדכנית. העמוד tp-try עבר לקובץ משותף js/views/tp-page.js (Views.tpTry, Views.fig52, Views.tpq), והבית משתמש בו כמו קודם. בכיתה: again-tp מציג את Views.blockCut מההכנה (2 דקות), ובצד ההשוואה ל-GPU אחד מאותו Block.weights. שקף חדש recap-tp לפני Scatter/gather (3 דקות) חוזר על העמוד האחרון של ההכנה, עם אותו ציטוט של §2. scatter-gather ירד מ-7 ל-5 דקות. הסכום נשאר 100.
 - 29.12.2026, Claude: לפי נבו: (1) בראש שני הסימולטורים של TP יש עכשיו הערה (.tpnote) שהם ממחישים tensor parallelism, לפי §2.3 ופיגר 5b/5a. (2) בסוף שלב tp יש הערה באדום (.nextex) על הדוגמה בעמוד הבא, עם כפתור שקופץ ישר לסימולטור של attention (window.tpJump, #tp-att).
