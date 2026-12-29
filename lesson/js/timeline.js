@@ -1,15 +1,32 @@
 // אחראי: Claude. סימולטור ציר זמן: תזמון אחד או שניים זה מתחת לזה, על אותו שעון.
 // כל תזמון: ציר זמן, זיכרון ב-GPU 1, ותעבורה חיה בין ה-GPUs.
-window.timelineSim = function (el, api, { title, intro, compare, controls = ['p', 'm'], start = {}, say, vs = [2, 4] }) {
+// separate: לכל תזמון נגן משלו (Play, התחלה מחדש, Step וזמן). בלעדיו שני התזמונים על אותו שעון
+window.timelineSim = function (el, api, { title, intro, compare, controls = ['p', 'm'], start = {}, say, vs = [2, 4], separate = false }) {
   const cfg = { p: 4, m: 8, tb: 2, v: 2, ...start }, M = api.make;
-  const sim = M('section', 'sim tl', `<h3>${title}</h3><p class="note">${intro}</p>`), ctl = M('div', 'ctl'), panels = M('div'), play = M('div', 'play');
-  const btn = M('button', 'main', 'Play'), one = M('button', '', 'Step'), range = M('input'), text = M('p', 'say');
-  btn.type = one.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'time-' + compare.join('-'); range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulator');
-  text.setAttribute('aria-live', 'polite'); play.append(btn, api.again(() => { stop(); now = 0; draw(); }), one, range);
+  const sim = M('section', 'sim tl', `<h3>${title}</h3><p class="note">${intro}</p>`), ctl = M('div', 'ctl'), panels = M('div'), text = M('p', 'say');
+  text.setAttribute('aria-live', 'polite');
+  // נגן: Play, התחלה מחדש, Step וזמן, לתזמונים שברשימה ids
+  function player(ids, label) {
+    const play = M('div', 'play'), btn = M('button', 'main', 'Play'), one = M('button', '', 'Step'), range = M('input'), P = { ids, play, raf: 0 };
+    btn.type = one.type = 'button'; range.type = 'range'; range.min = 0; range.max = 1000; range.id = 'time-' + compare.join('-') + (separate ? '-' + ids[0] : ''); range.dir = 'ltr'; range.style.flex = '1 1 180px'; range.setAttribute('aria-label', 'Time in the simulator' + label);
+    P.stop = () => { cancelAnimationFrame(P.raf); P.raf = 0; btn.textContent = 'Play'; };
+    const at = () => T[ids[0]], set = v => { ids.forEach(i => { T[i] = v; }); draw(); };
+    P.sync = () => { range.value = at() / span * 1000; };
+    play.append(btn, api.again(() => { P.stop(); set(0); }), one, range);
+    btn.onclick = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return one.onclick();
+      if (P.raf) return P.stop(); if (at() >= span) set(0); let last = performance.now(); btn.textContent = 'Pause';
+      const tick = t => { const v = Math.min(span, at() + (t - last) / 1000 * span / 24); last = t; set(v); if (v < span) P.raf = requestAnimationFrame(tick); else P.stop(); }; P.raf = requestAnimationFrame(tick);
+    };
+    one.onclick = () => { P.stop(); const now = at(), next = Math.min(...ids.flatMap(i => both(S[i]).map(j => j.start)).filter(t => t > now + 1e-6), span); set(now >= span ? 0 : next); };
+    range.oninput = () => { P.stop(); set(range.value / 1000 * span); };
+    return P;
+  }
+  let players = [];
   const lgd = M('div', 'lgd', '<span><i class="F"></i>Forward Pass</span><span><i class="B"></i>Backward Pass</span><span><i class="idle"></i>gray: the pipeline bubble, the device is idle</span><span>The number is the microbatch. A device is a GPU. Time runs to the right. After the pipeline flush the next batch starts, as in the paper’s figures.</span>');
-  sim.append(ctl, play, lgd, panels, text); el.append(sim);
+  const shared = M('div'); sim.append(ctl, shared, lgd, panels, text); el.append(sim);
   const NAME = { gpipe: 'GPipe', '1f1b': '1F1B', inter: 'interleaved 1F1B' };
-  let S = [], span = 1, now = 0, raf = 0;
+  let S = [], T = [], span = 1;
   // לפי נבו (29.12.2026): כמו בפיגרים 3 ו-4 של המאמר, הציור ממשיך אחרי ה-flush אל ה-batch הבא. במאמר ציר הזמן ארוך פי 47/33 מ-batch של GPipe.
   const WIN = 47 / 33, both = s => [...s.jobs, ...s.jobs.map(j => ({ ...j, start: j.start + s.total, end: j.end + s.total, micro: j.micro + s.m }))].filter(j => j.start < span);
   const pct = x => x / span * 100 + '%', n1 = x => +x.toFixed(2);
@@ -26,7 +43,7 @@ window.timelineSim = function (el, api, { title, intro, compare, controls = ['p'
     box.style.setProperty('--end', s.total / span); return box;
   }
   // ה-GPUs בשורה, והחבילות שזזות ביניהם
-  function net(s) {
+  function net(s, now) {
     const w = 150, g = 74, wrap = s.v > 1, W = s.p * w + (s.p - 1) * g, H = wrap ? 178 : 136, x = i => i * (w + g), fly = 0.7, nx = now >= s.total, t = nx ? now - s.total : now, add = nx ? s.m : 0; // אחרי ה-flush: ה-batch הבא, באותו תזמון
     let o = '';
     for (let i = 0; i < s.p - 1; i++) o += `<path class="link" d="M${x(i) + w} 46h${g}M${x(i) + w} 78h${g}"/>`;
@@ -48,20 +65,23 @@ window.timelineSim = function (el, api, { title, intro, compare, controls = ['p'
     return `<svg viewBox="0 0 ${W} ${H}" style="min-width:${s.p * 118}px" role="img" aria-label="The state of the GPUs and the traffic at this moment">${o}</svg>`;
   }
   function draw() {
-    range.value = now / span * 1000;
-    S.forEach((s, i) => { const b = panels.children[i]; b.style.setProperty('--now', now / span); b.querySelector('.net').innerHTML = net(s); });
+    players.forEach(P => P.sync());
+    S.forEach((s, i) => { const b = panels.children[i].querySelector('.box') || panels.children[i]; b.style.setProperty('--now', T[i] / span); b.querySelector('.net').innerHTML = net(s, T[i]); });
   }
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; btn.textContent = 'Play'; };
-  btn.onclick = () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return one.onclick();
-    if (raf) return stop(); if (now >= span) now = 0; let last = performance.now(); btn.textContent = 'Pause';
-    const tick = t => { now = Math.min(span, now + (t - last) / 1000 * span / 24); last = t; draw(); if (now < span) raf = requestAnimationFrame(tick); else stop(); }; raf = requestAnimationFrame(tick);
-  };
-  one.onclick = () => { stop(); const next = Math.min(...S.flatMap(s => both(s).map(j => j.start)).filter(t => t > now + 1e-6), span); now = now >= span ? 0 : next; draw(); };
-  range.oninput = () => { stop(); now = range.value / 1000 * span; draw(); };
+  const stop = () => players.forEach(P => P.stop());
   function build() {
     stop(); S = compare.map(k => Schedule.run({ kind: k === 'gpipe' ? 'gpipe' : '1f1b', p: cfg.p, m: cfg.m, v: k === 'inter' ? cfg.v : 1, tb: cfg.tb }));
-    span = Math.max(...S.map(s => s.total)) * WIN; panels.replaceChildren(...S.map((s, i) => panel(s, compare[i]))); now = Math.min(now || span * 0.42, span); text.innerHTML = say(S, cfg); draw();
+    span = Math.max(...S.map(s => s.total)) * WIN; T = S.map((_, i) => Math.min(T[i] || span * 0.42, span));
+    if (separate) {
+      players = S.map((_, i) => player([i], ': ' + NAME[compare[i]]));
+      panels.replaceChildren(...S.map((s, i) => { const w = M('div'), b = panel(s, compare[i]); b.classList.add('box'); const h = b.querySelector('h4'); b.insertBefore(players[i].play, h.nextSibling); w.append(b); return w; }));
+      shared.replaceChildren();
+    } else {
+      if (!players.length) { players = [player(S.map((_, i) => i), '')]; shared.append(players[0].play); }
+      players[0].ids.splice(0, Infinity, ...S.map((_, i) => i));
+      panels.replaceChildren(...S.map((s, i) => panel(s, compare[i])));
+    }
+    text.innerHTML = say(S, cfg); draw();
   }
   const ch = (k, legend, opts) => api.choice(ctl, { legend, value: cfg[k], options: opts.map(v => ({ v, t: String(v) })), onChange: v => { cfg[k] = v; build(); } });
   if (controls.includes('p')) ch('p', 'GPUs in the pipeline (p)', [2, 4]);
