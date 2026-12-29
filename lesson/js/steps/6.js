@@ -7,18 +7,33 @@
   ];
   const comparisons = [
     {
+      paper: {
+        src: 'From the paper · §5.4.1',
+        html: '<p>The empirical results in Figure 13 show the importance of using both tensor and pipeline model parallelism in conjunction to train a 161-billion-parameter GPT model (32 transformer layers to support pipeline-parallel size of 32, 128 attention heads, hidden size of 20480) with low communication overhead and high compute resource utilization. We observe that <mark class="g">tensor model parallelism is best within a node</mark> (DGX A100 server) due to its expensive all-reduce communication. Pipeline model parallelism, on the other hand, uses much cheaper point-to-point communication that can be performed across nodes without bottlenecking the entire computation. However, with pipeline parallelism, <mark class="r">significant time can be spent in the pipeline bubble</mark>: the total number of pipeline stages should thus be limited so that the number of microbatches in the pipeline is a reasonable multiple of the number of pipeline stages. Consequently, we see peak performance when the tensor-parallel size is equal to the number of GPUs in a single node (8 with DGX A100 nodes). This result indicates that neither tensor model parallelism (used by Megatron [40]) nor pipeline model parallelism (used by PipeDream [30] and others) in isolation can match the performance of using both techniques in conjunction.</p>',
+        legend: 'Green = where TP works best. Red = the cost of too many pipeline stages. A node is one server.',
+      },
       figure: 13, pair: 'TP and PP',
       question: 'With 64 GPUs, which combination of TP and PP would give the highest throughput?',
       alt: 'Throughput per GPU peaks with eight pipeline stages and eight GPUs per layer.',
       rule: 'In the configurations tested, the peak came when TP stayed inside one server and PP split the model between servers.',
     },
     {
+      paper: {
+        src: 'From the paper · §5.4.2',
+        html: '<p>We see that for each batch size, <mark class="r">the throughput decreases as the pipeline-parallel size increases</mark>, matching our analytical model from §3.3. Pipeline model parallelism should be used primarily to support the training of large models that do not fit on a single worker, and <mark class="g">data parallelism should be used to scale up training</mark>.</p>',
+        legend: 'Red = what more stages do to throughput. Green = what to use instead.',
+      },
       figure: 14, pair: 'PP and DP',
       question: 'If the model already fits in memory, what happens to throughput when we replace copies of the model with more pipeline stages?',
       alt: 'Throughput drops as the number of pipeline stages grows, for both batch sizes tested.',
       rule: 'Use just enough pipeline stages for the model to fit in memory. Use the remaining GPUs for DP copies, as long as the batch size allows it.',
     },
     {
+      paper: {
+        src: 'From the paper · §5.4.3',
+        html: '<p>With larger batch sizes and a microbatch size of 1, <mark class="g">data-parallel communication is infrequent</mark>; the all-to-all communication required in tensor model parallelism needs to be performed for <mark class="r">every microbatch</mark> in a batch. This all-to-all communication with tensor model parallelism dominates end-to-end training time, especially when communication needs to be performed across multi-GPU nodes. Additionally, as the tensor-model-parallel size increases, we perform smaller matrix multiplications on every GPU, decreasing utilization on each GPU.</p><p>We should note that although data parallelism can lead to efficient scaling, we cannot use data parallelism in isolation for very large models with a limited training batch size because of a) insufficient memory capacity, and b) scaling limitations of data parallelism (e.g., GPT-3 was trained to convergence with a batch size of 1536. Data parallelism thus supports parallelization to only 1536 GPUs; however, roughly 10,000 GPUs were used to train this model in a reasonable amount of time).</p>',
+        legend: 'Green = how often DP talks. Red = how often TP talks. The second paragraph says why DP alone is not enough.',
+      },
       figure: 15, pair: 'TP and DP',
       question: 'What happens to throughput when a layer is split across more GPUs than one server has?',
       alt: 'Throughput drops as each layer is split further, and the lines come together once the split crosses servers.',
@@ -68,22 +83,24 @@
       Talk.more(el, api, 'the full table from the paper', `<figure><img src="../assets/figures/table1.png" alt="Table 1 in the paper: parallelism configuration and throughput for each of the ten models">
       <figcaption>Table 1 in the paper · model configurations and measured throughput</figcaption></figure>`);
       html(el, '<h3>Guess what happens in each experiment</h3>');
-      for (const { figure, pair, question, alt, rule } of comparisons) {
+      for (const { figure, pair, question, alt, rule, paper } of comparisons) {
         const block = make('section', 'sim', `<h4>Figure ${ltr(figure)} · comparing ${ltr(pair.replace(' and ', ' / '))}</h4><p>${question}</p>`);
-        const reveal = make('button', '', 'Show the figure and the rule');
+        const reveal = make('button', '', 'Show the figure and what the paper says');
         reveal.type = 'button';
         reveal.setAttribute('aria-expanded', 'false');
-        const answer = make('div', '', `
-          <figure class="narrow"><img src="../assets/figures/fig${figure}.png" alt="${alt}">
+        // לפי נבו (29.12.2026): כמו בשקפים הנסתרים של ההכנה: הקטע מהמאמר משמאל, הפיגר מימין, והכלל מתחת
+        const answer = make('div', '', `<div class="side2"><div class="said"></div><div>
+          <figure><img src="../assets/figures/fig${figure}.png" alt="${alt}">
       <figcaption>Figure ${ltr(figure)} in the paper · measured throughput per GPU</figcaption></figure>
-      <p>${rule}</p>`);
+      <div class="key"><p>${rule}</p></div></div></div>`);
+        api.quote(answer.querySelector('.said'), paper);
         answer.id = 'result-figure-' + figure;
         answer.hidden = true;
         reveal.setAttribute('aria-controls', answer.id);
         reveal.onclick = () => {
           answer.hidden = !answer.hidden;
           reveal.setAttribute('aria-expanded', String(!answer.hidden));
-          reveal.textContent = answer.hidden ? 'Show the figure and the rule' : 'Hide the figure and the rule';
+          reveal.textContent = answer.hidden ? 'Show the figure and what the paper says' : 'Hide the figure and what the paper says';
         };
         block.append(reveal, answer);
         el.append(block);
