@@ -14,8 +14,22 @@ Book.add({
     Talk.notes(el, api, ['This is only a map. Name the three kinds of waste and move on. Scatter/gather comes first because it is the most important one, and it makes the next one possible.', 'The third card is an optional step at the end.']);
   },
 });
+// לפי נבו (29.12.2026): לפני Scatter/gather, חזרה על העמוד האחרון של ההכנה בבית (tp-try), אותו עמוד בדיוק: פיגר 5 ופיגר 2 יחד, ושני הסימולטורים של TP
 Book.add({
-  id: 'scatter-gather', part: 'Part 3: Optimizations', title: 'Scatter/gather: send everything once', minutes: 7, axis: 'pp',
+  id: 'recap-tp', part: 'Part 3: Optimizations', title: 'Back from home: TP inside a pipeline stage', minutes: 3, axis: 'tp',
+  render(el, api) {
+    api.html(el, '<p class="note">This is the last page of the home preparation, the same page. Scatter/gather starts exactly where it ends: at the output of one pipeline stage.</p>');
+    const stop = Views.tpTry(el, api, { base: '../', said: said => {
+      api.quote(said, { src: 'From the paper · §2, p. 3', html: '<p>In this section, we discuss the parallelism techniques that facilitate the efficient training of large models that do not fit in the memory of a single GPU. In this work, we combine pipeline model parallelism and tensor model parallelism (combination shown in Figure 2) with data parallelism. We call this PTD-P for short.</p>', legend: 'The caption of Figure 2 in the paper: “Combination of tensor and pipeline model parallelism (MP) used in this work for transformer-based models.”' });
+    } });
+    Talk.notes(el, api, ['A short recap, not a new lesson. Point at Figure 2: one pipeline stage is a group of GPUs, and TP cuts every block inside it.', 'In the attention simulator, go to the last picture: after g, the all-reduce, both GPUs hold the same full output. Ask: what does each GPU now send to the next stage? This is the question of the next slide.']);
+    Talk.discuss(el, api, { q: 'At the end of the stage, both GPUs hold the same full output. Is this a waste, or is it useful?', a: ['A waste', 'The same numbers sit on two GPUs, and if both send them, the same data crosses to the next stage twice.'], b: ['Useful', 'Each GPU already has everything. So each one can send a different piece, and nothing is lost.'] });
+    Talk.then(el, api, 'Now we follow this output to the next stage, on another server.');
+    return stop;
+  },
+});
+Book.add({
+  id: 'scatter-gather', part: 'Part 3: Optimizations', title: 'Scatter/gather: send everything once', minutes: 5, axis: 'pp',
   render(el, api) {
     Talk.read(el, api, QUOTES.u4b);
     api.html(el, '<p>This is where the two methods meet. Because of TP, all the GPUs in a server finish the stage with exactly the same output. If each of them sends all of it to the next server, the same data crosses the slow link again and again.</p>');
