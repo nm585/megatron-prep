@@ -25,12 +25,18 @@ Book.add({
 Book.add({
   id: 'intro', part: 'Part 1: Megatron', title: 'The research question', minutes: 4,
   render(el, api) {
-    Talk.read(el, api, QUOTES.u1);
+    // לפי נבו (29.12.2026): בלי פתיחת הרקע של §1. השאלה עצמה, ואחריה הדוגמה של המאמר: שילוב לא טוב של TP ו-PP מאט עד פי 2
+    Talk.read(el, api, QUOTES.u0q);
+    api.quote(el, {
+      src: 'From the paper · §1, p. 2',
+      html: '<p>For example, in our experiments, we found that sub-optimal combinations of tensor and pipeline model parallelism can lead to up to <mark class="r">2× lower throughput</mark>, even with high-bandwidth network links between servers; <mark class="y">tensor model parallelism is effective within a multi-GPU server, but pipeline model parallelism must be used for larger models</mark>.</p>',
+      legend: 'Red = why the question matters: the wrong mix of TP and PP can halve the speed. Yellow = the first rule the paper finds.',
+    });
     api.html(el, '<p>The goal is clear: more training per second. The condition is less clear. <b>Strict optimizer semantics</b> means that each input uses the same version of the weights in its forward pass and in its backward pass. The weights change only after the whole batch is done, on all the GPUs together. So the result is the same as in ordinary training.</p>');
     api.html(el, `<h3>The map of the lesson</h3><p>The rest of the lesson answers four questions:</p><ul class="map">
       <li><a href="#bubble"><b>How much time do we lose by waiting?</b><span>Part 2: the bubble, and what it costs</span></a></li>
       <li><a href="#1f1b"><b>Can we save memory without waiting more?</b><span>Part 2: 1F1B</span></a></li>
-      <li><a href="#optimizations"><b>Can we waste less time and communication?</b><span>Part 3: scatter/gather and interleaving</span></a></li>
+      <li><a href="#optimizations"><b>Can we waste less time and communication?</b><span>Part 3: interleaving and scatter/gather</span></a></li>
       <li><a href="#microbatch"><b>How do we choose the numbers?</b><span>Part 4: microbatch size and results</span></a></li></ul>
       <details class="notes"><summary>For presenters: what to say</summary><ul><li>Read the question and ask the class to say it in their own words (1 min).</li><li>Explain the condition with one example: a microbatch that goes forward with one version of the weights must come back to the same version (1 min).</li><li>Go over the map (2 min).</li></ul></details>`);
     Talk.then(el, api, 'The first price is waiting. We start with the condition: why do the GPUs have to stop at all?');
