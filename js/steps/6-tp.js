@@ -15,11 +15,12 @@ Book.add({
 Book.add({
   id: 'tp-try', title: 'Tensor parallelism on two GPUs: try it', minutes: 7, axis: 'tp',
   render(el, api) {
-    api.html(el, '<p>Now the same block runs on two GPUs. In every step you see both GPUs at once, so you can follow what each one holds and what it computes. First the MLP, then attention.</p>');
+    api.html(el, '<p>Now the same block runs on two GPUs. In every step you see both GPUs at once, so you can follow what each one holds and what it computes. First attention, then the MLP, as in the block.</p>');
     // לפי נבו (29.12.2026): ממוקד ומסודר. סימולטור אחד ל-MLP ואחד ל-attention, באותו סגנון כמו הבלוק בשלב 2, ואז הבלוק כולו כסיכום
-    const stop1 = Views.block(el, api, { tp: 'mlp' });
-    api.html(el, '<h3>And attention?</h3><p>Attention follows the same pattern. W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> are cut by columns, so each GPU computes <b>whole heads</b>. W<sub>O</sub> is cut by rows, and one all-reduce adds the parts.</p>');
+    api.html(el, '<h3>First, attention</h3><p>W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> are cut by columns, so each GPU computes <b>whole heads</b>. W<sub>O</sub> is cut by rows, and one all-reduce adds the parts.</p>');
     const stop2 = Views.block(el, api, { tp: 'att' });
+    api.html(el, '<h3>Then the MLP</h3>');
+    const stop1 = Views.block(el, api, { tp: 'mlp' });
     api.html(el, `
       <div class="fig"><img src="assets/figures/fig5.png" alt="Figure 5 of the paper: splitting the MLP and attention between two GPUs"><p class="note">Figure 5, p. 5: (a) is the MLP, (b) is attention. Source: Narayanan et al., SC ’21</p></div>`);
     return () => { stop1(); stop2(); };
