@@ -138,7 +138,27 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
       extra: op(300, 144, '+', 'sg') + op(574, 144, '=', 'sg'),
       facts: [['1', 'all-reduce in the MLP, in the forward pass'], ['3 × 4', 'numbers that each GPU sends here: the full table'], ['2', 'all-reduces in the whole block: one in attention and one in the MLP']] });
   const ORDER = { att: ['tcopy', 'tqkv', 'score', 'soft', 'value', 'two', 'ar'], mlp: ['mcopy', 'tA', 'tgelu', 'tB', 'mar'] };
-  const pics = tp ? ORDER[tp].map(k => all.find(q => q.k === k)) : all.filter(q => multi ? ['qkv', 'split', 'score', 'soft', 'value', 'wo', 'gpus'].includes(q.k) : !['split', 'gpus'].includes(q.k)), at0 = k => pics.findIndex(q => q.k === k);
+  // לפי נבו (29.12.2026): בכל שלב רואים את שני ה-GPUs יחד, באותו רגע: רצועה לכל GPU, והשורה של המילה דולקת בשתיהן
+  const BAND = { tqkv: 368, score: 330, soft: 400, value: 378, two: 368, tA: 368, tgelu: 392, tB: 500 }, sb2 = (a, k) => `${a}<sub>${k}</sub>`;
+  const DUAL = {
+    tqkv: ['X × its columns of W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, on both GPUs at once', '<b>Both GPUs at the same time, each with its own columns.</b> W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> are cut by <b>columns</b>. GPU 1 holds columns 1–2 and gets the Q, K and V of head 1. GPU 2 holds columns 3–4 and gets those of head 2. Both use the same row of X, and neither needs the other.'],
+    score: [`${sb2('Q', 'k')} × ${sb2('K', 'k')}<sup>T</sup> ÷ √${D} = scores, on each GPU`, '<b>Each GPU scores its own head.</b> Each query is multiplied by each key, inside one head. GPU 1 does head 1 and GPU 2 does head 2, at the same time. Every word sees only itself and the words before it.'],
+    soft: ['softmax(scores) = shares, on each GPU', () => `<b>Each GPU turns its scores into shares.</b> Each row adds up to 100%. Look at <b>sat</b>: in head 1 it takes ${pct(R.heads[0].P[2][1])} from “${W[1]}”, and in head 2 it takes ${pct(R.heads[1].P[2][1])}. The two heads look at different words, and they never need each other's numbers.`],
+    value: [`shares × ${sb2('V', 'k')} = output of head k, on each GPU`, '<b>Each GPU collects the values of its own head.</b> Here the words exchange information. Each GPU does it for its own head only, at the same time as the other GPU.'],
+    two: ['head k × its rows of W<sub>O</sub> = partial sum k, on each GPU', '<b>Each GPU uses its rows of W<sub>O</sub>.</b> W<sub>O</sub> is cut by <b>rows</b>. GPU 1 multiplies head 1 by rows 1–2, and GPU 2 multiplies head 2 by rows 3–4. Both results have the <b>full size</b>, 3 × 4, but each one is only a <b>partial sum</b>.'],
+    tA: [`X × ${sb2('A', 1)} on GPU 1, X × ${sb2('A', 2)} on GPU 2`, `<b>Cut A by columns.</b> GPU 1 holds columns 1–8 of A, and GPU 2 holds columns 9–16. The same row of X goes into both at the same time. Every column of A makes one <b>finished</b> column of XA, so neither GPU needs the other.`],
+    tgelu: ['GeLU on each half, on both GPUs at once', '<b>GeLU on each half, at the same time.</b> GeLU works on every number alone, and the columns of each GPU are finished. So both GPUs run it at once, with no communication. This is why A is cut by columns.'],
+    tB: [`${sb2('Y', 1)} × ${sb2('B', 1)} on GPU 1, ${sb2('Y', 2)} × ${sb2('B', 2)} on GPU 2`, '<b>Cut B by rows.</b> Each GPU holds the 8 rows of B that match its 8 columns of Y. Both results have the <b>full size</b>, 3 × 4, but each one is only a <b>partial sum</b>: every number still misses the part of the other GPU.'],
+  };
+  const dual = q => { const band = BAND[q.k], [eq, say] = DUAL[q.k], at = k => id => id + '@' + k, vw = q.vw || 900;
+    const withHead = (k, f) => { const h0 = head; head = k; try { return f(); } finally { head = h0; } };
+    return { ...q, head: 0, dual: 1, eq, say, vw, vh: 2 * band, sweep: q.sweep,
+      facts: q.facts.map(f => [f[0], f[1].replace('this GPU', 'each GPU')]),
+      boxes: () => [0, 1].flatMap(k => withHead(k, () => q.boxes()).map(b => ({ ...b, id: at(k)(b.id), from: b.from && at(k)(b.from), y: b.y + k * band, name: k ? b.name : b.name,
+        why: b.why && ((r, c) => withHead(k, () => { const w = b.why(r, c); return { ...w, hl: w.hl.map(([id, ...x]) => [at(k)(id), ...x]), html: `GPU ${k + 1}: ${w.html}` }; })) }))),
+      extra: () => [0, 1].map(k => `<rect class="frame band" x="6" y="${k * band + 4}" width="${vw - 12}" height="${band - 8}" rx="12"/><text class="hd" x="64" y="${k * band + 34}">GPU ${k + 1}</text><g transform="translate(0 ${k * band})">${withHead(k, () => typeof q.extra === 'function' ? q.extra() : q.extra || '')}</g>`).join('') };
+  };
+  const pics = tp ? ORDER[tp].map(k => all.find(q => q.k === k)).map(q => DUAL[q.k] ? dual(q) : q) : all.filter(q => multi ? ['qkv', 'split', 'score', 'soft', 'value', 'wo', 'gpus'].includes(q.k) : !['split', 'gpus'].includes(q.k)), at0 = k => pics.findIndex(q => q.k === k);
 
   // המפה: כל התחנות, שני העוקפים, ומיקום נוכחי. לחיצה על תחנה קופצת אליה
   const w3 = 'W<tspan class="sb" dy="4">Q</tspan><tspan dy="-4"> W</tspan><tspan class="sb" dy="4">K</tspan><tspan dy="-4"> W</tspan><tspan class="sb" dy="4">V</tspan>', wo = 'W<tspan class="sb" dy="4">O</tspan>', q3 = k => ['Q', 'K', 'V'].map((q, i) => `${i ? '<tspan dy="-4"> </tspan>' : ''}${q}<tspan class="sb" dy="4">${k}</tspan>`).join('');
@@ -169,7 +189,7 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
   }
   const midX = q => q.x + q.w / 2;
   function drawMap() {
-    const key = pic.k, both = ['split', 'gpus', 'tcopy', 'mcopy'].includes(key), on = q => q.ks.includes(key) || (key === 'gpus' && q.h !== undefined), act = q => on(q) && (q.h === undefined || both || q.h === head), now = Math.max(...ST.filter(on).map(q => q.x)), top = multi ? 26 : 24;
+    const key = pic.k, both = ['split', 'gpus', 'tcopy', 'mcopy'].includes(key) || !!pic.dual, on = q => q.ks.includes(key) || (key === 'gpus' && q.h !== undefined), act = q => on(q) && (q.h === undefined || both || q.h === head), now = Math.max(...ST.filter(on).map(q => q.x)), top = multi ? 26 : 24;
     const done = q => q.x2 <= now + 1 && (q.h === undefined || q.join || both || q.h === head || ['wo', 'ar', 'mar'].includes(key));
     map.innerHTML = `<svg viewBox="0 0 ${mx + 8} ${H}" role="group" aria-label="Map of the block${tp ? '. The path splits into two GPUs and joins again at the all-reduce' : multi ? '. The path splits into two heads and joins again at the output matrix' : ''}"><defs><marker id="bk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>`
       + groups.map(([a, b, t]) => `<rect class="frame ${ST.some((q, i) => i >= a && i <= b && on(q)) ? 'on' : ''}" x="${ST[a].x - 6}" y="${top}" width="${ST[b].x + ST[b].w - ST[a].x + 12}" height="${H - top - 6}" rx="12"/><text class="hd" x="${(ST[a].x + ST[b].x + ST[b].w) / 2}" y="16">${t}</text>`).join('')
