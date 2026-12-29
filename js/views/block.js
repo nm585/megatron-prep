@@ -108,7 +108,7 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
   const gpuFrames = (y0, gap) => [0, 1].map(k => `<rect class="frame" x="440" y="${y0 + k * gap}" width="450" height="${gap - 14}" rx="12"/>${op(510, y0 + k * gap + 34, `GPU ${k + 1}`, 'hd')}`).join('');
   const copyPic = (k, src, name, say) => ({ k, eq: 'the same X on GPU 1 and on GPU 2', say,
     vh: 400, boxes: () => [box(src, R[src], 70, 150, { name, words: 1 }), ...[0, 1].map(g => box(src + 'g' + g, R[src], 610, 50 + g * 186, { from: src, name: `GPU ${g + 1}: all of it`, words: 1, top: 1 }))],
-    extra: gpuFrames(16, 186) + '<path class="arr" d="M270 200C350 200 350 110 600 110"/><path class="arr" d="M270 200C350 200 350 296 600 296"/>',
+    extra: gpuFrames(16, 186) + '<path class="arr" d="M262 200C350 200 350 102 434 102"/><path class="arr" d="M262 200C350 200 350 288 434 288"/>',
     facts: [['3 × 4', 'the table on each GPU: all of it'], ['0', 'weights in this step'], ['Nothing', 'is sent: the step before already left the full table on both GPUs']] });
   if (tp) all.push(
     copyPic('tcopy', 'N1', 'normalized X', '<b>Both GPUs start with all of X.</b> The normalized table is the same on GPU 1 and on GPU 2. Nothing is cut yet. In the map above, the path splits into two GPUs here.'),
@@ -171,7 +171,7 @@ Views.block = function (el, api, { heads = 1, tp = '' } = {}) {
   function drawMap() {
     const key = pic.k, both = ['split', 'gpus', 'tcopy', 'mcopy'].includes(key), on = q => q.ks.includes(key) || (key === 'gpus' && q.h !== undefined), act = q => on(q) && (q.h === undefined || both || q.h === head), now = Math.max(...ST.filter(on).map(q => q.x)), top = multi ? 26 : 24;
     const done = q => q.x2 <= now + 1 && (q.h === undefined || q.join || both || q.h === head || ['wo', 'ar', 'mar'].includes(key));
-    map.innerHTML = `<svg viewBox="0 0 ${mx + 8} ${H}" role="group" aria-label="Map of the block${multi ? '. The path splits into two heads and joins again at the output matrix' : ''}"><defs><marker id="bk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>`
+    map.innerHTML = `<svg viewBox="0 0 ${mx + 8} ${H}" role="group" aria-label="Map of the block${tp ? '. The path splits into two GPUs and joins again at the all-reduce' : multi ? '. The path splits into two heads and joins again at the output matrix' : ''}"><defs><marker id="bk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>`
       + groups.map(([a, b, t]) => `<rect class="frame ${ST.some((q, i) => i >= a && i <= b && on(q)) ? 'on' : ''}" x="${ST[a].x - 6}" y="${top}" width="${ST[b].x + ST[b].w - ST[a].x + 12}" height="${H - top - 6}" rx="12"/><text class="hd" x="${(ST[a].x + ST[b].x + ST[b].w) / 2}" y="16">${t}</text>`).join('')
       + bys.map(([a, b]) => `<path class="arr" d="M${ST[a].x + ST[a].w + 6} ${my}V${top + 22}a10 10 0 0 1 10 -10H${midX(ST[b]) - 10}a10 10 0 0 1 10 10V${my - 27}"/>`).join('')
       + (multi ? [0, 1].map(k => { const q = ST.filter(z => z.h === k), a = q[0].x - 8, b = q.at(-1); return `<rect class="lane ${both || (pic.head && head === k) ? 'on' : ''}" x="${a}" y="${lane(k) - 45}" width="${b.x + b.w + 8 - a}" height="74" rx="12"/><text class="ln-t" x="${(a + b.x + b.w + 8) / 2}" y="${lane(k) - 29}">${tp ? 'GPU' : 'Head'} ${k + 1}</text>`; }).join('') : '')
