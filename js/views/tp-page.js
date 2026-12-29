@@ -39,6 +39,5 @@ Views.tpTry = function (el, api, { said: put, base = '' } = {}) {
   api.html(el, '<h3>(a) The MLP on two GPUs</h3>');
   api.quote(el, Views.tpq().mlp);
   const stop = Views.block(el, api, { tp: 'mlp' });
-  if (window.tpJump) { window.tpJump = false; const h = el.querySelector('#tp-att'); setTimeout(() => { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }, 60); }
   return () => { stop(); stop2(); };
 };

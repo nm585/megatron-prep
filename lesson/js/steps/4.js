@@ -16,7 +16,7 @@ Book.add({
 });
 // לפי נבו (29.12.2026): לפני Scatter/gather, חזרה על העמוד האחרון של ההכנה בבית (tp-try), אותו עמוד בדיוק: פיגר 5 ופיגר 2 יחד, ושני הסימולטורים של TP
 Book.add({
-  id: 'recap-tp', part: 'Part 3: Optimizations', title: 'Back from home: TP inside a pipeline stage', minutes: 3, axis: 'tp',
+  id: 'recap-tp', part: 'Part 3: Optimizations', title: 'Back from home: a transformer block with tensor parallelism', minutes: 3, axis: 'tp',
   render(el, api) {
     api.html(el, '<p class="note">This is the last page of the home preparation, the same page. Scatter/gather starts exactly where it ends: at the output of one pipeline stage.</p>');
     const stop = Views.tpTry(el, api, { base: '../', said: said => {
