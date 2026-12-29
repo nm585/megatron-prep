@@ -84,3 +84,5 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 .tl .lanes{margin-top:24px}.flab{position:absolute;left:calc(66px + (100% - 66px)*var(--end));transform:translateX(-50%);top:-22px;font:600 12.5px/1.2 Rubik,Arial,sans-serif;color:var(--bad);white-space:nowrap;background:var(--bg);padding:1px 4px;border-radius:4px;pointer-events:none}.flab.dn{top:auto;bottom:30px}
 /* scatter/gather על מסלול השלבים (Views.strip): השרטוט נכנס בחלונית */
 .scat .strip .net svg{min-width:0}@media(max-width:900px){.scat .strip .net svg{min-width:560px}}
+/* הגרסאות לפי פיגר 4 המלא: בגודל אמיתי, וגוללים הצידה */
+.vers .net{overflow-x:auto}.vers .net svg.full{max-width:none;min-width:0;width:auto;height:auto}.vers .net .in{font-size:15px}.vers .net .ver{font-size:11.5px}
