@@ -29,7 +29,15 @@ function sched({ kind, v = 1, top }) {
   return { o, bottom: bottom + 4, flushX: x(s.total), x0: x(0) };
 }
 // לפי נבו (29.12.2026, דרישת המרצה): פיגר 4 תמיד שלם, שני החצאים והחץ ביניהם כמו במאמר. focus מדגיש את החצי שהשלב מדבר עליו
-window.paperFig4 = function (el, api, { focus, caption }) {
+// לפי נבו (29.12.2026, אחר כך): בשלב 1f1b רק החצי העליון (only: 'top'), כי interleaving מופיע רק בשקף שלו
+window.paperFig4 = function (el, api, { focus, caption, only }) {
+  if (only === 'top') {
+    const t = sched({ kind: '1f1b', top: 10 });
+    el.append(api.make('figure', 'pfig', `<svg viewBox="0 0 1000 ${t.bottom + 72}" role="img" aria-label="${caption}">${t.o}${timeAxis(t.x0, t.bottom + 56)}</svg>
+    <figcaption>The top half of Figure 4 of the paper, redrawn from the simulator. ${caption}</figcaption>
+    ${legend(false)}`));
+    return;
+  }
   const a = sched({ kind: '1f1b', top: 10 }), mid = a.bottom + 36, b = sched({ kind: '1f1b', v: 2, top: mid + 74 });
   const dim = half => focus && focus !== half ? ' style="opacity:.4"' : '';
   let o = `<g${dim('top')}>${a.o}</g>`;
