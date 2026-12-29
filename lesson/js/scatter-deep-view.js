@@ -3,9 +3,12 @@
 window.scatterDeepSim = function (el, api, other) {
   const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, NEXT = 7, SEQ = [[0, 1, 2, 3, 7], [0, 1, 2, 4, 5, 6, 7]], XS = [10, 610], SW = 380, PX = 78;
   let t = 4, mode = 0, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 0], c0 = 0, mat = 0, ex; // sel הוא [שרת, GPU], ו-c0 היא החתיכה שעוקבים אחריה
-  const sim = M('section', 'sim part scat deep', `<h3>Go deeper: the numbers in every piece</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. </p><p class="note"><b>With 4 GPUs, the numbers are the same as in the small simulator above.</b> Every piece shows one number, but a real piece has millions. Click any number to follow it.</p>`);
+  const sim = M('section', 'sim part scat deep wide', `<h3>Go deeper: the numbers in every piece</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. </p><p class="note"><b>With 4 GPUs, the numbers are the same as in the small simulator above.</b> Every piece shows one number, but a real piece has millions. Click any number to follow it.</p>`);
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), mul = M('div', 'mul'), track = M('div'), pickMat = M('div'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
-  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, mul, net, say, ph, facts, info, sum); el.append(sim);
+  // לפי נבו (29.12.2026): כל התמונות על מסלול אחד לרוחב (Views.strip). התמונה הפעילה היא net עם התנועה והלחיצות, והאחרות מצוירות בלי תנועה
+  let base = '', items = [];
+  const strip = Views.strip({ count: () => SEQ[mode].length, head: j => `<span>${NAMES[SEQ[mode][j]]}</span>`, body: j => `<div class="net">${still(SEQ[mode][j])}</div>`, pick: j => pl.go(j) });
+  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, mul, say, ph, strip.el, facts, info, sum); el.append(sim);
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 60 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   // שני מצבים עם אותו קו התחלה: תמיד מתמונה 1, ואותן שלוש תמונות: הכפל בכל GPU, ואז ה-all-reduce. נפרדים רק בשליחה. SEQ הוא סדר התמונות בכל מצב.
@@ -28,10 +31,10 @@ window.scatterDeepSim = function (el, api, other) {
   }
   function build() {
     rh = t === 8 ? 68 : t === 4 ? 86 : 130; H = 60 + t * (rh + 8) + 4; ex = Partial.example(t); sel[1] = Math.min(sel[1], t - 1); c0 = Math.min(c0, t - 1);
-    const w = pw() - 4, h = rh - 14, piece = (c, use) => `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 15}" y="${h / 2 - 14}" width="30" height="28" rx="6"/><text class="v" x="${w / 2}" y="${h / 2 + 7}">${ex.z[c]}</text>${use === undefined ? '' : `<text class="op2" x="${w / 2}" y="${h - (t === 8 ? 2 : 7)}">×${ex.W[mat][c][use]}</text>`}</g>`;
+    const w = pw() - 4, h = rh - 14, piece = (c, use) => ['i', `<rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 15}" y="${h / 2 - 14}" width="30" height="28" rx="6"/><text class="v" x="${w / 2}" y="${h / 2 + 7}">${ex.z[c]}</text>${use === undefined ? '' : `<text class="op2" x="${w / 2}" y="${h - (t === 8 ? 2 : 7)}">×${ex.W[mat][c][use]}</text>`}`];
     let o = ''; XS.forEach((x, s) => { o += `<rect class="stg" x="${x}" y="2" width="${SW}" height="${H - 4}" rx="12"/><text class="stn" x="${x + SW / 2}" y="26">Server ${s + 1}: ${s ? 'first layer of stage 2' : 'last layer of stage 1'}</text>`; for (let r = 0; r < t; r++) o += `<rect class="til" x="${x + 8}" y="${top(r)}" width="${SW - 16}" height="${rh}" rx="7"/>`; each((r, c) => { const q = pos(s, r, c); o += `<rect class="slot" x="${q.x}" y="${q.y}" width="${w}" height="${h}" rx="3"/>`; }); o += `<text class="slot-n" x="${x + 46}" y="52">Piece</text>`; for (let c = 0; c < t; c++) o += `<text class="slot-n" x="${pos(s, 0, c).x + w / 2}" y="52">${c + 1}</text>`; });
-    let ps = ''; each((r, c) => { ps += `<g class="i pt"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><text class="op" x="${w / 2}" y="${h / 2 - 8}">${ex.y[r]}×${ex.B[r][c]}</text><text class="v" x="${w / 2}" y="${h / 2 + 15}">${ex.P[r][c]}</text></g>`; }); for (let k = 0; k < 2; k++) each((r, c) => { ps += piece(c, k ? r : undefined); });
-
+    items = []; each((r, c) => { items.push(['i pt', `<rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><text class="op" x="${w / 2}" y="${h / 2 - 8}">${ex.y[r]}×${ex.B[r][c]}</text><text class="v" x="${w / 2}" y="${h / 2 + 15}">${ex.P[r][c]}</text>`]); }); for (let k = 0; k < 2; k++) each((r, c) => { items.push(piece(c, k ? r : undefined)); });
+    base = o; const ps = items.map(([k, q]) => `<g class="${k}">${q}</g>`).join('');
     net.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="group" aria-label="Two servers with ${t} GPUs each">${o}<g class="under"></g><g class="cutT">${ps}</g><g class="fx"></g></svg>`; tracker();
     svg = net.firstChild; move?.stop(); move = Scene.mover([...svg.querySelectorAll('.i')]); under = svg.querySelector('.under'); fx = svg.querySelector('.fx');
     const P = 8, m = 16, n = Scatter.transfers(P, m), gb = q => (q.total * n / 1e9).toFixed(1);
@@ -92,20 +95,30 @@ window.scatterDeepSim = function (el, api, other) {
     mul.querySelectorAll('[data-k]').forEach(n => { n.onclick = () => { const [m, j, i] = n.dataset.k.split(',').map(Number); mat = m; paintMat(m); pick(1, j, i); }; });
   }
   const row = ph => ph > 3 && ph !== NEXT ? c0 : sel[1]; // אחרי ה-scatter עוקבים אחרי ה-GPU ששולח את החתיכה
-  function wires(ph) {
+  function wireHtml(ph) {
     const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand</text>`;
     for (let r = 0; r < t; r++) { const on = (ph === 3 || ph === 6) && r === row(ph); o += hot || on ? `<path class="ln pp" d="M392 ${mid(r)}H606"/><circle class="dt pp" cx="606" cy="${mid(r)}" r="5.5"/>` : `<path class="lk" d="M392 ${mid(r)}H608"/>`; }
-    under.innerHTML = o;
+    return o;
   }
-  function overlay(ph) {
+  const wires = ph => { under.innerHTML = wireHtml(ph); };
+  // תמונה בלי תנועה לשלב שאינו פעיל: אותו ציור, והחלקים כבר במקום הסופי שלהם. בלי מסגרות הלחיצה על המספרים
+  function still(ph) {
+    const ps = layout(ph).map((q, k) => q.o ? `<g class="${items[k][0]}" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})" style="opacity:${q.o}">${items[k][1]}</g>` : '').join('');
+    return `<svg class="ph${ph}" viewBox="0 0 1000 ${H}" role="img" aria-label="Picture ${SEQ[mode].indexOf(ph) + 1}: ${NAMES[ph]}. Click to open it">${base}<g class="under">${wireHtml(ph)}</g><g class="cutT">${ps}</g><g class="fx">${overlayHtml(ph, false)}</g></svg>`;
+  }
+  function overlayHtml(ph, live = true) {
     let o = ''; const bus = x => { o += `<path class="ln tp" d="M${x} ${mid(0)}V${mid(t - 1)}"/>`; for (let r = 0; r < t; r++) o += `<circle class="dt tp" cx="${x}" cy="${mid(r)}" r="5.5"/>`; };
     if (ph === 1 || ph === 2) bus(XS[0] + SW - 4); if (ph === 6) bus(XS[1] + 4);
     const lit = (s, r, c) => ph === NEXT ? s === 1 && r === sel[1] && c === c0 : ph === 0 ? !s && r === sel[1] && c === c0 : c === c0 && (ph < 3 ? !s : ph === 3 ? true : ph === 4 ? !s && r === c : ph === 5 ? r === c : s ? true : r === c);
     for (let s = 0; s < 2; s++) for (let r = 0; r < t; r++) {
-      o += Scene.gpu({ x: XS[s] + 8, y: top(r), w: SW - 16, h: rh, name: `GPU ${gpu(s, r)}`, key: `${s},${r}`, on: r === row(ph) && s === (ph === NEXT ? 1 : sel[0]) });
-      for (let c = 0; c < t; c++) { const q = pos(s, r, c), box = `x="${q.x - 1}" y="${q.y - 1}" width="${pw() - 2}" height="${rh - 12}" rx="4"`; o += `<rect class="num ${lit(s, r, c) ? 'pick' : ''}" data-n="${s},${r},${c}" ${box}/>`; }
+      const g = Scene.gpu({ x: XS[s] + 8, y: top(r), w: SW - 16, h: rh, name: `GPU ${gpu(s, r)}`, key: `${s},${r}`, on: r === row(ph) && s === (ph === NEXT ? 1 : sel[0]) });
+      o += live ? g : g.replace(/ tabindex="0" role="button"/g, '');
+      for (let c = 0; c < t; c++) { const q = pos(s, r, c), box = `x="${q.x - 1}" y="${q.y - 1}" width="${pw() - 2}" height="${rh - 12}" rx="4"`; if (live || lit(s, r, c)) o += `<rect class="num ${lit(s, r, c) ? 'pick' : ''}" ${live ? `data-n="${s},${r},${c}"` : ''} ${box}/>`; }
     }
-    fx.innerHTML = o;
+    return o;
+  }
+  function overlay(ph) {
+    fx.innerHTML = overlayHtml(ph);
     Scene.hits(fx, key => pick(...key.split(',').map(Number)));
     fx.querySelectorAll('.num').forEach(n => { n.onclick = () => pick(...n.dataset.n.split(',').map(Number)); });
   }
@@ -139,7 +152,7 @@ window.scatterDeepSim = function (el, api, other) {
     const list = (title, items, from) => `<div><b>${title}</b><ol start="${from + 1}" style="counter-reset:w ${from}">${items.map(k => `<li${k === ph ? ' aria-current="step"' : ''}>${NAMES[k]}</li>`).join('')}</ol></div>`;
     swap.textContent = 'Back to the simple simulator';
     way.innerHTML = list('The same in both ways', SEQ[mode].slice(0, SHARED), 0) + list(mode ? 'Only in the efficient way' : 'Only in the regular way', SEQ[mode].slice(SHARED, -1), SHARED) + list('The same again', [NEXT], SEQ[mode].length - 1);
-    svg.setAttribute('class', `ph${ph}`); wires(ph); move.go(to); overlay(ph);
+    svg.setAttribute('class', `ph${ph}`); wires(ph); move.go(to); overlay(ph); strip.show(SEQ[mode].indexOf(ph), net);
     if (moved) net.scrollTo({ left: [0, 1, 2, 4].includes(ph) ? 0 : net.scrollWidth, behavior: Scene.still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
     equation(moved && !hold);
     say.innerHTML = [

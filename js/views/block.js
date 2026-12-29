@@ -12,36 +12,10 @@ Views.block = function (el, api, { heads = 1 } = {}) {
   const bar = M('div', 'bar2'), map = M('div', 'net map'), say = M('p', 'say'), ph = M('div'), ctl = M('div', 'ctl'), net = M('div', 'net'), eq = M('div', 'why'), facts = M('div', 'facts'), big = M('p', 'big-eq'), trip = M('div', 'trip');
   const key = M('p', 'lgd', '<span><i class="k-act"></i>Data: the numbers of our three words</span><span><i class="k-wt"></i>Weights: learned in training, the same for every word</span>');
   say.setAttribute('aria-live', 'polite'); eq.setAttribute('aria-live', 'polite'); bar.append(ph, ctl); sim.append(map, say, bar, big, net, eq, key, facts, trip); el.append(sim);
-  // לפי נבו (29.12.2026): כל הדרך של שני הראשים בציור אחד, בסגנון השקף של המרצה: X מתפצל לשני ענפים, כל ענף עם המטריצות שלו, והענפים מתאחדים לפני W_O
-  const tree = M('div', 'net tree');
   // לפי נבו (29.12.2026): כל השלבים על מסלול אחד לרוחב. רואים שני שלבים זה ליד זה, והפעיל הוא הימני. Next או גלילה הצידה מזיזים את החלון
   const strip = M('div', 'strip');
-  if (multi) { sim.insertBefore(tree, say); sim.classList.add('wide'); net.replaceWith(strip); big.hidden = true; }
-  function drawTree() {
-    const cw = 40, ch = 24, f = v => String(+v.toFixed(1)).replace(/^-0$/, '0').replace('-', '−');
-    const mat = (V, x, y, title, cls = '', cell) => `<g transform="translate(${x} ${y})"><text class="tt" x="${V[0].length * cw / 2}" y="-10">${title}</text>${V.map((r, i) => r.map((v, j) => `<rect class="tc ${cell ? cell(i, j) : cls}" x="${j * cw + 1}" y="${i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="4"/><text class="tv" x="${j * cw + cw / 2}" y="${i * ch + ch / 2 + 5}">${f(v)}</text>`).join('')).join('')}</g>`;
-    const words = (x, y) => W.map((t, r) => `<text class="tw" x="${x}" y="${y + r * ch + ch / 2 + 5}">${t}</text>`).join('');
-    const arrow = (x1, y1, x2, y2) => `<path class="ta" d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}"/>`;
-    const H2 = 3 * ch, ly = [74, 236], mid = (ly[0] + ly[1] + H2) / 2 - H2 / 2;
-    const xX = 60, xQ = 360, xO = 760, xJ = 1030, xW = 1280, xA = 1530;
-    let o = words(xX - 10, mid) + mat(R.N1, xX, mid, 'normalized X · 3×4');
-    o += `<rect class="tbox" x="${xX + 4 * cw + 16}" y="${ly[0] - 22}" width="84" height="${ly[1] - ly[0] + H2 + 34}" rx="10"/><text class="tl" x="${xX + 4 * cw + 58}" y="${ly[1] + H2 + 30}">× W<tspan class="sb" dy="4">Q</tspan><tspan dy="-4">, W</tspan><tspan class="sb" dy="4">K</tspan><tspan dy="-4">, W</tspan><tspan class="sb" dy="4">V</tspan><tspan dy="-4">, then split</tspan></text>`;
-    R.heads.forEach((hd, k) => {
-      const y = ly[k], g = 'h' + k;
-      o += arrow(xX + 4 * cw + 4, mid + H2 / 2, xQ - 30, y + H2 / 2);
-      o += `<rect class="tlane ${g}" x="${xQ - 18}" y="${y - 34}" width="${3 * 2 * cw + 2 * 20 + 36}" height="${H2 + 52}" rx="12"/><text class="th" x="${xQ - 6}" y="${y - 40}" text-anchor="start">Head ${k + 1}</text>`;
-      ['q', 'k', 'v'].forEach((m, i) => { o += mat(hd[m], xQ + i * (2 * cw + 20), y, `${m.toUpperCase()}${k + 1} · 3×2`, g); });
-      o += arrow(xQ + 6 * cw + 40 + 18, y + H2 / 2, xO - 10, y + H2 / 2) + `<text class="tl" x="${(xQ + 6 * cw + 58 + xO) / 2}" y="${y + H2 / 2 - 8}">attention</text>`;
-      o += mat(hd.out, xO, y, `head ${k + 1} output · 3×2`, g);
-      o += arrow(xO + 2 * cw + 6, y + H2 / 2, xJ - 30, mid + H2 / 2);
-    });
-    o += `<rect class="tbox" x="${xO + 2 * cw + 48}" y="${ly[0] - 22}" width="84" height="${ly[1] - ly[0] + H2 + 34}" rx="10"/><text class="tl" x="${xO + 2 * cw + 90}" y="${ly[1] + H2 + 30}">side by side</text>`;
-    o += mat(R.joined, xJ, mid, '[head 1, head 2] · 3×4', '', (i, j) => j < 2 ? 'h0' : 'h1');
-    o += `<text class="top" x="${xJ + 4 * cw + 30}" y="${mid + H2 / 2 + 7}">×</text>` + mat(B.WO, xW - 40, mid - 12, 'W<tspan class="sb" dy="4">O</tspan><tspan dy="-4"> · 4×4</tspan>', 'w');
-    o += `<text class="top" x="${xW + 4 * cw - 10}" y="${mid + H2 / 2 + 7}">=</text>` + mat(R.att, xA - 70, mid, 'attention output · 3×4');
-    tree.innerHTML = `<svg viewBox="0 0 ${xA - 70 + 4 * cw + 12} 360" role="img" aria-label="The two heads in one picture. Normalized X goes through W Q, W K and W V and splits into two branches. Each head has its own Q, K and V with 2 columns and makes an output with 2 columns. The two outputs are placed side by side and multiplied by W O.">${o}</svg>`;
-  }
-
+  // לפי נבו (29.12.2026): הציור המסתעף של שני הראשים עבר לשלב TP (Views.headsTP), עם ראש לכל GPU
+  if (multi) { sim.classList.add('wide'); net.replaceWith(strip); big.hidden = true; }
   // קופסה = מטריצה בסצנה. id קבוע בין תמונות, כדי שהיא תזוז ולא תקפוץ. from: מאיפה היא מגיעה בפעם הראשונה
   const box = (id, V, x, y, o = {}) => ({ id, V, x, y, cw: C, ch: RH, kind: 'act', name: id, ...o });
   const wt = (id, V, x, y, o = {}) => box(id, V, x, y, { kind: 'wt', ch: WH, ...o });
@@ -218,7 +192,7 @@ Views.block = function (el, api, { heads = 1 } = {}) {
     if (multi && panes.length && !moved) paintStrip();
   }
   function draw(i) {
-    const moved = i !== at; halt(); at = i; pic = pics[i]; drawMap(); if (multi) drawTree(); hd.hidden = !pic.head;
+    const moved = i !== at; halt(); at = i; pic = pics[i]; drawMap(); hd.hidden = !pic.head;
     say.innerHTML = typeof pic.say === 'function' ? pic.say() : pic.say;
     facts.innerHTML = pic.facts.map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
     big.innerHTML = `<bdi dir="ltr">${typeof pic.eq === 'function' ? pic.eq() : pic.eq}</bdi>`;
@@ -287,4 +261,37 @@ Views.blockCut = function (el, api) {
   }
   api.choice(ctl, { legend: 'Number of GPUs', value: t, options: [1, 2, 4].map(v => ({ v, t: String(v) })), onChange: v => { t = v; build(); } });
   ctl.append(who); build();
+};
+
+// לפי נבו (29.12.2026): הציור המסתעף של שני הראשים, בסגנון השקף של המרצה, בשלב TP. ראש 1 על GPU 1 וראש 2 על GPU 2, כמו ב-attention בפיגר 5b.
+// כל GPU: X כולו כפול העמודות שלו ב-W_Q, W_K, W_V, attention לראש שלו, ואז כפול השורות שלו ב-W_O. כך יוצא סכום חלקי בגודל מלא, והחיבור הוא all-reduce.
+// כל המספרים מ-Block.run, וסכום שני החלקים שווה בדיוק לפלט של ה-attention בבלוק הרגיל.
+Views.headsTP = function (el, api) {
+  const B = Block, R = B.run(B.X, 2), W = B.WORDS, cw = 40, ch = 24, f = v => String(+v.toFixed(1)).replace(/^-0$/, '0').replace('-', '−');
+  const rowsO = R.heads.map((_, k) => B.WO.slice(k * B.D, (k + 1) * B.D)), part = R.heads.map((hd, k) => B.mul(hd.out, rowsO[k]));
+  const mat = (V, x, y, title, cls = '') => `<g transform="translate(${x} ${y})"><text class="tt" x="${V[0].length * cw / 2}" y="-10">${title}</text>${V.map((r, i) => r.map((v, j) => `<rect class="tc ${cls}" x="${j * cw + 1}" y="${i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="4"/><text class="tv" x="${j * cw + cw / 2}" y="${i * ch + ch / 2 + 5}">${f(v)}</text>`).join('')).join('')}</g>`;
+  const arrow = (x1, y1, x2, y2) => `<path class="ta" d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}"/>`, sb = s => `<tspan class="sb" dy="4">${s}</tspan><tspan dy="-4">`;
+  const H2 = 3 * ch, ly = [74, 250], mid = (ly[0] + ly[1] + H2) / 2 - H2 / 2;
+  const xX = 60, xQ = 360, xO = 760, xR = 890, xP = 1100, xJ = 1310, xA = 1440;
+  let o = '<defs><marker id="bt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>';
+  o += W.map((t, r) => `<text class="tw" x="${xX - 10}" y="${mid + r * ch + ch / 2 + 5}">${t}</text>`).join('') + mat(R.N1, xX, mid, 'normalized X · 3×4, all of it');
+  o += `<rect class="tbox" x="${xX + 4 * cw + 16}" y="${ly[0] - 22}" width="84" height="${ly[1] - ly[0] + H2 + 34}" rx="10"/><text class="tl" x="${xX + 4 * cw + 58}" y="${ly[1] + H2 + 30}">both GPUs get all of X</text>`;
+  R.heads.forEach((hd, k) => {
+    const y = ly[k], g = 'g' + k, yo = y + (H2 - 2 * ch) / 2;
+    o += arrow(xX + 4 * cw + 4, mid + H2 / 2, xQ - 30, y + H2 / 2);
+    o += `<rect class="tlane ${g}" x="${xQ - 18}" y="${y - 40}" width="${xP + 4 * cw + 18 - xQ + 18}" height="${H2 + 58}" rx="12"/><text class="th" x="${xQ - 6}" y="${y - 46}">GPU ${k + 1}: head ${k + 1}</text>`;
+    ['q', 'k', 'v'].forEach((m, i) => { o += mat(hd[m], xQ + i * (2 * cw + 20), y, `${m.toUpperCase()}${k + 1} · 3×2`, g); });
+    o += `<text class="tl" x="${xQ + 3 * cw + 20}" y="${y + H2 + 12}">X × columns ${2 * k + 1}–${2 * k + 2} of W${sb('Q')}, W</tspan>${sb('K')}, W</tspan>${sb('V')}</tspan></text>`;
+    o += arrow(xQ + 6 * cw + 40 + 6, y + H2 / 2, xO - 10, y + H2 / 2) + `<text class="tl" x="${(xQ + 6 * cw + 46 + xO) / 2}" y="${y + H2 / 2 - 8}">attention</text>`;
+    o += mat(hd.out, xO, y, `head ${k + 1} output · 3×2`, g);
+    o += `<text class="top" x="${xO + 2 * cw + 25}" y="${y + H2 / 2 + 7}">×</text>` + mat(rowsO[k], xR, yo, `rows ${2 * k + 1}–${2 * k + 2} of W${sb('O')} · 2×4</tspan>`, 'w');
+    o += `<text class="top" x="${xR + 4 * cw + 25}" y="${y + H2 / 2 + 7}">=</text>` + mat(part[k], xP, y, `partial sum ${k + 1} · 3×4`, g);
+    o += arrow(xP + 4 * cw + 26, y + H2 / 2, xJ - 6, mid + H2 / 2);
+  });
+  o += `<rect class="tbox" x="${xJ - 4}" y="${ly[0] - 22}" width="84" height="${ly[1] - ly[0] + H2 + 34}" rx="10"/><text class="tl j" x="${xJ + 38}" y="${ly[1] + H2 + 30}">all-reduce: add</text>`;
+  o += arrow(xJ + 80, mid + H2 / 2, xA - 8, mid + H2 / 2) + mat(R.att, xA, mid, 'attention output · 3×4');
+  const sec = api.make('section', 'sim wide tptree', `<h3>Two heads on two GPUs</h3><p class="note">The same three words and the same weights as in the two-heads simulator of step 2. Head 1 runs on GPU 1 and head 2 on GPU 2. Values are rounded for display.</p>
+    <div class="net tree"><svg viewBox="0 0 ${xA + 4 * cw + 12} 390" role="img" aria-label="Attention cut between two GPUs. Both GPUs get all of normalized X. GPU 1 uses columns 1 and 2 of W Q, W K and W V and computes head 1. GPU 2 uses columns 3 and 4 and computes head 2. Each GPU multiplies its head output by its two rows of W O and gets a partial sum of full size. An all-reduce adds the two partial sums into the attention output.">${o}</svg></div>
+    <p class="say">Each GPU computes <b>whole heads</b>, and does not need the other GPU until the end. Its rows of W<sub>O</sub> turn its head into a <b>partial sum</b> of full size, 3×4. The all-reduce adds the two partial sums, and the result is exactly the attention output of one GPU.</p>`);
+  el.append(sec);
 };

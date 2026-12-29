@@ -3,9 +3,12 @@
 window.scatterSim = function (el, api, { mode, other, onT }) {
   const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, SEQ = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6]], XS = [10, 610], SW = 380, PX = 78;
   let t = 4, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
-  const sim = M('section', 'sim part scat', `<h3>${mode ? 'The efficient way: scatter/gather' : 'The regular way: every GPU sends everything'}</h3><p class="note">${mode ? `The same servers and the same output, ${MB.toFixed(1)} MB. The first three pictures are the same as above, and then each GPU sends only one piece.` : `Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. `} Click any GPU to follow it.</p>`);
+  const sim = M('section', 'sim part scat wide', `<h3>${mode ? 'The efficient way: scatter/gather' : 'The regular way: every GPU sends everything'}</h3><p class="note">${mode ? `The same servers and the same output, ${MB.toFixed(1)} MB. The first three pictures are the same as above, and then each GPU sends only one piece.` : `Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. `} Click any GPU to follow it.</p>`);
   const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
-  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, net, say, ph, facts, info); if (mode) sim.append(sum); el.append(sim);
+  // לפי נבו (29.12.2026): כל התמונות על מסלול אחד לרוחב (Views.strip). התמונה הפעילה היא net עם התנועה והלחיצות, והאחרות מצוירות בלי תנועה
+  let base = '', items = [];
+  const strip = Views.strip({ count: () => SEQ[mode].length, head: j => `<span>${NAMES[SEQ[mode][j]]}</span>`, body: j => `<div class="net">${still(SEQ[mode][j])}</div>`, pick: j => pl.go(j) });
+  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, say, ph, strip.el, facts, info); if (mode) sim.append(sum); el.append(sim);
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 40 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
@@ -28,26 +31,35 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
   }
   function build() {
     rh = t === 8 ? 60 : t === 4 ? 86 : 130; H = 40 + t * (rh + 8) + 4; sel[1] = Math.min(sel[1], t - 1);
-    const w = pw() - 4, h = rh - 14, piece = c => `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 12}" y="${h / 2 - 12}" width="24" height="24" rx="6"/><text class="gt" x="${w / 2}" y="${h / 2 + 5}">${c + 1}</text></g>`;
+    const w = pw() - 4, h = rh - 14, piece = c => `<rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/><rect class="tag" x="${w / 2 - 12}" y="${h / 2 - 12}" width="24" height="24" rx="6"/><text class="gt" x="${w / 2}" y="${h / 2 + 5}">${c + 1}</text>`;
     let o = ''; XS.forEach((x, s) => { o += `<rect class="stg" x="${x}" y="2" width="${SW}" height="${H - 4}" rx="12"/><text class="stn" x="${x + SW / 2}" y="26">Server ${s + 1}: ${s ? 'first layer of stage 2' : 'last layer of stage 1'}</text>`; for (let r = 0; r < t; r++) o += `<rect class="til" x="${x + 8}" y="${top(r)}" width="${SW - 16}" height="${rh}" rx="7"/>`; each((r, c) => { const q = pos(s, r, c); o += `<rect class="slot" x="${q.x}" y="${q.y}" width="${w}" height="${h}" rx="3"/><text class="slot-n" x="${q.x + w / 2}" y="${q.y + h / 2 + 5}">${c + 1}</text>`; }); });
-    let ps = ''; each((r, c) => { ps += `<g class="i"><rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/></g>`; }); for (let k = 0; k < 2; k++) each((r, c) => { ps += piece(c); });
-
+    items = []; each((r, c) => { items.push(`<rect class="lay r${c % 4}" width="${w}" height="${h}" rx="3"/>`); }); for (let k = 0; k < 2; k++) each((r, c) => { items.push(piece(c)); });
+    base = o; const ps = items.map(q => `<g class="i">${q}</g>`).join('');
     net.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="group" aria-label="Two servers with ${t} GPUs each">${o}<g class="under"></g><g class="cutT">${ps}</g><g class="fx"></g></svg>`;
     svg = net.firstChild; move?.stop(); move = Scene.mover([...svg.querySelectorAll('.i')]); under = svg.querySelector('.under'); fx = svg.querySelector('.fx');
     const P = 8, m = 16, n = Scatter.transfers(P, m), gb = q => (q.total * n / 1e9).toFixed(1);
     sum.innerHTML = `<b>What it saves in a whole batch:</b> with ${P} stages and ${m} microbatches, this transfer happens ${n} times in every copy, forward and backward. That is <b>${gb(Scatter.plan(t, false))} GB</b> over InfiniBand without the trick, and <b>${gb(Scatter.plan(t, true))} GB</b> with it.`;
   }
-  function wires(ph) {
+  function wireHtml(ph) {
     const hot = ph === 3 || ph === 5; let o = `<text class="stn" x="500" y="26">InfiniBand</text>`;
     for (let r = 0; r < t; r++) { const on = end(ph) && r === sel[1]; o += hot || on ? `<path class="ln pp" d="M392 ${mid(r)}H606"/><circle class="dt pp" cx="606" cy="${mid(r)}" r="5.5"/>` : `<path class="lk" d="M392 ${mid(r)}H608"/>`; }
-    under.innerHTML = o;
+    return o;
+  }
+  const wires = ph => { under.innerHTML = wireHtml(ph); };
+  // תמונה בלי תנועה לשלב שאינו פעיל: אותו ציור, והחלקים כבר במקום הסופי שלהם
+  function still(ph) {
+    const ps = layout(ph).map((q, k) => q.o ? `<g class="i" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})" style="opacity:${q.o}">${items[k]}</g>` : '').join('');
+    return `<svg class="ph${ph}" viewBox="0 0 1000 ${H}" role="img" aria-label="Picture ${SEQ[mode].indexOf(ph) + 1}: ${NAMES[ph]}. Click to open it">${base}<g class="under">${wireHtml(ph)}</g><g class="cutT">${ps}</g><g class="fx">${overlayHtml(ph).replace(/ tabindex="0" role="button"/g, '')}</g></svg>`;
   }
   let keepSelectedGpuInView = false;
-  function overlay(ph) {
+  function overlayHtml(ph) {
     let o = ''; const bus = x => { o += `<path class="ln tp" d="M${x} ${mid(0)}V${mid(t - 1)}"/>`; for (let r = 0; r < t; r++) o += `<circle class="dt tp" cx="${x}" cy="${mid(r)}" r="5.5"/>`; };
     if (ph === 1 || ph === 2) bus(XS[0] + SW - 4); if (ph === 6) bus(XS[1] + 4);
     for (let s = 0; s < 2; s++) for (let r = 0; r < t; r++) { o += Scene.gpu({ x: XS[s] + 8, y: top(r), w: SW - 16, h: rh, name: `GPU ${gpu(s, r)}`, key: `${s},${r}`, on: end(ph) && r === sel[1] && s === sel[0] }); }
-    fx.innerHTML = o;
+    return o;
+  }
+  function overlay(ph) {
+    fx.innerHTML = overlayHtml(ph);
     Scene.hits(fx, key => {
       sel = key.split(',').map(Number);
       if (!end(at)) {
@@ -77,7 +89,7 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
     const list = (title, items, from) => `<div><b>${title}</b><ol start="${from + 1}">${items.map(k => `<li${k === ph ? ' aria-current="step"' : ''}>${NAMES[k]}</li>`).join('')}</ol></div>`;
     swap.textContent = mode ? 'Go deeper: the numbers behind the efficient way' : 'Go deeper: the numbers behind the regular way';
     way.innerHTML = list('The same in both ways', SEQ[mode].slice(0, SHARED), 0) + list(mode ? 'Only in the efficient way' : 'Only in the regular way', SEQ[mode].slice(SHARED), SHARED);
-    svg.setAttribute('class', `ph${ph}`); wires(ph); move.go(to); overlay(ph);
+    svg.setAttribute('class', `ph${ph}`); wires(ph); move.go(to); overlay(ph); strip.show(SEQ[mode].indexOf(ph), net);
     if (moved && !keepSelectedGpuInView) net.scrollTo({ left: [0, 1, 2, 4].includes(ph) ? 0 : net.scrollWidth, behavior: Scene.still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
     keepSelectedGpuInView = false;
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `One output = ${MB.toFixed(1)} MB`}</bdi>`;

@@ -1,0 +1,36 @@
+// אחראי: Claude. מסלול שלבים לרוחב, משותף להכנה ולשיעור (לפי נבו, 29.12.2026): כל השלבים של סימולטור בשורה אחת,
+// שני שלבים זה ליד זה, והפעיל הוא הימני. Next, גלילה הצידה או לחיצה על שלב מזיזים את החלון.
+// count: מספר השלבים (או פונקציה שמחזירה אותו, כשהוא משתנה). head(j): הכותרת של שלב j. body(j): הציור של שלב j, בלי תנועה.
+// pick(j): המשתמש בחר בשלב j. show(i, live): מציג את שלב i. live הוא אלמנט חי (עם תנועה ולחיצות) שנכנס לשלב הפעיל במקום body(i).
+window.Views = window.Views || {};
+Views.strip = function ({ count, head, body, pick }) {
+  const el = document.createElement('div'), n = () => typeof count === 'function' ? count() : count;
+  el.className = 'strip';
+  let panes = [], at = -1, auto = 0, idle = 0;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const two = () => panes[0].offsetWidth * 1.6 < el.clientWidth;
+  function make() {
+    panes = Array.from({ length: n() }, (_, j) => { const d = document.createElement('div'); d.className = 'pane'; d.onclick = () => { if (j !== at) pick(j); }; return d; });
+    el.replaceChildren(...panes);
+  }
+  function show(i, live) {
+    if (panes.length !== n()) make();
+    at = i;
+    panes.forEach((d, j) => {
+      d.classList.toggle('on', j === i); d.classList.toggle('done', j < i);
+      if (j === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+      const h = `<p class="pt"><b>Step ${j + 1} of ${panes.length}</b>${head(j)}</p>`;
+      if (j === i && live) { d.innerHTML = h; d.append(live); }
+      else d.innerHTML = h + body(j);
+    });
+    const d = panes[Math.max(0, two() ? i - 1 : i)];
+    auto = Date.now(); el.scrollTo({ left: d.offsetLeft - panes[0].offsetLeft, behavior: still() ? 'auto' : 'smooth' });
+  }
+  // גלילה ידנית: כשהגלילה נעצרת, השלב הימני שנראה הוא הפעיל
+  el.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => {
+    if (Date.now() - auto < 900 || panes.length < 2) return;
+    const w = panes[1].offsetLeft - panes[0].offsetLeft, k = Math.round(el.scrollLeft / w), j = Math.min(panes.length - 1, k + (two() ? 1 : 0));
+    if (j !== at) pick(j);
+  }, 180); });
+  return { el, show };
+};

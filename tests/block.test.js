@@ -52,3 +52,10 @@ test('ראש אחד: כל העמודות יחד, ואותן Q, K ו-V כמו ע�
 test('הדוגמה: עם ראש אחד sat מסתכלת בעיקר על cat, ועם שניים כל ראש על מילה אחרת', () => {
   const top = h => h.P[2].indexOf(Math.max(...h.P[2])); assert.equal(top(B.run(B.X, 1).heads[0]), 1); assert.deepEqual(R.heads.map(top), [1, 0]);
 });
+
+test('two heads on two GPUs: each head times its rows of W_O gives a partial sum, and the two sums add up to the attention output', () => {
+  const R = Block.run(Block.X, 2);
+  const parts = R.heads.map((h, k) => Block.mul(h.out, Block.WO.slice(k * Block.D, (k + 1) * Block.D)));
+  parts.forEach(p => { assert.equal(p.length, 3); assert.equal(p[0].length, 4); });
+  R.att.forEach((row, i) => row.forEach((v, j) => assert.ok(Math.abs(parts[0][i][j] + parts[1][i][j] - v) < 1e-9)));
+});
