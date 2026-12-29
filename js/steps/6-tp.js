@@ -2,14 +2,13 @@
 // לפי נבו (29.12.2026): הציטוט של §2.3 מחולק בין שני השלבים, בלי לשנות מילה (quotes.js לא משתנה).
 // שלב tp: מה זה TP, ו-attention על שני GPUs בסוף. שלב tp-try: החיתוך של ה-MLP, הסימולטור שלו ופיגר 5.
 const TPQ = () => { const P = QUOTES.tp.html.match(/<p>[\s\S]*?<\/p>/g) || [], pick = ks => ks.map(k => P[k]).join(''); return {
-  intro: { src: QUOTES.tp.src, html: pick([0, 1]), legend: 'Yellow = what tensor parallelism splits.' },
   att: { src: QUOTES.tp.src, html: pick([7]), legend: 'Blue = attention is split by heads.' },
   mlp: { src: QUOTES.tp.src, html: pick([2, 3, 4, 5, 6, 8]), legend: 'Green = why this cut saves communication. Red = the reason (GeLU is not linear). Yellow = where results still have to be combined.' },
 }; };
 Book.add({
   id: 'tp', title: 'Split each layer from the inside: tensor parallelism', minutes: 7, axis: 'tp',
   render(el, api) {
-    api.quote(el, TPQ().intro);
+    // לפי נבו (29.12.2026): בלי פסקה מהמאמר בראש השלב, כי אין במאמר פסקה שמתאימה יותר
     api.html(el, `<div class="key"><p>A transformer layer is attention followed by an MLP. The MLP is two matrix multiplications, A and then B, with GeLU in between. Here each GPU holds <b>part of the weights</b> of the same layer, and all of them work on the <b>same examples</b>.</p></div>`);
     Views.blockCut(el, api);
     api.html(el, '<h3>Attention on two GPUs</h3>');
