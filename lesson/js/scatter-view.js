@@ -1,16 +1,17 @@
 // אחראי: Claude. סימולטור scatter/gather באותה שפה כמו סימולטור החלוקה (partition-view.js): סצנה אחת, שלב אחרי שלב, ולחיצה על GPU.
-// הסימולטור הפשוט, בלוק אחד לכל דרך: mode 0 הדרך הרגילה, 1 היעילה. onT מעדכן את הבלוק השני כשמשנים את t. other עובר לסימולטור המעמיק (scatter-deep-view.js) באותו מצב ובאותה תמונה.
-window.scatterSim = function (el, api, { mode, other, onT }) {
+// לפי נבו (29.12.2026): סימולטור אחד לשתי הדרכים, בסגנון הסימולטור של הבלוק: מפה של תחנות למעלה, שני מסלולים אחרי ה-all-reduce, ולחיצה על תחנה קופצת לתמונה שלה.
+// mode 0 הדרך הרגילה, 1 היעילה. אין יותר סימולטור מעמיק נפרד.
+window.scatterSim = function (el, api, { mode = 0 } = {}) {
   const M = api.make, MB = Scatter.BYTES / 1e6, SEND = 2600, SHARE = 3400, SHARED = 3, SEQ = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6]], XS = [10, 610], SW = 380, PX = 78;
   let t = 2, H, rh, pl, at = -1, move, svg, under, fx, sel = [0, 1];
-  const sim = M('section', 'sim part scat wide', `<h3>${mode ? 'The efficient way: scatter/gather' : 'The regular way: every GPU sends everything'}</h3><p class="note">${mode ? `The same servers and the same output, ${MB.toFixed(1)} MB. The first three pictures are the same as above, and then each GPU sends only one piece.` : `Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. `} Click any GPU to follow it.</p>`);
-  const ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), way = M('div', 'way'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
+  const sim = M('section', 'sim part scat wide', `<h3>Try it: the output of a stage moves to the next server</h3><p class="note">Server 1 finished the last layer of stage 1. Server 2 needs the output to start stage 2. The output has b·s·h numbers: with b = 1, s = 2,048, h = 12,288 and two bytes per number, it is ${MB.toFixed(1)} MB. Choose the way, then go picture by picture with “Next”, or click a station on the map.</p>`);
+  const smap = M('div', 'blk smap'), map = M('div', 'net'), ctl = M('div', 'ctl'), eq = M('p', 'eq-n'), net = M('div', 'net'), say = M('p', 'say'), ph = M('div'), facts = M('div', 'facts'), info = M('div', 'who'), sum = M('p', 'key');
   // לפי נבו (29.12.2026): כל התמונות על מסלול אחד לרוחב (Views.strip). התמונה הפעילה היא net עם התנועה והלחיצות, והאחרות מצוירות בלי תנועה
   let base = '', items = [];
   const strip = Views.strip({ count: () => SEQ[mode].length, head: j => `<span>${NAMES[SEQ[mode][j]]}</span>`, body: j => `<div class="net">${still(SEQ[mode][j])}</div>`, pick: j => pl.go(j) });
   // לפי נבו (29.12.2026): הקישוריות של כל דרך, באותו סגנון כמו המקרא של שלב 5
   const links = M('div', 'commk');
-  say.setAttribute('aria-live', 'polite'); sim.append(ctl, way, eq, say, ph, strip.el, facts, links, info); if (mode) sim.append(sum); el.append(sim);
+  say.setAttribute('aria-live', 'polite'); smap.append(map); sim.append(ctl, smap, eq, say, ph, strip.el, facts, links, info, sum); el.append(sim);
   const each = f => { for (let r = 0; r < t; r++) for (let c = 0; c < t; c++) f(r, c); };
   const gpu = (s, r) => s * t + r + 1, top = r => 40 + r * (rh + 8), mid = r => top(r) + rh / 2, pw = () => (SW - 16 - PX - 4) / t, pos = (s, r, c) => ({ x: XS[s] + 8 + PX + c * pw(), y: top(r) + 7 });
   const PALE = .38; // ריבוע חיוור הוא סכום חלקי, וריבוע בצבע מלא הוא מוכן
@@ -95,10 +96,7 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
   }
   function draw(ph) {
     const moved = ph !== at; at = ph; const to = hold ? layout(ph).map(({ x, y, o }) => ({ x, y, o })) : layout(ph), full = Scatter.plan(t, false), opt = Scatter.plan(t, true), q = ph === 3 ? full : ph > 4 ? opt : null;
-    const list = (title, items, from) => `<div><b>${title}</b><ol start="${from + 1}">${items.map(k => `<li${k === ph ? ' aria-current="step"' : ''}>${NAMES[k]}</li>`).join('')}</ol></div>`;
-    swap.textContent = mode ? 'Go deeper: the numbers behind the efficient way' : 'Go deeper: the numbers behind the regular way';
-    way.innerHTML = list('The same in both ways', SEQ[mode].slice(0, SHARED), 0) + list(mode ? 'Only in the efficient way' : 'Only in the regular way', SEQ[mode].slice(SHARED), SHARED);
-    svg.setAttribute('class', `ph${ph}`); wires(ph); move.go(to); overlay(ph); strip.show(SEQ[mode].indexOf(ph), net);
+    svg.setAttribute('class', `ph${ph}`); drawMap(ph); wires(ph); move.go(to); overlay(ph); strip.show(SEQ[mode].indexOf(ph), net);
     if (moved && !keepSelectedGpuInView) net.scrollTo({ left: [0, 1, 2, 4].includes(ph) ? 0 : net.scrollWidth, behavior: Scene.still() ? 'auto' : 'smooth' }); // בנייד: עוקבים אחרי הנתונים
     keepSelectedGpuInView = false;
     eq.innerHTML = `<bdi dir="ltr">${q === full ? `<b style="color:var(--tp)">${t}</b> × ${MB.toFixed(1)} MB ≈ <b style="color:var(--pp)">${(full.total / 1e6).toFixed(0)} MB</b>` : q ? `<b style="color:var(--tp)">${t}</b> × 1/${t} × ${MB.toFixed(1)} MB = <b style="color:var(--pp)">${(opt.total / 1e6).toFixed(1)} MB</b>` : `One output = ${MB.toFixed(1)} MB`}</bdi>`;
@@ -106,17 +104,39 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
       `<b style="color:var(--tp)">TP, before the exchange.</b> The output has ${t} pieces, and every GPU already has all of them. But each GPU used only its part of the weights, so its pieces are <b>pale: only partial sums</b>.`,
       `<b style="color:var(--tp)">Reduce-scatter, over NVLink: the first half of the all-reduce.</b> All the partial sums of piece 1 go to GPU 1, those of piece 2 go to GPU 2, and so on. Together they give the real value. Now each GPU has <b>one finished piece</b>, in full colour.`,
       `<b style="color:var(--tp)">All-gather, over NVLink: the second half of the all-reduce.</b> Each GPU sends its finished piece to the others. Now all ${t} GPUs hold the <b>same</b> full output, and only now can it move to server 2.`,
-      `<b style="color:var(--pp)">Send/recv over InfiniBand, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or go on to the efficient way below.`,
+      `<b style="color:var(--pp)">Send/recv over InfiniBand, the regular way.</b> Every GPU sends the full output to its partner in server 2. The pieces wait in line, because the link between the servers is slow. In the end server 2 holds every piece <b>${t} times</b>. One copy would be enough. Click a GPU to follow it, or choose the efficient way above.`,
       `<b style="color:var(--tp)">Scatter: split.</b> Up to here nothing changed: all ${t} GPUs hold the same full output. But now each GPU picks only one piece to send. No data moves in this step. Together the pieces still cover the whole output.`,
       `<b style="color:var(--pp)">Send/recv over InfiniBand, the efficient way.</b> Each GPU sends one piece, point to point. The slow link finishes in 1/${t} of the time.`,
       `<b style="color:var(--tp)">All-gather, over NVLink.</b> The GPUs of server 2 share their pieces over the fast link. This starts only after the pieces arrive. Now each GPU has the full input, <b>exactly as in the regular way</b>, and the slow link carried ${t} times less data. Click a GPU to follow its piece.`][ph];
     facts.innerHTML = `<div><b><bdi>${q ? (q.total / 1e6).toFixed(0) : 0} MB</bdi></b><span>cross InfiniBand in total</span></div><div><b><bdi>${q ? q.ms.toFixed(2) : 0} ms</bdi></b><span>on the slow link, at the full 200 Gb/s of each card</span></div><div><b><bdi>${q === full ? t : q ? 1 : 0}</bdi></b><span>${q === opt ? 'time each piece crosses the slow link' : 'times each piece crosses the slow link'}</span></div>`; who();
   }
   // לפי נבו (29.12.2026): 2 GPUs בשרת כמו בפיגר 9, או 4. כל הסימולטורים בשלב זזים יחד
+  const wy = M('div'); ctl.append(wy);
+  const paintMode = api.choice(wy, { legend: 'Way', value: mode, options: [{ v: 0, t: 'Regular: every GPU sends everything' }, { v: 1, t: 'Efficient: scatter/gather' }], onChange: v => setMode(v) });
   const pw2 = M('div'); pw2.dataset.axis = 'tp'; ctl.append(pw2);
-  const paintT = api.choice(pw2, { legend: 'GPUs in each server (t)', value: t, options: [{ v: 2, t: '2, as in Figure 9' }, { v: 4, t: '4' }], onChange: v => { setT(v); onT?.(v); } });
+  const paintT = api.choice(pw2, { legend: 'GPUs in each server (t)', value: t, options: [{ v: 2, t: '2, as in Figure 9' }, { v: 4, t: '4' }], onChange: v => setT(v) });
   function setT(v) { if (v === t) return; const go = pl.at; t = v; paintT(t); build(); at = -1; pl.go(go); }
-  const swap = M('button', 'swap'); swap.type = 'button'; swap.onclick = () => other({ t, mode, i: pl.at }); way.after(swap);
+  // החלפת דרך: אותה תמונה אם היא משותפת לשתי הדרכים, ואחרת התמונה הראשונה שבה הדרכים נפרדות
+  function setMode(v, ph) { if (v === mode && ph === undefined) return; const cur = at; mode = v; paintMode(mode); const want = ph ?? (cur >= 0 && SEQ[mode].includes(cur) ? cur : SEQ[mode][Math.min(pl.at, SHARED)]); at = -1; start(SEQ[mode].indexOf(want)); }
+  // המפה, כמו במפה של הבלוק: שלוש תחנות משותפות בתוך מסגרת ה-all-reduce, ואז שני מסלולים, אחד לכל דרך. תחנה של NVLink בטורקיז, ושל InfiniBand בכתום
+  const MH = 226, my = 141, lane = k => 100 + k * 82, ST = [], WI = [];
+  const st = (x, w, t, name, o = {}) => { ST.push({ x, w, y: my, t, name, ...o }); return x + w; };
+  let mx = 8; const add = (w, t, name, o) => { if (mx > 8) WI.push({ x1: mx, y1: my, x2: mx + 17, y2: my }), mx += 17; mx = st(mx, w, t, name, o); return ST.length - 1; };
+  const s0 = add(86, 'Stage 1', 'Stage 1 ends', { dead: 1 }), g0 = add(118, 'Partial sums', 'Partial sums: every GPU of server 1', { ph: 0 }); add(144, 'Reduce-scatter', 'Reduce-scatter over NVLink, the first half of the all-reduce', { ph: 1, c: 'tpk' }); const g1 = add(112, 'All-gather', 'All-gather over NVLink, the second half of the all-reduce', { ph: 2, c: 'tpk' });
+  const x0 = mx, LN = [[[350, 'Send/recv: the full output', 'Regular way: send/recv of the full output over InfiniBand', 3, 'ppk']], [[78, 'Scatter', 'Efficient way: scatter, each GPU picks one piece', 4], [148, 'Send/recv: 1/t', 'Efficient way: send/recv of one piece over InfiniBand', 5, 'ppk'], [96, 'All-gather', 'Efficient way: all-gather in server 2 over NVLink', 6, 'tpk']]];
+  let x1 = 0; LN.forEach((L, k) => { let x = x0 + 40; WI.push({ x1: x0, y1: my, x2: x, y2: lane(k), m: k }); L.forEach(([w, t, nm, p, c], i) => { if (i) WI.push({ x1: x, y1: lane(k), x2: x + 14, y2: lane(k), m: k }), x += 14; st(x, w, t, nm, { y: lane(k), m: k, ph: p, c }); x += w; }); x1 = x; });
+  LN.forEach((_, k) => WI.push({ x1, y1: lane(k), x2: x1 + 40, y2: my, m: k })); mx = st(x1 + 40, 86, 'Stage 2', 'Stage 2 starts', { dead: 1 });
+  const midX = q => q.x + q.w / 2, LT = ['Regular way', 'Efficient way: scatter/gather'];
+  function drawMap(ph) {
+    const live = q => q.m === undefined || q.m === mode, on = q => q.ph === ph && live(q), now = Math.max(...ST.filter(on).map(q => q.x)), done = q => (q.m === undefined || q.m === mode) && q.x2 <= now + 1;
+    map.innerHTML = `<svg viewBox="0 0 ${mx + 8} ${MH}" role="group" aria-label="Map of the transfer. After the all-reduce the path splits into the regular way and the efficient way, and both reach stage 2">`
+      + `<rect class="frame ${ph < 3 ? 'on' : ''}" x="${ST[g0].x - 6}" y="26" width="${ST[g1].x + ST[g1].w - ST[g0].x + 12}" height="${MH - 32}" rx="12"/><text class="hd" x="${(ST[g0].x + ST[g1].x + ST[g1].w) / 2}" y="16">Server 1: all-reduce = reduce-scatter + all-gather</text>`
+      + LN.map((_, k) => { const q = ST.filter(z => z.m === k), a = q[0].x - 8, b = q.at(-1); return `<rect class="lane ${k === mode ? 'on' : ''}" x="${a}" y="${lane(k) - 45}" width="${b.x + b.w + 8 - a}" height="74" rx="12"/><text class="ln-t" x="${(a + b.x + b.w + 8) / 2}" y="${lane(k) - 29}">${LT[k]}</text>`; }).join('')
+      + WI.map(q => `<path class="wire2 ${done(q) ? 'flow' : ''}" d="M${q.x1} ${q.y1}${q.y1 === q.y2 ? 'H' + q.x2 : `C${(q.x1 + q.x2) / 2} ${q.y1} ${(q.x1 + q.x2) / 2} ${q.y2} ${q.x2} ${q.y2}`}"/>`).join('')
+      + ST.map((q, i) => `<g class="stn ${on(q) ? 'on' : ''} ${q.c || ''} ${q.dead ? 'dead' : ''} ${live(q) ? '' : 'off'}" ${q.dead ? '' : `data-i="${i}" tabindex="0" role="button" aria-label="${q.name}" ${on(q) ? 'aria-current="step"' : ''}`}><rect x="${q.x}" y="${q.y - 23}" width="${q.w}" height="46" rx="9"/><text x="${midX(q)}" y="${q.y + 5}">${q.t}</text></g>`).join('') + '</svg>';
+    map.querySelectorAll('.stn[data-i]').forEach(g => { const q = ST[+g.dataset.i], f = () => { if (q.m !== undefined && q.m !== mode) setMode(q.m, q.ph); else pl.go(SEQ[mode].indexOf(q.ph)); }; g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); map.querySelector(`[data-i="${g.dataset.i}"]`)?.focus(); } }; });
+    const cur = ST.find(on); if (cur && map.scrollWidth > map.clientWidth) map.scrollLeft = midX(cur) * map.scrollWidth / (mx + 8) - map.clientWidth / 2;
+  }
   let hold = false; // בזמן החלפת מצב: לא מציירים שוב תמונה שכבר על המסך, ולא מריצים שוב את התנועה שהביאה אליה
   function start(i) {
     pl?.stop(); ph.replaceChildren(); hold = true;
@@ -130,6 +150,6 @@ window.scatterSim = function (el, api, { mode, other, onT }) {
     stop: () => { pl.stop(); move.stop(); },
     // הסימולטור השני שולח לכאן את אותו t, אותו מצב ואותה תמונה
     setT,
-    show(v) { t = v.t; paintT(t); build(); at = -1; start(Math.min(v.i, SEQ[mode].length - 1)); swap.focus({ preventScroll: true }); sim.scrollIntoView({ block: 'start', behavior: Scene.still() ? 'auto' : 'smooth' }); },
+    show(v) { t = v.t; paintT(t); build(); at = -1; start(Math.min(v.i, SEQ[mode].length - 1)); sim.scrollIntoView({ block: 'start', behavior: Scene.still() ? 'auto' : 'smooth' }); },
   };
 };
