@@ -20,7 +20,7 @@ Book.add({
 // לפי נבו (29.12.2026): פיגר 5 ומתחתיו פיגר 2, עם חצים מ-(b) ומ-(a) אל המקום שלהם בתוך שכבה של פיגר 2, ותוויות על פיגר 2. הקואורדינטות של התמונות נמדדו מהקבצים (fig5 580×684, fig2 1185×274)
 const FIG52 = () => {
   const S = 800 / 580, X5 = 192, Y2 = 1040, L = [[72, 342, 'Attention (Fig. 5b)'], [340, 558, 'MLP (Fig. 5a)'], [610, 880, 'Attention (Fig. 5b)'], [878, 1100, 'MLP (Fig. 5a)']];
-  const br = L.map(([a, b, t]) => `<path class="br" d="M${a + 2} ${Y2 + 8}V${Y2 - 8}H${b - 2}V${Y2 + 8}"/><text x="${(a + b) / 2}" y="${Y2 - 18}">${t}</text><rect class="ol" x="${a + 2}" y="${Y2 + 22}" width="${b - a - 4}" height="${112}" rx="14"/>`).join('');
+  const br = L.map(([a, b, t]) => `<path class="br" d="M${a + 2} ${Y2 + 8}V${Y2 - 8}H${b - 2}V${Y2 + 8}"/><text x="${(a + b) / 2}" y="${Y2 - 18}">${t}</text><rect class="ol" x="${a + 2}" y="${Y2 + 60}" width="${b - a - 4}" height="116" rx="14"/>`).join('');
   const ya = Math.round(115 * S), yb = Math.round(395 * S), xa = Math.round(X5 + 562 * S), xb = Math.round(X5 + 15 * S);
   return `<figure class="f52" translate="no"><svg viewBox="0 0 1185 1372" role="img" aria-label="Figure 5 of the paper on top, and Figure 2 under it. Arrows show that the attention block of Figure 5b and the MLP block of Figure 5a are the two parts of one transformer layer in Figure 2. Each layer of Figure 2 is one pipeline stage, and its top and bottom halves are the two tensor-parallel GPUs.">
     <defs><marker id="f52a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
