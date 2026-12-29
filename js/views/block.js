@@ -20,8 +20,8 @@ Views.block = function (el, api, { heads = 1 } = {}) {
     const mat = (V, x, y, title, cls = '', cell) => `<g transform="translate(${x} ${y})"><text class="tt" x="${V[0].length * cw / 2}" y="-10">${title}</text>${V.map((r, i) => r.map((v, j) => `<rect class="tc ${cell ? cell(i, j) : cls}" x="${j * cw + 1}" y="${i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="4"/><text class="tv" x="${j * cw + cw / 2}" y="${i * ch + ch / 2 + 5}">${f(v)}</text>`).join('')).join('')}</g>`;
     const words = (x, y) => W.map((t, r) => `<text class="tw" x="${x}" y="${y + r * ch + ch / 2 + 5}">${t}</text>`).join('');
     const arrow = (x1, y1, x2, y2) => `<path class="ta" d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}"/>`;
-    const H2 = 3 * ch, ly = [40, 200], mid = (ly[0] + ly[1] + H2) / 2 - H2 / 2;
-    const xX = 60, xQ = 360, xO = 760, xJ = 990, xW = 1240, xA = 1490;
+    const H2 = 3 * ch, ly = [74, 236], mid = (ly[0] + ly[1] + H2) / 2 - H2 / 2;
+    const xX = 60, xQ = 360, xO = 760, xJ = 1030, xW = 1280, xA = 1530;
     let o = words(xX - 10, mid) + mat(R.N1, xX, mid, 'normalized X · 3×4');
     o += `<rect class="tbox" x="${xX + 4 * cw + 16}" y="${ly[0] - 22}" width="84" height="${ly[1] - ly[0] + H2 + 34}" rx="10"/><text class="tl" x="${xX + 4 * cw + 58}" y="${ly[1] + H2 + 30}">× W<tspan class="sb" dy="4">Q</tspan><tspan dy="-4">, W</tspan><tspan class="sb" dy="4">K</tspan><tspan dy="-4">, W</tspan><tspan class="sb" dy="4">V</tspan><tspan dy="-4">, then split</tspan></text>`;
     R.heads.forEach((hd, k) => {
@@ -33,11 +33,11 @@ Views.block = function (el, api, { heads = 1 } = {}) {
       o += mat(hd.out, xO, y, `head ${k + 1} output · 3×2`, g);
       o += arrow(xO + 2 * cw + 6, y + H2 / 2, xJ - 30, mid + H2 / 2);
     });
-    o += `<rect class="tbox" x="${xO + 2 * cw + 12}" y="${ly[0] - 22}" width="84" height="${ly[1] - ly[0] + H2 + 34}" rx="10"/><text class="tl" x="${xO + 2 * cw + 54}" y="${ly[1] + H2 + 30}">side by side</text>`;
+    o += `<rect class="tbox" x="${xO + 2 * cw + 48}" y="${ly[0] - 22}" width="84" height="${ly[1] - ly[0] + H2 + 34}" rx="10"/><text class="tl" x="${xO + 2 * cw + 90}" y="${ly[1] + H2 + 30}">side by side</text>`;
     o += mat(R.joined, xJ, mid, '[head 1, head 2] · 3×4', '', (i, j) => j < 2 ? 'h0' : 'h1');
     o += `<text class="top" x="${xJ + 4 * cw + 30}" y="${mid + H2 / 2 + 7}">×</text>` + mat(B.WO, xW - 40, mid - 12, 'W<tspan class="sb" dy="4">O</tspan><tspan dy="-4"> · 4×4</tspan>', 'w');
     o += `<text class="top" x="${xW + 4 * cw - 10}" y="${mid + H2 / 2 + 7}">=</text>` + mat(R.att, xA - 70, mid, 'attention output · 3×4');
-    tree.innerHTML = `<svg viewBox="0 0 ${xA - 70 + 4 * cw + 12} 330" role="img" aria-label="The two heads in one picture. Normalized X goes through W Q, W K and W V and splits into two branches. Each head has its own Q, K and V with 2 columns and makes an output with 2 columns. The two outputs are placed side by side and multiplied by W O.">${o}</svg>`;
+    tree.innerHTML = `<svg viewBox="0 0 ${xA - 70 + 4 * cw + 12} 360" role="img" aria-label="The two heads in one picture. Normalized X goes through W Q, W K and W V and splits into two branches. Each head has its own Q, K and V with 2 columns and makes an output with 2 columns. The two outputs are placed side by side and multiplied by W O.">${o}</svg>`;
   }
 
   // קופסה = מטריצה בסצנה. id קבוע בין תמונות, כדי שהיא תזוז ולא תקפוץ. from: מאיפה היא מגיעה בפעם הראשונה
