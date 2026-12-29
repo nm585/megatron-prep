@@ -68,5 +68,8 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 #dict .dh h2{margin:0;font:600 22px/1.2 Rubik,Arial,sans-serif}
 #dict .x{min-width:44px;padding:0;font-size:26px;line-height:1;border:0}
 #dict .db{padding:10px 20px 24px}#dict .toc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}#dict .toc button{min-height:44px;padding:6px 12px;font-size:14.5px}
+#dict .dterms{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}#dict .dterms details{flex:0 0 auto;max-width:100%}#dict .dterms details[open]{flex:1 1 100%}
+#dict .dterms summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:6px 12px;border:1.5px solid var(--line);border-radius:22px;font-size:15px;background:var(--bg)}#dict .dterms summary::-webkit-details-marker{display:none}
+#dict .dterms summary:hover{border-color:var(--ink)}#dict .dterms details[open] summary{border-color:var(--axis,var(--ink));font-weight:600;display:inline-flex}#dict .dx{margin:6px 4px 10px;padding:10px 14px;border-left:4px solid var(--axis,var(--line));background:var(--soft);border-radius:0 10px 10px 0;font-size:15.5px;line-height:1.55}#dict .dx p{margin:0 0 6px}
 #dict h3{margin:22px 0 6px;font-size:19px;scroll-margin-top:70px}#dict h3:focus{outline:none}
 .again{min-width:44px;padding:0 10px;display:inline-grid;place-items:center}.again svg{display:block}
