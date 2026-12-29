@@ -157,6 +157,7 @@
 
 שורה חדשה למעלה. כותבים: תאריך, מי, מה נעשה, מה צריך מהאחר.
 
+- 29.12.2026, Claude: לפי נבו, בסימולטור של שני הראשים (הכנה, צעד 2) כל 7 השלבים על מסלול אחד לרוחב (`.strip` ב-`js/views/block.js`): רואים שני שלבים זה ליד זה, הפעיל מימין, ו-Next או גלילה הצידה מזיזים את החלון. במסך רחב הסימולטור הזה רחב מעמודת הטקסט.
 - 29.12.2026, Claude: לפי נבו, בסימולטור "the same block with two heads" (הכנה, צעד 2) נוסף ציור אחד של כל הדרך בסגנון השקף של המרצה: X מתפצל לשני ענפים (Q, K, V של כל ראש), כל ענף נותן פלט, והפלטים מונחים זה ליד זה ומוכפלים ב-W_O. המספרים מ-`Block.run`. ב-`js/views/block.js` (drawTree) וב-`css/sims.css`.
 - 29.12.2026, Claude: לפי נבו, כל ציורי הצינור כמו במאמר עד הסוף: ב-`lesson/js/timeline.js` (GPipe, 1F1B, interleaved) ציר הזמן ארוך פי 47/33 וה-batch הבא (microbatches 9 ואילך) מופיע אחרי ה-flush, עם התוויות Pipeline flush ו-Devices idle, ‏Device במקום GPU, ‏Forward Pass/Backward Pass, ואפור לבועה. ב-`lesson/js/paper-figs.js` אותו ציר של 47 יחידות כמו בפיגרים 3 ו-4.
 - 29.12.2026, Claude: לפי נבו, הסימולטור "what moves between the GPUs" (שיעור, צעד 6) נבנה מחדש: `lesson/js/collectives.js` עם הלוגיקה החדשה `lesson/js/sims/exchange.js` (ובדיקה). כרטיס לכל GPU עם מטריצות ומספרים, לפני ואחרי, מה הגיע ומאיזה GPU, ואיפה Megatron משתמש בכל פעולה. `sims/collectives.js` של Codex לא שונה ועדיין נבדק.

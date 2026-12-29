@@ -14,7 +14,9 @@ Views.block = function (el, api, { heads = 1 } = {}) {
   say.setAttribute('aria-live', 'polite'); eq.setAttribute('aria-live', 'polite'); bar.append(ph, ctl); sim.append(map, say, bar, big, net, eq, key, facts, trip); el.append(sim);
   // לפי נבו (29.12.2026): כל הדרך של שני הראשים בציור אחד, בסגנון השקף של המרצה: X מתפצל לשני ענפים, כל ענף עם המטריצות שלו, והענפים מתאחדים לפני W_O
   const tree = M('div', 'net tree');
-  if (multi) sim.insertBefore(tree, say);
+  // לפי נבו (29.12.2026): כל השלבים על מסלול אחד לרוחב. רואים שני שלבים זה ליד זה, והפעיל הוא הימני. Next או גלילה הצידה מזיזים את החלון
+  const strip = M('div', 'strip');
+  if (multi) { sim.insertBefore(tree, say); sim.classList.add('wide'); net.replaceWith(strip); big.hidden = true; }
   function drawTree() {
     const cw = 40, ch = 24, f = v => String(+v.toFixed(1)).replace(/^-0$/, '0').replace('-', '−');
     const mat = (V, x, y, title, cls = '', cell) => `<g transform="translate(${x} ${y})"><text class="tt" x="${V[0].length * cw / 2}" y="-10">${title}</text>${V.map((r, i) => r.map((v, j) => `<rect class="tc ${cell ? cell(i, j) : cls}" x="${j * cw + 1}" y="${i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="4"/><text class="tv" x="${j * cw + cw / 2}" y="${i * ch + ch / 2 + 5}">${f(v)}</text>`).join('')).join('')}</g>`;
@@ -213,6 +215,7 @@ Views.block = function (el, api, { heads = 1 } = {}) {
     if (moved && act && net.scrollWidth > net.clientWidth) { const k = net.scrollWidth / vw; net.scrollLeft = (act.x + (sel.c + .5) * act.cw) * k - net.clientWidth * .7; }
     if (moved && !act) net.scrollLeft = 0;
     if (foc && !net.contains(document.activeElement)) net.querySelector(`[data-b="${sel.box}"] [tabindex]`)?.focus({ preventScroll: true });
+    if (multi && panes.length && !moved) paintStrip();
   }
   function draw(i) {
     const moved = i !== at; halt(); at = i; pic = pics[i]; drawMap(); if (multi) drawTree(); hd.hidden = !pic.head;
@@ -220,8 +223,34 @@ Views.block = function (el, api, { heads = 1 } = {}) {
     facts.innerHTML = pic.facts.map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
     big.innerHTML = `<bdi dir="ltr">${typeof pic.eq === 'function' ? pic.eq() : pic.eq}</bdi>`;
     if (moved && pic.sweep && !matchMedia('(prefers-reduced-motion: reduce)').matches) run();
-    scene(moved); journey();
+    scene(moved); journey(); if (multi) slide();
   }
+  // המסלול: כל תמונה בחלונית משלה. החלונית הפעילה היא net עצמה, עם כל האינטראקציה. האחרות מצוירות בלי תנועה, ולחיצה עליהן עוברת אליהן
+  let panes = [], auto = 0, idle = 0;
+  const head1 = j => { const q = pics[j], e = typeof q.eq === 'function' ? (j === at ? q.eq() : q.eq.call(q)) : q.eq; return `<p class="pt"><b>Step ${j + 1} of ${pics.length}</b><bdi dir="ltr">${e}</bdi></p>`; };
+  function still(j) {
+    const q = pics[j], sw = sweep; sweep = -1;
+    const o = `<svg viewBox="0 0 ${q.vw || 900} ${q.vh}" role="img" aria-label="Step ${j + 1} of ${pics.length}. Click to open it">${typeof q.extra === 'function' ? q.extra() : q.extra || ''}${q.boxes().map(b => `<g class="bx ${b.kind}" transform="translate(${b.x} ${b.y})">${boxSvg(b, null, false)}</g>`).join('')}</svg>`;
+    sweep = sw; return o;
+  }
+  function paintStrip() {
+    if (!panes.length) { panes = pics.map((_, j) => { const d = M('div', 'pane'); d.dataset.j = j; d.onclick = () => { if (j !== at) pl.go(j); }; return d; }); strip.append(...panes); }
+    panes.forEach((d, j) => {
+      d.classList.toggle('on', j === at); d.classList.toggle('done', j < at);
+      if (j === at) { if (net.parentNode !== d) { d.innerHTML = head1(j); d.append(net); } else d.firstChild.outerHTML = head1(j); }
+      else d.innerHTML = head1(j) + `<div class="net">${still(j)}</div>`;
+    });
+  }
+  function slide() {
+    paintStrip(); const two = panes[0].offsetWidth * 1.6 < strip.clientWidth, d = panes[Math.max(0, two ? at - 1 : at)];
+    auto = Date.now(); strip.scrollTo({ left: d.offsetLeft - panes[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  // גלילה ידנית: כשהגלילה נעצרת, השלב הימני שנראה הוא הפעיל
+  strip.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => {
+    if (Date.now() - auto < 900 || !panes.length) return;
+    const w = panes[1] ? panes[1].offsetLeft - panes[0].offsetLeft : 1, k = Math.round(strip.scrollLeft / w), two = panes[0].offsetWidth * 1.6 < strip.clientWidth, j = Math.min(pics.length - 1, k + (two ? 1 : 0));
+    if (j !== at) pl.go(j);
+  }, 180); });
   const paintWord = api.choice(ctl, { legend: 'Follow a word', value: 2, options: W.map((t, v) => ({ v, t })), onChange: v => { halt(); sel.r = v; scene(false); journey(); } }), wordBtn = ctl.lastChild.querySelectorAll('button')[1];
   api.choice(ctl, { legend: 'Second word', value: 'cat', options: ['cat', 'dog'].map(v => ({ v, t: v })), onChange: v => { W[1] = v; wordBtn.textContent = v; R = B.run(v === 'cat' ? B.X : B.X2ND, heads); last = {}; draw(at); } });
   const paintHead = api.choice(ctl, { legend: 'Head', value: 0, options: R.heads.map((q, v) => ({ v, t: String(v + 1) })), onChange: v => { head = v; last = {}; draw(at); } });
