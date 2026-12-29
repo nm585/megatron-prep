@@ -67,3 +67,7 @@
 .gpu .val{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .pool{display:grid;gap:8px}.pool-t{font:600 15px/1.2 Rubik,Arial,sans-serif}
 .tpb .eq{align-items:center}.tpb .op{font:600 18px/1 Rubik,Arial,sans-serif;color:var(--mut)}.tpb h4{margin:18px 0 4px}.tpb .join{margin:6px 0 0;font-weight:600;color:var(--tp)}
+/* שני הראשים בציור אחד, בסגנון השקף של המרצה */
+.blk .tree svg{min-width:1250px}.blk .tree text{font-size:16px}.blk .tree text.tt{font-size:13.5px;fill:var(--mut)}.blk .tree text.th{font-weight:600;font-size:15px;text-anchor:start}.blk .tree text.tl{font-size:13.5px;fill:var(--mut)}.blk .tree text.tw{text-anchor:end;font-size:13.5px}.blk .tree text.top{font-size:22px;fill:var(--mut)}
+.blk .tree .tc{fill:color-mix(in srgb,var(--hi) 13%,var(--bg));stroke:var(--line);stroke-width:1}.blk .tree .tc.h0{fill:color-mix(in srgb,var(--hi) 34%,var(--bg))}.blk .tree .tc.h1{fill:color-mix(in srgb,var(--hi) 8%,var(--bg));stroke:var(--hi)}.blk .tree .tc.w{fill:var(--soft)}
+.blk .tree .ta{fill:none;stroke:var(--ink);stroke-width:1.6;marker-end:url(#bk)}.blk .tree .tbox{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4}.blk .tree .tlane{fill:none;stroke:var(--line);stroke-width:1.5}
