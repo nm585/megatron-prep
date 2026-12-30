@@ -77,3 +77,14 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 /* לפי נבו (30.12.2026): סימון של שלב רשות (Optional) בכותרת אדומה ומודגשת, ושורה שמפנה אליו */
 .opt-tag{color:var(--bad);font-weight:800;font-size:clamp(22px,3vw,30px);letter-spacing:.04em;text-transform:uppercase;margin:0 0 4px}
 .opt-note{border-inline-start:4px solid var(--bad);padding:8px 14px;margin:18px 0}.opt-note b{color:var(--bad)}
+/* לפי נבו (30.12.2026): חלון הטיזר בעמוד Submit: כותרת Optional משמאל, ומימין "שידור" מוקטן מעמודי הרשות */
+.teaser{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:24px;align-items:start;margin:40px 0 10px;padding-top:24px;border-top:1px solid var(--line)}
+.teaser ul{padding-left:18px;margin:8px 0}.teaser li{margin:8px 0}
+.tz-win{border:2px solid var(--bad);border-radius:14px;overflow:hidden;background:var(--bg)}
+.tz-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}.tz-bar b{color:var(--bad)}
+.tz-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);animation:tzlive 1.6s ease-in-out infinite}
+@keyframes tzlive{50%{opacity:.25}}
+.tz-screen{position:relative;overflow:hidden;pointer-events:none;user-select:none}
+.tz-stage{width:1100px;transform-origin:0 0;padding:4px 16px}.tz-stage .sim.wide{width:auto;margin-left:0;max-width:none}
+.tz-open{display:flex;align-items:center;min-height:44px;padding:0 14px;border-top:1px solid var(--line)}
+@media(max-width:700px){.teaser{grid-template-columns:minmax(0,1fr)}}
