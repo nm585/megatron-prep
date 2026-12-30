@@ -73,3 +73,7 @@ mark{color:inherit;border-radius:3px;padding:0 2px}mark.y{background:light-dark(
 #dict .dterms summary:hover{border-color:var(--ink)}#dict .dterms details[open] summary{border-color:var(--axis,var(--ink));font-weight:600;display:inline-flex}#dict .dx{margin:6px 4px 10px;padding:10px 14px;border-left:4px solid var(--axis,var(--line));background:var(--soft);border-radius:0 10px 10px 0;font-size:15.5px;line-height:1.55}#dict .dx p{margin:0 0 6px}
 #dict h3{margin:22px 0 6px;font-size:19px;scroll-margin-top:70px}#dict h3:focus{outline:none}
 .again{min-width:44px;padding:0 10px;display:inline-grid;place-items:center}.again svg{display:block}
+
+/* לפי נבו (30.12.2026): סימון של שלב רשות (Optional) בכותרת אדומה ומודגשת, ושורה שמפנה אליו */
+.opt-tag{color:var(--bad);font-weight:800;font-size:clamp(22px,3vw,30px);letter-spacing:.04em;text-transform:uppercase;margin:0 0 4px}
+.opt-note{border-inline-start:4px solid var(--bad);padding:8px 14px;margin:18px 0}.opt-note b{color:var(--bad)}

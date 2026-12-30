@@ -4,6 +4,8 @@ Book.add({
   render(el, api) {
     api.html(el, '<p>Before we split training across many GPUs, it helps to recall what there is to split: weights, tensors, layers and batches. The video covers all of it, with a focus on attention and the transformer layer.</p>');
     api.video(el, { src: 'videos/refresh.mp4', title: 'Machine learning refresher', minutes: 8 });
+    // לפי נבו (30.12.2026): שלב הבלוק עבר לסוף כשלב רשות
+    api.html(el, '<p class="opt-note"><b>Optional:</b> a refresher on the transformer block, with a simulation. It is at the end of the preparation, after Submit. You can also <a href="#block">open it now</a>.</p>');
 
     const stopNet = Views.net(el, api);
 

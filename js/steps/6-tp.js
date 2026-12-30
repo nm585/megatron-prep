@@ -16,11 +16,13 @@ Book.add({
   },
 });
 Book.add({
-  id: 'tp-try', title: 'A transformer block with tensor parallelism', minutes: 10, axis: 'tp',
+  id: 'tp-try', title: 'A transformer block with tensor parallelism', minutes: 3, axis: 'tp',
   render(el, api) {
     // לפי נבו (29.12.2026): הפסקה משמאל, ומימין פיגר 5 ופיגר 2 יחד. שלב פיגר 2 הנפרד הוסר. הסימולטורים בסדר שבתוך שכבה: קודם (b) ואז (a)
-    return Views.tpTry(el, api, { said: said => {
+    // לפי נבו (30.12.2026): כאן רק הפסקה, הפיגר וההסבר של הבלוקים. הסימולטורים של (b) ו-(a) עברו לשלב רשות בסוף (10-tp-examples.js)
+    Views.tpTry(el, api, { sims: false, said: said => {
       api.quote(said, { src: 'From the paper · §2, p. 3', html: '<p>In this section, we discuss the parallelism techniques that facilitate the efficient training of large models that do not fit in the memory of a single GPU. In this work, we combine pipeline model parallelism and tensor model parallelism (combination shown in Figure 2) with data parallelism. We call this PTD-P for short.</p>', legend: 'The caption of Figure 2 in the paper: “Combination of tensor and pipeline model parallelism (MP) used in this work for transformer-based models.”' });
     } });
+    api.html(el, '<p class="opt-note"><b>Optional:</b> examples that run this block on two GPUs, step by step, with simulators of (b) attention and (a) the MLP. They are at the end of the preparation, after Submit. You can also <a href="#tp-examples">open them now</a>.</p>');
   },
 });
