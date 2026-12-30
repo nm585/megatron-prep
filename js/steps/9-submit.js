@@ -124,7 +124,36 @@ Book.add({
     });
     showMissing();
     el.append(missing, actions, confirm, status, fallback);
-    // לפי נבו (30.12.2026): אחרי ההגשה באים שני שלבי רשות
-    api.html(el, '<p class="note">After this page there are two optional pages: a refresher on the transformer block, and examples of tensor parallelism on two GPUs.</p>');
+    // לפי נבו (30.12.2026): חלון טיזר בתחתית. משמאל כותרת Optional וקישורים, מימין "שידור" מעמודי הרשות:
+    // הסימולטור האמיתי, מוקטן ולא לחיץ, מתקדם לבד צעד אחרי צעד ועובר מעמוד לעמוד. עם תנועה מופחתת הוא עומד על התמונה הראשונה
+    const shows = [
+      { id: 'block', title: 'Inside one transformer block', run: st => Views.block(st, api) },
+      { id: 'tp-examples', title: 'View examples: a transformer block on two GPUs', run: st => Views.block(st, api, { tp: 'att' }) },
+    ];
+    const tz = make('section', 'teaser', `<div class="tz-side"><p class="opt-tag">Optional</p><p>Two more pages come after this one. Open them when you want.</p><ul>${shows.map(x => `<li><a href="#${x.id}">${x.title}</a></li>`).join('')}</ul></div>
+      <div class="tz-win"><div class="tz-bar"><i class="tz-dot"></i><b>Preview</b><span class="tz-name"></span></div><div class="tz-screen" aria-hidden="true"></div><a class="tz-open" href="#block"></a></div>`);
+    el.append(tz);
+    const screen = tz.querySelector('.tz-screen'), name = tz.querySelector('.tz-name'), openLink = tz.querySelector('.tz-open');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches, WIDE = 1100;
+    let k = 0, tick = 0, stopSim = null, stage = null;
+    const fit = () => { if (!stage) return; const f = screen.clientWidth / WIDE; stage.style.transform = `scale(${f})`; screen.style.height = Math.min(560, Math.ceil(stage.offsetHeight * f)) + 'px'; };
+    function show(j) {
+      clearInterval(tick); if (typeof stopSim === 'function') stopSim();
+      k = j; const x = shows[k];
+      stage = make('div', 'tz-stage'); screen.replaceChildren(stage);
+      stopSim = x.run(stage);
+      stage.querySelectorAll('button, a, input, select, [tabindex]').forEach(n => { n.tabIndex = -1; });
+      name.textContent = x.title; openLink.href = '#' + x.id; openLink.textContent = 'Open: ' + x.title;
+      fit();
+      if (still) return;
+      tick = setInterval(() => {
+        const nx = [...stage.querySelectorAll('.play button')].find(b => b.textContent === 'Next');
+        if (!nx || nx.disabled) return show((k + 1) % shows.length);
+        nx.click(); fit();
+      }, 3500);
+    }
+    const ro = new ResizeObserver(fit); ro.observe(screen);
+    show(0);
+    return () => { clearInterval(tick); ro.disconnect(); if (typeof stopSim === 'function') stopSim(); };
   },
 });
