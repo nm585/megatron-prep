@@ -22,7 +22,8 @@ Views.fig52 = (base = '') => {
   </svg><figcaption class="note">Figure 5, p. 5, and Figure 2, p. 3 (its caption is left out here). Labels and arrows are ours. Source: Narayanan et al., SC ’21</figcaption></figure>`;
 };
 // said: פונקציה של הצעד ששמה את הציטוט של §2 בעמודה השמאלית, כדי שבדיקת הציטוטים תמצא אותו בקובץ הצעד. base: הנתיב לתיקיית assets
-Views.tpTry = function (el, api, { said: put, base = '' } = {}) {
+// sims: false בבית (לפי נבו, 30.12.2026): רק הפסקה, הפיגר וההסבר. הסימולטורים בשלב הרשות (Views.tpSims). בכיתה כמו קודם
+Views.tpTry = function (el, api, { said: put, base = '', sims = true } = {}) {
   // לפי נבו (29.12.2026): הפסקה משמאל, ומימין פיגר 5 ופיגר 2 יחד. הסימולטורים בסדר שבתוך שכבה: קודם (b) ואז (a)
   const top = api.make('div', 'side2', `<div class="said"></div><div class="fig">${Views.fig52(base)}</div>`);
   el.append(top); const said = top.querySelector('.said'); if (put) put(said);
@@ -31,6 +32,10 @@ Views.tpTry = function (el, api, { said: put, base = '' } = {}) {
     <li>In Figure 2, these two parts make one <b>transformer layer</b>, and the layers come one after the other.</li>
     <li>PP gives each group of GPUs some of the layers. This is a <b>pipeline stage</b> (“Pipeline MP partition”). In the figure, each stage has one layer.</li>
     <li>Inside each stage, TP cuts every block of every layer between the GPUs of the group. The top half goes to one GPU and the bottom half to the other (“Tensor MP partition #1 and #2”).</li></ol></div>`);
+  if (!sims) return () => {};
+  return Views.tpSims(el, api);
+};
+Views.tpSims = function (el, api) {
   api.html(el, '<p>The two simulators follow the order inside a layer: first (b) attention, then (a) the MLP. In every step you see both GPUs at once, so you can follow what each one holds and what it computes.</p>');
   api.html(el, '<h3 id="tp-att" tabindex="-1">(b) Attention on two GPUs</h3>');
   api.quote(el, Views.tpq().att);

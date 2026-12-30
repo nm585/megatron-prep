@@ -1,6 +1,6 @@
 // אחראי: Codex. 29.12.2026, Claude לפי נבו: שדה שם אחד, ובלי רשימת תשובות חסרות כשאין שאלות פתוחות
 Book.add({
-  id: 'submit', title: 'Submit', minutes: 2,
+  id: 'submit', title: 'Submit', minutes: 2, gate: 'own', // אחרי Submit יש רק שלבי רשות, אז בלי אישור קריאה
   render(el, api) {
     const { make, store } = api;
     const fields = Book.steps.flatMap(step =>
@@ -124,5 +124,7 @@ Book.add({
     });
     showMissing();
     el.append(missing, actions, confirm, status, fallback);
+    // לפי נבו (30.12.2026): אחרי ההגשה באים שני שלבי רשות
+    api.html(el, '<p class="note">After this page there are two optional pages: a refresher on the transformer block, and examples of tensor parallelism on two GPUs.</p>');
   },
 });
