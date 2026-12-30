@@ -152,6 +152,7 @@ Book.add({
         nx.click(); fit();
       }, 3500);
     }
+    screen.inert = true; // גם מונחי המילון שמסומנים אחרי הציור לא מקבלים פוקוס
     const ro = new ResizeObserver(fit); ro.observe(screen);
     show(0);
     return () => { clearInterval(tick); ro.disconnect(); if (typeof stopSim === 'function') stopSim(); };
