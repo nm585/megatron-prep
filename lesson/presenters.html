@@ -76,6 +76,7 @@
 <script src="js/present.js"></script>
 <script src="js/sims/notes.js"></script>
 <script src="js/notes-view.js"></script>
+<script src="js/audience.js"></script>
 <script src="js/steps/0-intro.js"></script>
 <script src="js/steps/1-refresh.js"></script>
 <script src="js/steps/1-megatron.js"></script>
@@ -92,7 +93,9 @@
 <script>
 Book.start(); presentMode(document.getElementById('top'), Book.api);
 // ההערות המשותפות של המציגים: blob אחד ב-jsonblob.com
-presenterNotes(Book.api, { url: 'https://jsonblob.com/api/jsonBlob/BLOB_ID' });
+// בחלון הקהל (?audience) אין הערות. הוא רק עוקב אחרי חלון המציג
+if (!new URLSearchParams(location.search).has('audience')) presenterNotes(Book.api, { url: 'https://jsonblob.com/api/jsonBlob/BLOB_ID' });
+audienceLink(Book.api);
 </script>
 </body>
 </html>

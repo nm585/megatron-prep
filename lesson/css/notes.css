@@ -16,3 +16,10 @@
 /* במצב הצגה ההערות נשארות (אפשר להסתיר בכפתור Hide notes) */
 .present-mode #step > .pnotes{display:block !important}
 .pn-off.present-mode #step > .pnotes{display:none !important}
+
+/* מסך הקהל (לפי נבו, 1.1.2027): חלון נפרד בלי הערות ובלי כפתורים, שעוקב אחרי המציג */
+.au-box{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-inline-start:6px}
+.au-info{font-size:13.5px;color:var(--mut)}
+.audience .pnotes,.audience .present-controls,.audience #nav{display:none !important}
+.au-fs{position:fixed;inset:auto 16px 16px auto;z-index:20;box-shadow:0 4px 16px rgb(0 0 0/.18)}
+.au-fs[hidden]{display:none}
