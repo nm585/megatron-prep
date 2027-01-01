@@ -94,7 +94,7 @@
 Book.start(); presentMode(document.getElementById('top'), Book.api);
 // ההערות המשותפות של המציגים: כתובת ה-Web app של Google Apps Script (team/notes-apps-script.gs). ריק = רק במכשיר
 // בחלון הקהל (?audience) אין הערות. הוא רק עוקב אחרי חלון המציג
-if (!new URLSearchParams(location.search).has('audience')) presenterNotes(Book.api, { url: '' });
+if (!new URLSearchParams(location.search).has('audience')) presenterNotes(Book.api, { url: 'https://script.google.com/macros/s/AKfycbzj95rhCjm19YsldpZK6zBvPcq7koS62ll1--1Jej6iCTnEGX78Jop8JjeokLSOYg3BKg/exec' });
 audienceLink(Book.api);
 </script>
 </body>
