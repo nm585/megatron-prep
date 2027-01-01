@@ -99,3 +99,5 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 .tl .lanes.wide .lane{grid-template-columns:96px minmax(0,1fr)}.tl .lanes.wide .veil,.tl .lanes.wide .cur,.tl .lanes.wide .flush{--x0:104px}.tl .lanes.wide .flab{left:calc(104px + (100% - 104px)*var(--end))}.tl .lane b small{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}.chk{display:grid;grid-template-columns:auto auto auto;gap:4px 18px;justify-content:start;align-items:center;font-size:14.5px;margin:4px 0 12px}.chk i{display:inline-block;width:34px;height:16px;border-radius:4px;vertical-align:middle}
 /* לפי נבו (1.1.2027): בלי זמנים בראש העמוד בשיעור ובגרסת המציגים. הדלת לצעדים הנסתרים נשארת במקום, שקופה ולחיצה */
 #where>span:not(.wl){display:none}#where .door{color:transparent;min-width:120px}
+/* לפי נבו (1.1.2027): בגרסת הסטודנטים (lesson/index.html, data-students) ובמסך הקהל אין "Class discussion". בגרסת המציגים הוא נשאר */
+[data-students] #step .discuss,.audience #step .discuss{display:none}
