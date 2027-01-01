@@ -43,7 +43,6 @@ test('presenter notes with timed cues match their step budgets', async t => {
     const budget = step.optional || step.minutes;
     await t.test(step.id, () => assert.equal(total, budget, `${step.id}: ${cues.join(' + ')} minutes should add up to ${budget}`));
   }
-  for (const id of ['paper-intro', 'traffic', 'intro', 'bubble', 'microbatch', 'results']) {
-    assert.ok(explicitlyTimed.includes(id), `No timed presenter cues found for ${id}`);
-  }
+  // לפי נבו (1.1.2027): בשיעור אין זמנים בכלל, גם לא בהערות למציגים
+  assert.deepEqual(explicitlyTimed, [], 'The lesson shows no times, not even in the presenter notes');
 });

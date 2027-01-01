@@ -9,10 +9,10 @@ Book.add({
     api.html(el, '<p>Each idea solves one problem and creates another. So the paper does not ask which method is best. It asks how to combine them:</p>');
     api.quote(el, QUOTES.u0q);
     Talk.notes(el, api, [
-      'Read (3 min): one student reads the text aloud. Ask for the two reasons that one GPU is not enough: memory and time.',
-      'The graph (1 min): ask what one line on the vertical axis means before you say it. Then ask where the growth comes from: not from one faster chip, but from many GPUs and the network between them.',
-      'Discuss (2 min): write the ideas on the board under three headings: examples, layers, inside a layer. These are DP, PP and TP.',
-      'End with the question (1 min). Do not explain “strict optimizer semantics” yet. It has its own step.']);
+      'Read: one student reads the text aloud. Ask for the two reasons that one GPU is not enough: memory and time.',
+      'The graph: ask what one line on the vertical axis means before you say it. Then ask where the growth comes from: not from one faster chip, but from many GPUs and the network between them.',
+      'Discuss: write the ideas on the board under three headings: examples, layers, inside a layer. These are DP, PP and TP.',
+      'End with the question. Do not explain “strict optimizer semantics” yet. It has its own step.']);
     Talk.then(el, api, 'Before we combine them, we return to each method on its own, this time in depth.');
   },
 });
