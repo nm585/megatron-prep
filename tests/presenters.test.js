@@ -11,13 +11,13 @@ const srcs = f => [...readFileSync(resolve(root, f), 'utf8').matchAll(/<(?:scrip
 
 test('presenters.html loads everything the class lesson loads, in order', () => {
   const lesson = srcs('lesson/index.html');
-  const extra = ['css/notes.css', 'js/sims/notes.js', 'js/notes-view.js'];
+  const extra = ['css/notes.css', 'js/sims/notes.js', 'js/notes-view.js', 'js/audience.js'];
   assert.deepEqual(srcs('lesson/presenters.html').filter(s => !extra.includes(s)), lesson);
   for (const e of extra) assert.ok(srcs('lesson/presenters.html').includes(e), e);
 });
 
 test('the class lesson and the home site make no network requests for notes', () => {
-  for (const f of ['lesson/index.html', 'index.html']) assert.ok(!/notes-view|jsonblob/.test(readFileSync(resolve(root, f), 'utf8')), f);
+  for (const f of ['lesson/index.html', 'index.html']) assert.ok(!/notes-view|jsonblob|audience\.js/.test(readFileSync(resolve(root, f), 'utf8')), f);
 });
 
 test('Notes.merge keeps the higher revision for each step, and the shared one on a tie', () => {

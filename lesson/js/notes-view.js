@@ -96,7 +96,7 @@ window.presenterNotes = function (api, opts) {
   function changed() {
     pending[at] = clean(box.innerHTML);
     state = { ...state, notes: { ...state.notes, [at]: { html: pending[at], rev: state.notes[at]?.rev || 0 } } }; keep(); // ה-rev עולה רק בשמירה המשותפת
-    show(url ? 'Saving…' : 'Saved on this device only. Sharing is not set up yet.', url ? '' : 'bad');
+    show(url ? 'Saving…' : 'Saved on this device only. Shared notes are not turned on yet.', url ? '' : 'bad');
     schedule(700);
   }
 
@@ -131,7 +131,7 @@ window.presenterNotes = function (api, opts) {
     const after = step.querySelector(':scope > .gloss') || step.querySelector(':scope > h2');
     after.after(wrap);
     paint();
-    if (!url) show('Sharing is not set up yet. Notes are kept on this device only.', 'bad');
+    if (!url) show('Saved on this device only. Shared notes are not turned on yet: they need one setup step.', 'bad');
     else show(lastError ? 'Notes are kept on this device. Trying to reach the shared notes…' : 'Loading the shared notes…', '');
     pull();
   }
