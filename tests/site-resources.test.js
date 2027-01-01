@@ -6,7 +6,7 @@ const { resolve, dirname } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
 const root = resolve(__dirname, '..');
-const pages = ['index.html', 'lesson/index.html'];
+const pages = ['index.html', 'lesson/index.html', 'lesson/presenters.html'];
 
 function resource(base, url) {
   if (/^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) return;

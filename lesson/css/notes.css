@@ -1,0 +1,18 @@
+/* גרסת המציגים (לפי נבו, 1.1.2027): תיבת הערות לבנה בראש כל צעד. תמיד לבנה עם טקסט כהה, גם במצב כהה */
+.pnotes{margin:14px 0 22px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:#1d1b2e;overflow:hidden}
+.pn-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid #d9d7e4;background:#f4f3f8;font:600 15px/1.2 Rubik,Arial,sans-serif}
+.pn-tools{display:flex;gap:6px}
+.pn-tools button{background:#fff;color:#1d1b2e;border-color:#d9d7e4;min-height:44px;padding:6px 14px}
+.pn-tools .pn-red{color:#c80000;border-color:#c80000;font-weight:700}
+.pn-box{min-height:5.2em;padding:12px 16px;outline:none;font:17px/1.6 Heebo,Arial,sans-serif;unicode-bidi:plaintext;text-align:start;white-space:pre-wrap;overflow-wrap:anywhere;color:#1d1b2e}
+.pn-box :is(div,li){unicode-bidi:plaintext;text-align:start}
+.pn-box:focus-visible{box-shadow:inset 0 0 0 3px #1d1b2e}
+.pn-box:empty::before{content:attr(data-placeholder);color:#77758a;pointer-events:none}
+.pn-box .red{color:#c80000}
+.pn-status{margin:0;padding:4px 14px 8px;font-size:13.5px;color:#5c5a70;min-height:1.6em}
+.pn-status[data-kind="bad"]{color:#a33a00}
+.pn-toggle{margin-inline-start:6px}
+.pn-off .pnotes{display:none}
+/* במצב הצגה ההערות נשארות (אפשר להסתיר בכפתור Hide notes) */
+.present-mode #step > .pnotes{display:block !important}
+.pn-off.present-mode #step > .pnotes{display:none !important}
