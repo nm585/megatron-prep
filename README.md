@@ -8,6 +8,7 @@
 |---|---|
 | ההכנה בבית, כשעה | [לפתיחת ההכנה](https://nm585.github.io/megatron-prep/) |
 | ההרצאה בכיתה | [לפתיחת ההרצאה](https://nm585.github.io/megatron-prep/lesson/) |
+| גרסת המציגים: הערות משותפות ומסך קהל | [לפתיחת גרסת המציגים](https://nm585.github.io/megatron-prep/lesson/presenters.html) |
 
 האתר מוגש ב-GitHub Pages מהענף `main`, ומתעדכן אחרי כל מיזוג.
 
@@ -17,6 +18,7 @@
 
 - ההכנה: `index.html`
 - ההרצאה: `lesson/index.html`
+- גרסת המציגים: `lesson/presenters.html`
 
 ## מה יש כאן
 
