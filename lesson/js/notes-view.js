@@ -96,7 +96,7 @@ window.presenterNotes = function (api, opts) {
   function changed() {
     pending[at] = clean(box.innerHTML);
     state = { ...state, notes: { ...state.notes, [at]: { html: pending[at], rev: state.notes[at]?.rev || 0 } } }; keep(); // ה-rev עולה רק בשמירה המשותפת
-    show('Saving…', '');
+    show(url ? 'Saving…' : 'Saved on this device only. Sharing is not set up yet.', url ? '' : 'bad');
     schedule(700);
   }
 
@@ -131,7 +131,8 @@ window.presenterNotes = function (api, opts) {
     const after = step.querySelector(':scope > .gloss') || step.querySelector(':scope > h2');
     after.after(wrap);
     paint();
-    show(lastError ? 'Notes are kept on this device. Trying to reach the shared notes…' : 'Loading the shared notes…', '');
+    if (!url) show('Sharing is not set up yet. Notes are kept on this device only.', 'bad');
+    else show(lastError ? 'Notes are kept on this device. Trying to reach the shared notes…' : 'Loading the shared notes…', '');
     pull();
   }
 
@@ -141,8 +142,14 @@ window.presenterNotes = function (api, opts) {
     url = null;
     if (location.search.includes('setup-notes')) {
       fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Notes.empty()) })
-        .then(r => { const id = (r.headers.get('Location') || '').split('/').pop(); document.title = 'NOTES-ID ' + id + ' ' + r.status; const p = make('p', 'pn-setup', 'NOTES-ID: ' + id + ' (HTTP ' + r.status + ')'); document.body.prepend(p); })
-        .catch(e => { const p = make('p', 'pn-setup', 'NOTES-SETUP-FAILED: ' + e.message); document.body.prepend(p); });
+        .then(async r => {
+          const id = (r.headers.get('Location') || '').split('/').pop();
+          const back = id ? await fetch(base + '/' + id, { headers: { Accept: 'application/json' } }).then(x => x.status).catch(() => 'failed') : 'no id';
+          const p = make('p', 'pn-setup', `Shared notes: it works. Send this code to Claude: NOTES-ID ${id} (create ${r.status}, read ${back})`);
+          p.style.cssText = 'font:600 20px/1.5 Rubik,Arial,sans-serif;background:#e6f4ea;color:#14532d;padding:16px;margin:0';
+          document.body.prepend(p);
+        })
+        .catch(e => { const p = make('p', 'pn-setup', 'Shared notes: this browser cannot reach the notes service (' + e.message + '). Tell Claude.'); p.style.cssText = 'font:600 20px/1.5 Rubik,Arial,sans-serif;background:#fde8e8;color:#7f1d1d;padding:16px;margin:0'; document.body.prepend(p); });
     }
   }
 
