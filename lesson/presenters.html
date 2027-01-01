@@ -92,9 +92,9 @@
 <script src="js/cover.js"></script>
 <script>
 Book.start(); presentMode(document.getElementById('top'), Book.api);
-// ההערות המשותפות של המציגים: blob אחד ב-jsonblob.com
+// ההערות המשותפות של המציגים: כתובת ה-Web app של Google Apps Script (team/notes-apps-script.gs). ריק = רק במכשיר
 // בחלון הקהל (?audience) אין הערות. הוא רק עוקב אחרי חלון המציג
-if (!new URLSearchParams(location.search).has('audience')) presenterNotes(Book.api, { url: 'https://jsonblob.com/api/jsonBlob/BLOB_ID' });
+if (!new URLSearchParams(location.search).has('audience')) presenterNotes(Book.api, { url: '' });
 audienceLink(Book.api);
 </script>
 </body>

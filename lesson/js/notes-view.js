@@ -1,5 +1,6 @@
 // גרסת המציגים (לפי נבו, 1.1.2027): תיבת הערות לבנה בראש כל צעד, משותפת לכל המציגים בכל המכשירים.
-// ההערות נשמרות בשירות JSON חיצוני (jsonblob.com) בלי חשבון, ועותק בזיכרון המקומי של הדפדפן.
+// ההערות נשמרות ב-Google Apps Script של נבו (team/notes-apps-script.gs), ועותק בזיכרון המקומי של הדפדפן.
+// GET מחזיר את כל ההערות. POST (text/plain, בלי preflight) שולח עריכות, והשרת ממזג לפי rev ומחזיר את הכל.
 // רק בדף lesson/presenters.html. אתר הכיתה ואתר הבית לא משתנים ולא שולחים בקשות רשת.
 window.presenterNotes = function (api, opts) {
   let url = opts.url;
@@ -46,22 +47,23 @@ window.presenterNotes = function (api, opts) {
 
   async function fetchShared() {
     if (!url) throw new Error('not set up');
-    const r = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     return j && j.notes ? j : Notes.empty();
   }
 
-  // שמירה: קוראים את הגרסה המשותפת, מחילים עליה את העריכות שלנו, וכותבים
+  // שמירה: שולחים את העריכות שלנו עם rev אחד מעל מה שראינו. השרת ממזג (גובר rev גבוה) ומחזיר את כל ההערות
   async function push() {
     if (busy || !url) return; busy = true;
     const mine = pending; pending = {};
     try {
-      let shared = await fetchShared();
-      state = Notes.merge(state, shared);
-      for (const [id, html] of Object.entries(mine)) state = Notes.edit(state, id, html);
-      const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(state) });
+      const out = Notes.empty();
+      for (const [id, html] of Object.entries(mine)) out.notes[id] = { html, rev: (state.notes[id]?.rev || 0) + 1 };
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(out) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
+      const shared = await r.json();
+      state = Notes.merge(state, shared && shared.notes ? shared : out);
       lastError = ''; keep();
       show('Saved for all presenters', 'ok');
     } catch (e) {
@@ -136,22 +138,7 @@ window.presenterNotes = function (api, opts) {
     pull();
   }
 
-  // הקמה חד-פעמית: בלי מזהה, הדף עם ?setup-notes יוצר blob ריק ומציג את המזהה. בלי מזהה אין סנכרון
-  if (/BLOB_ID$/.test(url)) {
-    const base = url.replace(/\/BLOB_ID$/, '');
-    url = null;
-    if (location.search.includes('setup-notes')) {
-      fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Notes.empty()) })
-        .then(async r => {
-          const id = (r.headers.get('Location') || '').split('/').pop();
-          const back = id ? await fetch(base + '/' + id, { headers: { Accept: 'application/json' } }).then(x => x.status).catch(() => 'failed') : 'no id';
-          const p = make('p', 'pn-setup', `Shared notes: it works. Send this code to Claude: NOTES-ID ${id} (create ${r.status}, read ${back})`);
-          p.style.cssText = 'font:600 20px/1.5 Rubik,Arial,sans-serif;background:#e6f4ea;color:#14532d;padding:16px;margin:0';
-          document.body.prepend(p);
-        })
-        .catch(e => { const p = make('p', 'pn-setup', 'Shared notes: this browser cannot reach the notes service (' + e.message + '). Tell Claude.'); p.style.cssText = 'font:600 20px/1.5 Rubik,Arial,sans-serif;background:#fde8e8;color:#7f1d1d;padding:16px;margin:0'; document.body.prepend(p); });
-    }
-  }
+  if (!/^https:\/\/script\.google\.com\//.test(url || '')) url = null; // בלי כתובת של השרת אין סנכרון
 
   // כפתור בסרגל העליון שמסתיר את ההערות, למשל כשמקרינים
   const top = document.getElementById('top');

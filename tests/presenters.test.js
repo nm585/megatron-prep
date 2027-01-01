@@ -17,7 +17,7 @@ test('presenters.html loads everything the class lesson loads, in order', () => 
 });
 
 test('the class lesson and the home site make no network requests for notes', () => {
-  for (const f of ['lesson/index.html', 'index.html']) assert.ok(!/notes-view|jsonblob|audience\.js/.test(readFileSync(resolve(root, f), 'utf8')), f);
+  for (const f of ['lesson/index.html', 'index.html']) assert.ok(!/notes-view|script\.google|audience\.js/.test(readFileSync(resolve(root, f), 'utf8')), f);
 });
 
 test('Notes.merge keeps the higher revision for each step, and the shared one on a tie', () => {
