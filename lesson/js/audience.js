@@ -52,7 +52,9 @@ window.audienceLink = function (api) {
     (top.querySelector('.present-controls') || top).append(box);
     setInterval(() => { info.textContent = Date.now() - seen < 6000 ? 'Audience screen connected' : (win && !win.closed ? 'Waiting for the audience screen…' : ''); }, 1000);
 
-    const onMsg = m => { if (!m || m.from !== 'audience') return; seen = Date.now(); if (m.t === 'hello') send(state()); };
+    // ה-hello מגיע בשני הערוצים: עונים פעם אחת לכל חלון קהל, אחרת הלחיצות ירוצו אצלו פעמיים
+    const answered = new Set();
+    const onMsg = m => { if (!m || m.from !== 'audience') return; seen = Date.now(); if (m.t === 'hello' && !answered.has(m.id)) { answered.add(m.id); send(state()); } };
     channel?.addEventListener('message', e => onMsg(e.data));
     addEventListener('message', e => { if (sameOrigin(e) && (!win || e.source === win)) onMsg(e.data); });
 
@@ -98,7 +100,8 @@ window.audienceLink = function (api) {
     document.title = 'Audience: Megatron-LM';
     let session = null, last = 0, queue = [];
     const toOpener = m => { try { opener && !opener.closed && opener.postMessage(m, location.origin === 'null' ? '*' : location.origin); } catch { /* */ } };
-    const hello = () => { const m = { from: 'audience', t: 'hello' }; channel?.postMessage(m); toOpener(m); };
+    const me = Math.random().toString(36).slice(2);
+    const hello = () => { const m = { from: 'audience', t: 'hello', id: me }; channel?.postMessage(m); toOpener(m); };
     setInterval(() => { const m = { from: 'audience', t: 'alive' }; channel?.postMessage(m); toOpener(m); }, 2000);
 
     // כפתור מסך מלא, נעלם כשכבר במסך מלא
