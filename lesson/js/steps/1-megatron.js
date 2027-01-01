@@ -4,7 +4,7 @@ Book.add({
   render(el, api) {
     // לפי נבו (26.12.2026): במקום המלל, קטע קריאה מהמאמר על התקשורת ב-Megatron. הנוסח נבדק מול arXiv 2104.04473
     Talk.read(el, api, {
-      src: 'Reading · 3 minutes · §1, p. 2 and §3.3.1, p. 6',
+      src: 'Reading · §1, p. 2 and §3.3.1, p. 6',
       html: '<p>Our method leverages the combination of <mark class="y">pipeline parallelism across multi-GPU servers, tensor parallelism within a multi-GPU server</mark>, and data parallelism, […]</p><p>The amount of communication performed between different GPUs is also affected by the values of p and t. Pipeline model parallelism features <mark class="g">cheaper point-to-point communication</mark>. Tensor model parallelism, on the other hand, uses <mark class="r">all-reduce communication</mark> (two all-reduce operations each in the forward and backward pass, see §2.3).</p><p>[…]</p><p>Takeaway #1: When considering different forms of model parallelism, <mark class="b">tensor model parallelism should generally be used up to degree g when using g-GPU servers</mark>, and then pipeline model parallelism can be used to scale up to larger models across servers.</p>',
       legend: 'Yellow = where each method runs. Green and red = why: PP sends little, TP talks in every layer. Blue = the rule the paper gives.',
     });
