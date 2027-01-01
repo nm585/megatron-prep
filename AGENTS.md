@@ -19,6 +19,7 @@ node --test                     # logic tests, Node 20+, no packages
 - `css/site.css` – tokens and shared components. `css/activity.css` – steps 7–9 only
 - `js/views/*.js` – home simulators; dp, pp and tp are shared by both sites (`Views.dp(el, api)` and so on)
 - `lesson/` – the class lesson, same shell with its own store (`data-store`). Reading order and discussion helpers are in `lesson/js/talk.js`; read `team/chen-notes.md` before adding a step
+- `lesson/presenters.html` – presenters version (Nevo, 1.1.2027): a copy of `lesson/index.html` with a shared white notes box in every step (`lesson/js/notes-view.js`, `lesson/js/sims/notes.js`, `lesson/css/notes.css`). When you change the script list of `lesson/index.html`, change it here too (`tests/presenters.test.js` checks). This page is the only exception to “no network requests”: the notes sync through jsonblob.com. Do not link to it from the class or home sites
 - `team/` – staff material: video source and prompts. Never link to it from the site
 
 ## Step contract
