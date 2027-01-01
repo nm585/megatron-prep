@@ -138,9 +138,9 @@
         b: ['The bubble', 'Fewer microbatches are left, so waiting takes a larger share of the time.'],
       });
       Talk.notes(el, api, [
-        'Before the simulator (2 min): ask what gets better and what gets worse when b grows.',
-        'Simulator (2 min): start with B = 128 and go from b = 1 to b = 16. Then do the same with B = 512, and compare how much is lost at b = 16.',
-        'Discuss (2 min). With a small batch there are few microbatches, so every one we lose makes the bubble larger.']);
+        'Before the simulator: ask what gets better and what gets worse when b grows.',
+        'Simulator: start with B = 128 and go from b = 1 to b = 16. Then do the same with B = 512, and compare how much is lost at b = 16.',
+        'Discuss. With a small batch there are few microbatches, so every one we lose makes the bubble larger.']);
       Talk.then(el, api, 'Next we look at the figures of the paper for the bubble and the microbatch size.');
     },
   });
@@ -177,8 +177,8 @@
         legend: 'Yellow = the best microbatch size in the estimate. After 4 the bubble grows faster than each slot gains.',
       });
       Talk.notes(el, api, [
-        'Figure 6 (1 min): more model copies leave fewer stages, so the bubble shrinks. With a larger b′ the bubble is small from the start.',
-        'Figures 7 and 8 (1 min): Figure 7 is the gain of one GPU. Figure 8 adds the bubble, so the curve rises and then falls.']);
+        'Figure 6: more model copies leave fewer stages, so the bubble shrinks. With a larger b′ the bubble is small from the start.',
+        'Figures 7 and 8: Figure 7 is the gain of one GPU. Figure 8 adds the bubble, so the curve rises and then falls.']);
       Talk.then(el, api, 'We chose the microbatch size. Next we see how the paper chose p, t and d, and what it measured.');
     },
   });

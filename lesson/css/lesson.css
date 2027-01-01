@@ -101,3 +101,5 @@ figure{margin:18px auto;max-width:980px}figure.narrow{max-width:720px}figure img
 #where>span:not(.wl){display:none}#where .door{color:transparent;min-width:120px}
 /* לפי נבו (1.1.2027): בגרסת הסטודנטים (lesson/index.html, data-students) ובמסך הקהל אין "Class discussion". בגרסת המציגים הוא נשאר */
 [data-students] #step .discuss,.audience #step .discuss{display:none}
+/* לפי נבו (1.1.2027): גם בשער אין זמן כולל */
+#mins{display:none}

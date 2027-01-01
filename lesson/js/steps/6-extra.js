@@ -15,9 +15,9 @@ Book.add({
       b: ['What TP costs', 'TP talks in every layer of every microbatch. Over the slow link between servers this costs far more than the bubble.'],
     });
     Talk.notes(el, api, [
-      'Read (1 min): one sentence each for the green and the red part.',
-      'Simulator (3 min): press Next through the three choices. Before each one, ask the class what will happen to the bubble and to the slow link.',
-      'Discuss (1 min): connect to the rule in Takeaway #1.']);
+      'Read: one sentence each for the green and the red part.',
+      'Simulator: press Next through the three choices. Before each one, ask the class what will happen to the bubble and to the slow link.',
+      'Discuss: connect to the rule in Takeaway #1.']);
     return stop;
   },
 });
@@ -36,9 +36,9 @@ Book.add({
       b: ['Communication', 'DP sends the gradients of all its weights once per batch. The more weights each GPU holds, the more it sends.'],
     });
     Talk.notes(el, api, [
-      'Read (1 min): what grows and what shrinks when d grows.',
-      'Simulator (3 min): press Next and watch the bubble and the weights on each GPU change together.',
-      'Discuss (1 min): use just enough stages for the model to fit.']);
+      'Read: what grows and what shrinks when d grows.',
+      'Simulator: press Next and watch the bubble and the weights on each GPU change together.',
+      'Discuss: use just enough stages for the model to fit.']);
     return stop;
   },
 });
@@ -57,9 +57,9 @@ Book.add({
       b: ['The limit', 'DP needs more memory on each GPU. So TP and PP are used only as much as memory needs.'],
     });
     Talk.notes(el, api, [
-      'Read (1 min): the two counts, every microbatch against once per batch.',
-      'Simulator (3 min): compare the number of uses of the slow link in the first two choices.',
-      'Discuss (1 min): read Takeaway #2 again and return to the lesson.']);
+      'Read: the two counts, every microbatch against once per batch.',
+      'Simulator: compare the number of uses of the slow link in the first two choices.',
+      'Discuss: read Takeaway #2 again and return to the lesson.']);
     return stop;
   },
 });
